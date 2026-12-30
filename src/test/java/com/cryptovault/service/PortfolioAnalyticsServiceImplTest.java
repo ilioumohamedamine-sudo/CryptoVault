@@ -300,8 +300,8 @@ class PortfolioAnalyticsServiceImplTest {
         sell.setAmount(new BigDecimal("1"));
         trading.executeQuote(trading.createQuote(sell).getQuoteId());
 
-        // Buy a smaller position: spend 10000 USD → fee 10, qty 0.1998 BTC,
-        // cost basis 10010. USD cash left: 99950 - 10010 = 89940.
+        // Buy a smaller position: spend 10000 USD → fee 10 on top,
+        // qty 0.2 BTC, cost basis 10010. USD cash left: 99950 - 10010 = 89940.
         TradeOrder buy = new TradeOrder();
         buy.setType(TradeOrder.Type.BUY);
         buy.setWalletId(w);
@@ -312,9 +312,9 @@ class PortfolioAnalyticsServiceImplTest {
 
         PortfolioAnalytics a = analytics.getAnalytics();
         // invested = 89940 USD + 10010 BTC = 99950
-        // value    = 89940 + 0.1998*50000 = 99930
-        // unrealized = -20 (fees); realized = +9950; totalPl = 9930
-        // returnPct = 9930 / 99950 * 100 = 9.94%
+        // value    = 89940 + 0.2*50000    = 99940
+        // unrealized = -10 (fees); realized = +9950; totalPl = 9940
+        // returnPct = 9940 / 99950 * 100 = 9.94%
         System.out.println("RETURNPCT invested=" + a.getTotalInvestedUsd()
                 + " value=" + a.getPortfolioValueUsd()
                 + " unrealized=" + a.getUnrealizedPlUsd()
@@ -322,9 +322,9 @@ class PortfolioAnalyticsServiceImplTest {
                 + " totalPl=" + a.getTotalPlUsd()
                 + " returnPct=" + a.getReturnPct());
         assertEquals(0, new BigDecimal("99950").compareTo(a.getTotalInvestedUsd()));
-        assertEquals(0, new BigDecimal("99930").compareTo(a.getPortfolioValueUsd()));
+        assertEquals(0, new BigDecimal("99940").compareTo(a.getPortfolioValueUsd()));
         assertEquals(0, new BigDecimal("9950.00000000").compareTo(a.getRealizedPlUsd()));
-        assertEquals(0, new BigDecimal("9930.00000000").compareTo(a.getTotalPlUsd()));
+        assertEquals(0, new BigDecimal("9940.00000000").compareTo(a.getTotalPlUsd()));
         assertEquals(0, new BigDecimal("9.94").compareTo(a.getReturnPct()));
     }
 
