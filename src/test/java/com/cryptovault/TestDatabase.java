@@ -30,11 +30,36 @@ public final class TestDatabase {
 
     /** Ensures the test schema exists, then verifies connectivity. */
     public static synchronized void ensureReady() throws Exception {
+        requireTestDatabase();
         if (!ensured) {
             ensureSchema();
             ensured = true;
         }
         DatabaseManager.testConnection();
+    }
+
+    /**
+     * Fail-fast isolation guard: the resolved application database name
+     * (same resolution order as the app — sysprop, then config file,
+     * then default) must be exactly {@code cryptovault_test}. Anything
+     * else aborts before any schema creation, migration, or test write —
+     * tests must never touch {@code cryptovault_db}. Package-private so
+     * tests can exercise it directly.
+     *
+     * Throws {@link AssertionError} (not Exception) deliberately: every
+     * DB-backed suite wraps {@link #ensureReady()} in
+     * {@code catch (Exception) → assumeTrue(false)}, which would silently
+     * SKIP the whole suite on a config error. An Error bypasses that
+     * handler and fails fast instead.
+     */
+    static void requireTestDatabase() {
+        String name = AppConfig.dbName();
+        if (!TEST_DB.equals(name)) {
+            throw new AssertionError(
+                    "Refusing to run CryptoVault tests against database '" + name
+                            + "'. Tests require -Dcryptovault.db.name=" + TEST_DB
+                            + " (set by maven-surefire; IDE runners must set it too).");
+        }
     }
 
     private static void ensureSchema() throws Exception {

@@ -27,7 +27,8 @@ Premium cryptocurrency portfolio & wallet management platform — Java 21, JavaF
 ### Admin account
 
 No default password is shipped. Create or reset an admin securely with the
-bootstrap utility (prompts for the password — never stored in plaintext):
+bootstrap utility. The password is prompted interactively — it is never
+accepted as a command-line argument and requires an interactive terminal:
 
 ```bash
 java -cp target/classes;<mariadb.jar> com.cryptovault.utils.AdminBootstrap <username> <email>
