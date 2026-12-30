@@ -93,7 +93,6 @@ public class DashboardController implements Navigable {
 
     private static final NumberFormat USD = NumberFormat.getCurrencyInstance(Locale.US);
     private static final NumberFormat PLAIN = NumberFormat.getNumberInstance(Locale.US);
-    private static final DateTimeFormatter DATE_FMT = DateTimeFormatter.ofPattern("MMM d");
 
     @Override
     public void setNavigation(NavigationService navigation) {
@@ -118,7 +117,7 @@ public class DashboardController implements Navigable {
         greetingLabel.setText(part + ", " + (u.getFullName() != null && !u.getFullName().isBlank()
                 ? u.getFullName().split(" ")[0] : u.getUsername()));
         dateLabel.setText(LocalDate.now().getDayOfWeek().getDisplayName(TextStyle.FULL, Locale.ENGLISH)
-                + ", " + LocalDate.now().format(DateTimeFormatter.ofPattern("MMMM d, yyyy")));
+                + ", " + LocalDate.now().format(DateTimeFormatter.ofPattern("MMMM d, yyyy", Locale.US)));
     }
 
     private void setupAssetsTable() {
@@ -181,6 +180,8 @@ public class DashboardController implements Navigable {
         XYChart.Series<Number, Number> series = new XYChart.Series<>();
         series.setName("Portfolio");
         perfChart.getData().add(series);
+        // Manual time bounds — auto-range would override them on data changes.
+        xAxis.setAutoRanging(false);
         styleChart();
     }
 
@@ -188,7 +189,7 @@ public class DashboardController implements Navigable {
         perfChart.lookupAll(".axis-label").forEach(n ->
                 n.setStyle("-fx-text-fill: #94A3B8; -fx-font-size: 11px;"));
         perfChart.lookupAll(".tick-label").forEach(n ->
-                n.setStyle("-fx-text-fill: #64748B; -fx-font-size: 10px;"));
+                n.setStyle("-fx-text-fill: #94A3B8; -fx-font-size: 10px;"));
         perfChart.setVerticalZeroLineVisible(false);
         perfChart.setHorizontalGridLinesVisible(true);
         perfChart.setVerticalGridLinesVisible(false);
@@ -367,55 +368,73 @@ public class DashboardController implements Navigable {
         XYChart.Series<Number, Number> series = perfChart.getData().get(0);
         series.getData().clear();
 
-        if (points == null || points.isEmpty()) {
-            chartEmpty.setText("Not enough historical market data for your holdings yet.");
+        if (points == null || points.size() < 2) {
+            chartEmpty.setText("Not enough historical market data for your holdings yet.\n"
+                    + "Performance appears once at least two snapshots exist.");
             chartEmpty.setVisible(true);
             chartEmpty.setManaged(true);
+            perfChart.setVisible(false);
+            perfChart.setManaged(false);
+            xAxis.setLowerBound(0);
+            xAxis.setUpperBound(1);
+            xAxis.setTickUnit(1);
             return;
         }
+        perfChart.setVisible(true);
+        perfChart.setManaged(true);
         chartEmpty.setVisible(false);
         chartEmpty.setManaged(false);
 
-        // Downsample labels: only ~6 x labels.
-        int labelEvery = Math.max(1, points.size() / 6);
-        for (int i = 0; i < points.size(); i++) {
-            PricePoint p = points.get(i);
-            XYChart.Data<Number, Number> d = new XYChart.Data<>(
-                    p.timestamp().toEpochMilli() / 1000.0, p.portfolioValueUsd().doubleValue());
-            if (i % labelEvery == 0) {
-                d.setXValue(p.timestamp().getEpochSecond());
-                d.setExtraValue(p.timestamp().atZone(java.time.ZoneId.systemDefault()).format(DATE_FMT));
-            }
-            series.getData().add(d);
+        // X values are epoch seconds; Y is portfolio USD value.
+        for (PricePoint p : points) {
+            series.getData().add(new XYChart.Data<>(
+                    p.timestamp().getEpochSecond(), p.portfolioValueUsd().doubleValue()));
         }
 
-        // Format x-axis as dates.
+        // X axis: date labels with bounds padded slightly past the data.
         xAxis.setTickLabelFormatter(new javafx.util.StringConverter<Number>() {
             private final java.time.format.DateTimeFormatter f =
-                    DateTimeFormatter.ofPattern("MMM d");
+                    DateTimeFormatter.ofPattern("MMM d", Locale.US);
             @Override public String toString(Number n) {
                 return java.time.Instant.ofEpochSecond(n.longValue()).atZone(java.time.ZoneId.systemDefault()).format(f);
             }
             @Override public Number fromString(String s) { return 0; }
         });
-        if (!series.getData().isEmpty()) {
-            double min = series.getData().get(0).getXValue().doubleValue();
-            double max = series.getData().get(series.getData().size() - 1).getXValue().doubleValue();
-            xAxis.setLowerBound(min);
-            xAxis.setUpperBound(max);
-        }
-        xAxis.setTickUnit((xAxis.getUpperBound() - xAxis.getLowerBound()) / 6.0);
+
+        double min = points.get(0).timestamp().getEpochSecond();
+        double max = points.get(points.size() - 1).timestamp().getEpochSecond();
+        double span = Math.max(1.0, max - min);
+        xAxis.setLowerBound(min - span * 0.03);
+        xAxis.setUpperBound(max + span * 0.03);
+        xAxis.setTickUnit(niceTickSeconds(span));
 
         // Y axis: currency-ish labels.
         yAxis.setTickLabelFormatter(new javafx.util.StringConverter<Number>() {
             @Override public String toString(Number n) {
                 double v = n.doubleValue();
-                if (Math.abs(v) >= 1_000_000) return String.format("$%.1fM", v / 1_000_000);
-                if (Math.abs(v) >= 1_000) return String.format("$%.1fK", v / 1_000);
-                return String.format("$%.0f", v);
+                if (Math.abs(v) >= 1_000_000) return String.format(Locale.US, "$%.1fM", v / 1_000_000);
+                if (Math.abs(v) >= 1_000) return String.format(Locale.US, "$%.1fK", v / 1_000);
+                return String.format(Locale.US, "$%.0f", v);
             }
             @Override public Number fromString(String s) { return 0; }
         });
+    }
+
+    /** ~6 ticks across the span, snapped to a readable unit (seconds). */
+    private static double niceTickSeconds(double spanSeconds) {
+        long[] units = {
+                3600,            // 1h
+                6 * 3600,        // 6h
+                12 * 3600,       // 12h
+                86400,           // 1d
+                2L * 86400,      // 2d
+                7L * 86400,      // 7d
+                14L * 86400,     // 14d
+                30L * 86400,     // 30d
+                90L * 86400};    // 90d
+        double target = spanSeconds / 6.0;
+        for (long u : units) if (u >= target) return u;
+        return spanSeconds / 6.0;
     }
 
     // ============================ ACTIONS ================================
@@ -438,7 +457,7 @@ public class DashboardController implements Navigable {
 
     private String pct(BigDecimal v) {
         if (v == null) return "—";
-        return String.format("%+.2f%%", v);
+        return String.format(Locale.US, "%+.2f%%", v);
     }
 
     private String fmtQty(BigDecimal v) {

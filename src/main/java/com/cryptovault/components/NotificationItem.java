@@ -17,7 +17,7 @@ import java.time.format.DateTimeFormatter;
 public class NotificationItem extends VBox {
 
     private static final DateTimeFormatter FMT =
-            DateTimeFormatter.ofPattern("MMM d, HH:mm");
+            DateTimeFormatter.ofPattern("MMM d, HH:mm", java.util.Locale.US);
 
     public NotificationItem(Notification n) {
         super(2);

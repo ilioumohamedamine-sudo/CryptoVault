@@ -36,7 +36,7 @@
 .sidebar-section-label {
     -fx-font-size: 10px;
     -fx-font-weight: bold;
-    -fx-text-fill: #475569;
+    -fx-text-fill: #64748B;
     -fx-padding: 0 0 6 4;
 }
 
@@ -59,7 +59,7 @@
 }
 
 .sidebar-item-icon {
-    -fx-text-fill: #64748B;
+    -fx-text-fill: #94A3B8;
 }
 
 .sidebar-item-text {
@@ -94,7 +94,7 @@
 
 .sidebar-collapse {
     -fx-background-color: transparent;
-    -fx-text-fill: #475569;
+    -fx-text-fill: #94A3B8;
     -fx-font-size: 14px;
     -fx-cursor: hand;
     -fx-padding: 4 8;
@@ -123,7 +123,7 @@
 
 .header-breadcrumb {
     -fx-font-size: 11px;
-    -fx-text-fill: #64748B;
+    -fx-text-fill: #94A3B8;
 }
 
 .header-search {
@@ -133,7 +133,7 @@
     -fx-border-radius: 10;
     -fx-border-width: 1;
     -fx-text-fill: #F8FAFC;
-    -fx-prompt-text-fill: #475569;
+    -fx-prompt-text-fill: #94A3B8;
     -fx-font-size: 13px;
     -fx-padding: 8 14;
 }
@@ -228,6 +228,10 @@
     -fx-padding: 20;
 }
 
+.card-pad {
+    -fx-padding: 16;
+}
+
 .stat-card {
     -fx-background-color: #171B2B;
     -fx-background-radius: 14;
@@ -248,7 +252,8 @@
 }
 
 .stat-card-sub {
-    -fx-font-size: 12px;
+    -fx-font-size: 11px;
+    -fx-text-fill: #94A3B8;
 }
 
 .delta-up { -fx-text-fill: #10B981; }
@@ -378,7 +383,7 @@
 .data-table .table-cell {
     -fx-text-fill: #E2E8F0;
     -fx-font-size: 13px;
-    -fx-padding: 0 6;
+    -fx-padding: 4 6;
 }
 
 /* ============================= BADGES =================================== */
@@ -419,7 +424,7 @@
 
 .empty-state { -fx-alignment: center; }
 
-.empty-state-icon { -fx-text-fill: #2E3654; }
+.empty-state-icon { -fx-text-fill: #3D4767; }
 
 .empty-state-title {
     -fx-font-size: 16px;
@@ -463,7 +468,7 @@
 
 .notification-time {
     -fx-font-size: 10px;
-    -fx-text-fill: #475569;
+    -fx-text-fill: #94A3B8;
 }
 
 .notif-category {
@@ -500,7 +505,7 @@
 .tx-status-completed { -fx-text-fill: #10B981; }
 .tx-status-pending { -fx-text-fill: #F59E0B; }
 .tx-status-failed, .tx-status-cancelled { -fx-text-fill: #EF4444; }
-.tx-time { -fx-text-fill: #64748B; -fx-font-size: 12px; }
+.tx-time { -fx-text-fill: #94A3B8; -fx-font-size: 12px; }
 
 .crypto-card {
     -fx-background-color: #171B2B;
@@ -582,6 +587,55 @@
 
 .text-field:focused, .password-field:focused {
     -fx-border-color: #8B5CF6;
+}
+
+/* ComboBox: the editable text node needs its own fill — -fx-text-fill on the
+   control alone leaves it rendering dark-on-dark. */
+.combo-box .text,
+.combo-box .text-input {
+    -fx-text-fill: #F8FAFC;
+}
+.combo-box:disabled .text,
+.combo-box:disabled .text-input {
+    -fx-text-fill: #64748B;
+}
+.combo-box .arrow-button .arrow {
+    -fx-background-color: #94A3B8;
+    -fx-padding: 3 6 3 6;
+}
+.combo-box .arrow-button:hover .arrow {
+    -fx-background-color: #CBD5E1;
+}
+.combo-box-popup .list-view {
+    -fx-background-color: #171B2B;
+    -fx-border-color: #232A45;
+    -fx-border-radius: 10;
+    -fx-background-radius: 10;
+    -fx-effect: dropshadow(gaussian, rgba(0,0,0,0.6), 16, 0, 0, 6);
+}
+.combo-box-popup .list-cell {
+    -fx-text-fill: #E2E8F0;
+    -fx-font-size: 13px;
+    -fx-padding: 6 10;
+    -fx-background-color: transparent;
+}
+.combo-box-popup .list-cell:hover,
+.combo-box-popup .list-cell:focused {
+    -fx-background-color: #20263A;
+}
+.combo-box-popup .list-cell:selected {
+    -fx-background-color: #312E81;
+    -fx-text-fill: #FFFFFF;
+}
+.combo-box-popup .corner {
+    -fx-background-color: #171B2B;
+}
+.date-picker .arrow-button .arrow {
+    -fx-background-color: #94A3B8;
+    -fx-padding: 3 6 3 6;
+}
+.date-picker .text-field .text {
+    -fx-text-fill: #F8FAFC;
 }
 
 .field-label {
@@ -737,7 +791,7 @@
 
 .watch-star {
     -fx-background-color: transparent;
-    -fx-text-fill: #64748B;
+    -fx-text-fill: #94A3B8;
     -fx-font-size: 18px;
     -fx-padding: 2 6;
     -fx-cursor: hand;
@@ -797,8 +851,8 @@
 }
 
 .axis-label {
-    -fx-fill: #64748B;
-    -fx-text-fill: #64748B;
+    -fx-fill: #94A3B8;
+    -fx-text-fill: #94A3B8;
 }
 
 .axis-tick-mark,

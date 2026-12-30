@@ -107,8 +107,10 @@ public class TradingController implements Navigable {
     private Timeline expiryTimeline;
 
     private static final NumberFormat USD_FMT = NumberFormat.getCurrencyInstance(Locale.US);
-    private static final NumberFormat QTY_FMT = new java.text.DecimalFormat("#,##0.########");
-    private static final DateTimeFormatter DATE_FMT = DateTimeFormatter.ofPattern("MMM d, HH:mm:ss");
+    private static final NumberFormat QTY_FMT = new java.text.DecimalFormat("#,##0.########",
+            java.text.DecimalFormatSymbols.getInstance(Locale.US));
+    private static final DateTimeFormatter DATE_FMT =
+            DateTimeFormatter.ofPattern("MMM d, HH:mm:ss", Locale.US);
 
     @Override
     public void setNavigation(NavigationService navigation) {

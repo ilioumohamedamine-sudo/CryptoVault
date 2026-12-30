@@ -106,7 +106,8 @@ public class AnalyticsController implements Navigable {
     private PortfolioAnalytics analytics;
 
     private static final NumberFormat USD_FMT = NumberFormat.getCurrencyInstance(Locale.US);
-    private static final DateTimeFormatter DT = DateTimeFormatter.ofPattern("MMM d, HH:mm");
+    private static final DateTimeFormatter DT =
+            DateTimeFormatter.ofPattern("MMM d, HH:mm", Locale.US);
     /** Span of the currently rendered chart window — drives axis label format. */
     private long chartSpanMillis = java.time.Duration.ofDays(7).toMillis();
     private static final String[] PALETTE = {
@@ -145,6 +146,8 @@ public class AnalyticsController implements Navigable {
         perfChart.getData().clear();
         // X axis carries epoch millis internally; labels render as dates.
         if (perfChart.getXAxis() instanceof NumberAxis xAxis) {
+            // Manual bounds are set per render — auto-range would override them.
+            xAxis.setAutoRanging(false);
             xAxis.setTickLabelFormatter(new StringConverter<Number>() {
                 @Override public String toString(Number object) {
                     return formatAxisTime(object.longValue());
@@ -158,12 +161,12 @@ public class AnalyticsController implements Navigable {
         LocalDateTime dt = LocalDateTime.ofInstant(
                 java.time.Instant.ofEpochMilli(epochMilli), java.time.ZoneId.systemDefault());
         if (chartSpanMillis <= java.time.Duration.ofDays(2).toMillis()) {
-            return dt.format(DateTimeFormatter.ofPattern("HH:mm"));
+            return dt.format(DateTimeFormatter.ofPattern("HH:mm", Locale.US));
         }
         if (chartSpanMillis <= java.time.Duration.ofDays(400).toMillis()) {
-            return dt.format(DateTimeFormatter.ofPattern("MMM d"));
+            return dt.format(DateTimeFormatter.ofPattern("MMM d", Locale.US));
         }
-        return dt.format(DateTimeFormatter.ofPattern("MMM yy"));
+        return dt.format(DateTimeFormatter.ofPattern("MMM yy", Locale.US));
     }
 
     private void setupTables() {
@@ -307,8 +310,8 @@ public class AnalyticsController implements Navigable {
                     ? (a.getBenchmarkDiffPct().signum() >= 0 ? "+" : "")
                             + a.getBenchmarkDiffPct().toPlainString() + " pts" : "N/A");
             bmWindow.setText(a.getBenchmarkFrom() != null && a.getBenchmarkTo() != null
-                    ? a.getBenchmarkFrom().format(DateTimeFormatter.ofPattern("MMM d")) + " → "
-                            + a.getBenchmarkTo().format(DateTimeFormatter.ofPattern("MMM d, yyyy"))
+                    ? a.getBenchmarkFrom().format(DateTimeFormatter.ofPattern("MMM d", Locale.US)) + " → "
+                            + a.getBenchmarkTo().format(DateTimeFormatter.ofPattern("MMM d, yyyy", Locale.US))
                     : "—");
             bmNote.setText("Same start/end window for both series. Snapshot history began when "
                     + "analytics was enabled — earlier periods show insufficient data.");
@@ -386,11 +389,20 @@ public class AnalyticsController implements Navigable {
 
     private void renderPerformanceChart(List<PricePoint> pf, List<PricePoint> btc) {
         perfChart.getData().clear();
-        if (pf.size() < 2) {
+        if (pf == null || pf.size() < 2) {
             perfNote.setText("Insufficient snapshot history for this period — snapshots are "
                     + "recorded on trades and analytics visits. Try a longer window or ALL.");
+            perfChart.setVisible(false);
+            perfChart.setManaged(false);
+            if (perfChart.getXAxis() instanceof NumberAxis xAxis) {
+                xAxis.setLowerBound(0);
+                xAxis.setUpperBound(1);
+                xAxis.setTickUnit(1);
+            }
             return;
         }
+        perfChart.setVisible(true);
+        perfChart.setManaged(true);
         // Frame the X axis on the actual data window — epoch-millis values
         // get human-readable date labels via the formatter set in setupCharts.
         long min = pf.stream().mapToLong(p -> p.timestamp().toEpochMilli()).min().orElse(0);
@@ -633,7 +645,8 @@ public class AnalyticsController implements Navigable {
     }
 
     private static String qty(BigDecimal v) {
-        return v == null ? "—" : new java.text.DecimalFormat("#,##0.########").format(v.stripTrailingZeros());
+        return v == null ? "—" : new java.text.DecimalFormat("#,##0.########",
+                java.text.DecimalFormatSymbols.getInstance(Locale.US)).format(v.stripTrailingZeros());
     }
 
     private static String pct(BigDecimal v) {

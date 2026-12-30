@@ -44,7 +44,7 @@
                     <HBox alignment="CENTER_LEFT" spacing="12">
                         <VBox spacing="0">
                             <Label text="Portfolio performance" styleClass="section-title"/>
-                            <Label text="Current holdings valued at historical market prices" styleClass="page-subtitle"/>
+                            <Label text="Crypto holdings valued at historical market prices — USD cash excluded" styleClass="page-subtitle"/>
                         </VBox>
                         <Region HBox.hgrow="ALWAYS"/>
                         <ToggleButton fx:id="range7d" text="7D" styleClass="range-btn" toggleGroup="$rangeGroup" selected="true"/>

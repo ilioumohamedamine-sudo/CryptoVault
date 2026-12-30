@@ -19,7 +19,7 @@ import java.time.format.DateTimeFormatter;
 public class TransactionRow extends GridPane {
 
     private static final DateTimeFormatter FMT =
-            DateTimeFormatter.ofPattern("MMM d, HH:mm");
+            DateTimeFormatter.ofPattern("MMM d, HH:mm", java.util.Locale.US);
 
     public TransactionRow(String type, String asset, String amount,
                           String status, LocalDateTime when) {
