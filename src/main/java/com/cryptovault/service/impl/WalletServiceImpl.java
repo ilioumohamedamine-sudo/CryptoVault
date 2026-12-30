@@ -111,6 +111,7 @@ public class WalletServiceImpl implements WalletService {
             s.setAssetCount(rows.size());
             s.setTotalValueUsd(PortfolioCalculator.sumValue(rows));
             s.setPricesAvailable(rows.stream().anyMatch(AssetHolding::isPriceAvailable));
+            s.setUnpricedCount((int) rows.stream().filter(h -> !h.isPriceAvailable()).count());
             out.add(s);
         }
         return out;

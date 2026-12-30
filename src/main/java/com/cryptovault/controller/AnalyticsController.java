@@ -375,10 +375,10 @@ public class AnalyticsController implements Navigable {
             case ALL -> "All held assets priced live. Percentages use current market value; "
                     + "USD cash counts as Cash, not a crypto investment.";
             case SOME -> "⚠ " + analytics.getUnpricedAssetCount() + " asset(s) have no market "
-                    + "price — excluded from percentages, disclosed at cost basis "
-                    + usd(excluded) + ". Values are partial.";
-            case NONE -> "⚠ No market prices available — portfolio value and percentages "
-                    + "cannot be computed. Try again when the market feed recovers.";
+                    + "price — valued at cost basis " + usd(excluded)
+                    + " and excluded from percentages.";
+            case NONE -> "⚠ No market prices available — all holdings valued at cost basis; "
+                    + "percentages cannot be computed. Try again when the market feed recovers.";
         });
     }
 
@@ -623,8 +623,8 @@ public class AnalyticsController implements Navigable {
         return switch (priceStatus(a)) {
             case ALL -> "all prices live";
             case SOME -> "⚠ " + a.getUnpricedAssetCount()
-                    + " asset(s) unpriced — value is partial";
-            case NONE -> "⚠ no market prices — valuation unavailable";
+                    + " asset(s) unpriced — valued at cost";
+            case NONE -> "⚠ no market prices — all holdings at cost";
         };
     }
 

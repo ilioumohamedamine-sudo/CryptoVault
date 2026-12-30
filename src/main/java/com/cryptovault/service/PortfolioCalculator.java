@@ -48,9 +48,11 @@ public final class PortfolioCalculator {
     }
 
     /**
-     * Enrich holdings with market prices. Holdings whose price is missing
-     * keep priceAvailable=false and contribute 0 to totalValue but still
-     * count toward totalInvested.
+     * Enrich holdings with market prices. Unified valuation rule: a holding
+     * whose price is missing is carried at cost basis (totalInvested) so
+     * every screen reports the same portfolio total; its unrealized P/L is
+     * ZERO by construction (value == invested) and priceAvailable stays
+     * false so the UI can label it "at cost".
      */
     public static void enrichWithPrices(List<AssetHolding> holdings,
                                         Map<String, CoinPrice> prices) {
@@ -59,7 +61,11 @@ public final class PortfolioCalculator {
             if (p == null || p.priceUsd() == null || p.priceUsd().signum() < 0) {
                 h.setPriceAvailable(false);
                 h.setCurrentPrice(null);
-                h.setCurrentValue(BigDecimal.ZERO.setScale(MONEY_SCALE, RoundingMode.HALF_UP));
+                BigDecimal cost = h.getTotalInvested() != null
+                        ? h.getTotalInvested() : BigDecimal.ZERO;
+                h.setCurrentValue(cost.setScale(MONEY_SCALE, RoundingMode.HALF_UP));
+                h.setUnrealizedPl(BigDecimal.ZERO.setScale(MONEY_SCALE, RoundingMode.HALF_UP));
+                h.setUnrealizedPlPct(null);
                 continue;
             }
             h.setPriceAvailable(true);

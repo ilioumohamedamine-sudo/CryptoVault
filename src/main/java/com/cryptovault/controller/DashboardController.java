@@ -273,7 +273,11 @@ public class DashboardController implements Navigable {
         statsRow.getChildren().clear();
 
         StatCard value = new StatCard("Total portfolio value");
-        value.setValue(s.isMarketDataAvailable() ? usd(s.getTotalValueUsd()) : "—");
+        long unpriced = s.getHoldings().stream().filter(h -> !h.isPriceAvailable()).count();
+        value.setValue(s.getHoldings().isEmpty() ? "—" : usd(s.getTotalValueUsd()));
+        if (unpriced > 0) {
+            value.setNote(unpriced + " asset(s) unpriced — valued at cost");
+        }
         value.setAccent("#F8FAFC");
         statsRow.getChildren().add(value);
 

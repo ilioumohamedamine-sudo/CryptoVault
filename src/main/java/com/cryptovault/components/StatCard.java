@@ -48,6 +48,14 @@ public class StatCard extends VBox {
         subLabel.setManaged(true);
     }
 
+    /** Neutral informational sub-label (e.g. "2 assets at cost"). */
+    public void setNote(String text) {
+        subLabel.setText(text);
+        subLabel.getStyleClass().removeAll("delta-up", "delta-down");
+        subLabel.setVisible(true);
+        subLabel.setManaged(true);
+    }
+
     public void setAccent(String cssColor) {
         valueLabel.setStyle("-fx-text-fill: " + cssColor + ";");
     }

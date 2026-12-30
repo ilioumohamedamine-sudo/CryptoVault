@@ -127,7 +127,8 @@ public class WalletsController implements Navigable {
         colPrice.setCellValueFactory(d -> new javafx.beans.property.SimpleStringProperty(
                 d.getValue().isPriceAvailable() ? usd(d.getValue().getCurrentPrice()) : "N/A"));
         colValue.setCellValueFactory(d -> new javafx.beans.property.SimpleStringProperty(
-                d.getValue().isPriceAvailable() ? usd(d.getValue().getCurrentValue()) : "N/A"));
+                usd(d.getValue().getCurrentValue() != null
+                        ? d.getValue().getCurrentValue() : BigDecimal.ZERO)));
         colPl.setCellValueFactory(d -> new javafx.beans.property.SimpleStringProperty(
                 d.getValue().isPriceAvailable() && d.getValue().getUnrealizedPl() != null
                         ? usd(d.getValue().getUnrealizedPl()) : "N/A"));
@@ -147,7 +148,7 @@ public class WalletsController implements Navigable {
                 AssetHolding h = getTableRow().getItem();
                 label.setText(item);
                 label.getStyleClass().removeAll("delta-up", "delta-down");
-                if (h.getUnrealizedPl() != null) {
+                if (h.isPriceAvailable() && h.getUnrealizedPl() != null) {
                     label.getStyleClass().add(
                             h.getUnrealizedPl().signum() >= 0 ? "delta-up" : "delta-down");
                 }
@@ -221,13 +222,13 @@ public class WalletsController implements Navigable {
         overviewStatsRow.getChildren().clear();
 
         int totalAssets = 0;
+        int totalUnpriced = 0;
         BigDecimal totalValue = BigDecimal.ZERO;
-        boolean anyPrice = false;
         Wallet def = null;
         for (WalletSummary s : wallets) {
             totalAssets += s.getAssetCount();
+            totalUnpriced += s.getUnpricedCount();
             totalValue = totalValue.add(s.getTotalValueUsd());
-            anyPrice |= s.isPricesAvailable();
             if (s.getWallet().isDefault()) def = s.getWallet();
             walletCards.getChildren().add(buildWalletCard(s));
         }
@@ -238,7 +239,10 @@ public class WalletsController implements Navigable {
         overviewStatsRow.getChildren().add(count);
 
         StatCard value = new StatCard("Total portfolio value");
-        value.setValue(wallets.isEmpty() ? "—" : (anyPrice ? usd(totalValue) : "N/A"));
+        value.setValue(wallets.isEmpty() ? "—" : usd(totalValue));
+        if (totalUnpriced > 0) {
+            value.setNote(totalUnpriced + " asset(s) unpriced — valued at cost");
+        }
         overviewStatsRow.getChildren().add(value);
 
         StatCard assets = new StatCard("Assets held");
@@ -297,11 +301,12 @@ public class WalletsController implements Navigable {
                         : ""));
         meta.getStyleClass().add("page-subtitle");
 
-        Label value = new Label(s.isPricesAvailable() ? usd(s.getTotalValueUsd()) : "N/A");
+        Label value = new Label(s.getAssetCount() > 0 ? usd(s.getTotalValueUsd()) : "—");
         value.setFont(Font.font("Inter", FontWeight.BOLD, 20));
         value.setStyle("-fx-text-fill: #F8FAFC;");
 
-        Label assets = new Label(s.getAssetCount() + (s.getAssetCount() == 1 ? " asset" : " assets"));
+        Label assets = new Label(s.getAssetCount() + (s.getAssetCount() == 1 ? " asset" : " assets")
+                + (s.getUnpricedCount() > 0 ? " · " + s.getUnpricedCount() + " at cost" : ""));
         assets.getStyleClass().add("page-subtitle");
 
         Button open = new Button("Open wallet");
@@ -349,12 +354,13 @@ public class WalletsController implements Navigable {
         detailName.setText(w.getName());
         defaultBadge.setVisible(w.isDefault());
         defaultBadge.setManaged(w.isDefault());
+        long unpriced = d.getHoldings().stream().filter(h -> !h.isPriceAvailable()).count();
         detailMeta.setText("Wallet #" + w.getId() + " · " + w.getType()
+                + (unpriced > 0 ? " · " + unpriced + " holding(s) at cost" : "")
                 + (w.getCreatedAt() != null
                         ? " · created " + w.getCreatedAt().format(DateTimeFormatter.ofPattern("MMM d, yyyy"))
                         : ""));
-        detailValue.setText(d.getHoldings().isEmpty() ? "—"
-                : (d.isPricesAvailable() ? usd(d.getTotalValueUsd()) : "N/A"));
+        detailValue.setText(d.getHoldings().isEmpty() ? "—" : usd(d.getTotalValueUsd()));
         boolean positive = d.getUnrealizedPlUsd().signum() >= 0;
         detailPl.setText((positive ? "+" : "") + usd(d.getUnrealizedPlUsd())
                 + " unrealized");

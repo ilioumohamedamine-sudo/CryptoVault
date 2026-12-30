@@ -9,6 +9,7 @@ public class WalletSummary {
     private int assetCount;
     private BigDecimal totalValueUsd;
     private boolean pricesAvailable;
+    private int unpricedCount;
 
     public Wallet getWallet() { return wallet; }
     public void setWallet(Wallet v) { this.wallet = v; }
@@ -21,4 +22,7 @@ public class WalletSummary {
 
     public boolean isPricesAvailable() { return pricesAvailable; }
     public void setPricesAvailable(boolean v) { this.pricesAvailable = v; }
+
+    public int getUnpricedCount() { return unpricedCount; }
+    public void setUnpricedCount(int v) { this.unpricedCount = v; }
 }

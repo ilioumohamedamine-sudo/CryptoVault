@@ -92,9 +92,9 @@ class PortfolioServiceImplTest {
     @BeforeAll
     static void setUpClass() {
         try {
-            DatabaseManager.testConnection();
+            com.cryptovault.TestDatabase.ensureReady();
         } catch (Exception e) {
-            assumeTrue(false, "MariaDB not reachable — skipping: " + e.getMessage());
+            assumeTrue(false, "Test database unavailable — skipping: " + e.getMessage());
             return;
         }
         cryptoDAO = new CryptoDAOImpl();
@@ -213,7 +213,7 @@ class PortfolioServiceImplTest {
     }
 
     @Test
-    void unpricedHoldingCountsInvestedButNotValue() throws Exception {
+    void unpricedHoldingValuedAtCostBasis() throws Exception {
         User u = registerAndLogin("unpriced");
         // ETH exists in catalogue but stub market only prices BTC.
         long ethId = cryptoDAO.findAll().stream()
@@ -223,9 +223,10 @@ class PortfolioServiceImplTest {
 
         PortfolioSummary s = service().getSummary();
 
-        assertEquals(0, s.getTotalValueUsd().compareTo(BigDecimal.ZERO.setScale(2)));
+        // Cost-basis rule: unpriced ETH is carried at its $6000 cost.
+        assertEquals(0, s.getTotalValueUsd().compareTo(new BigDecimal("6000.00")));
         assertEquals(new BigDecimal("6000.00"), s.getTotalInvestedUsd());
-        assertEquals(new BigDecimal("-6000.00"), s.getUnrealizedPlUsd());
+        assertEquals(0, s.getUnrealizedPlUsd().compareTo(BigDecimal.ZERO.setScale(2)));
         assertFalse(s.isMarketDataAvailable());
     }
 

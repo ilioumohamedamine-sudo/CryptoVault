@@ -87,7 +87,9 @@ class PortfolioCalculatorTest {
 
         assertFalse(h.isPriceAvailable());
         assertNull(h.getCurrentPrice());
-        assertEquals(BigDecimal.ZERO.setScale(2), h.getCurrentValue());
+        // Unified rule: unpriced holdings are carried at cost basis.
+        assertEquals(new BigDecimal("500.00"), h.getCurrentValue());
+        assertEquals(BigDecimal.ZERO.setScale(2), h.getUnrealizedPl());
         // Invested capital is still counted even without a market price.
         assertEquals(new BigDecimal("500.00"), h.getTotalInvested());
     }

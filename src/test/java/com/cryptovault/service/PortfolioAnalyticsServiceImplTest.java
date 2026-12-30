@@ -93,9 +93,9 @@ class PortfolioAnalyticsServiceImplTest {
     @BeforeAll
     static void setUpClass() {
         try {
-            DatabaseManager.testConnection();
+            com.cryptovault.TestDatabase.ensureReady();
         } catch (Exception e) {
-            assumeTrue(false, "MariaDB not reachable — skipping: " + e.getMessage());
+            assumeTrue(false, "Test database unavailable — skipping: " + e.getMessage());
             return;
         }
         walletDAO = new WalletDAOImpl();
@@ -205,6 +205,8 @@ class PortfolioAnalyticsServiceImplTest {
 
         assertEquals(0, new BigDecimal("1500.00000000")
                 .compareTo(a.getUnpricedValueUsd()));
+        // Cost-basis rule: portfolio value = BTC 50000 + SOL cost 1500.
+        assertEquals(0, new BigDecimal("51500").compareTo(a.getPortfolioValueUsd()));
         // BTC is the only priced asset → 100% allocation.
         assertEquals(1, a.getByCrypto().size());
         assertEquals(0, new BigDecimal("100.00").compareTo(a.getByCrypto().get(0).getPct()));

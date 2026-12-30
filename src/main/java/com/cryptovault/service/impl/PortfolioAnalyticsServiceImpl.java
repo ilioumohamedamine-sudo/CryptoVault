@@ -278,6 +278,10 @@ public class PortfolioAnalyticsServiceImpl implements PortfolioAnalyticsService 
             CoinPrice p = prices.get(r.getSymbol() != null ? r.getSymbol().toUpperCase() : "");
             if (p != null && p.priceUsd() != null && p.priceUsd().signum() > 0) {
                 value = value.add(r.getQuantity().multiply(p.priceUsd()));
+            } else {
+                // Unified rule: unpriced holdings are carried at cost basis.
+                value = value.add(r.getTotalInvested() != null
+                        ? r.getTotalInvested() : BigDecimal.ZERO);
             }
         }
         analyticsDAO.insertSnapshot(userId, value.setScale(8, RoundingMode.HALF_UP),
