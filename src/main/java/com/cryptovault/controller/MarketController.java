@@ -362,7 +362,8 @@ public class MarketController implements Navigable {
             applyQuery();
 
             // Dev hook: -Dcryptovault.coin=BTC opens the detail view directly.
-            String devCoin = System.getProperty("cryptovault.coin", "");
+            String devCoin = com.cryptovault.utils.DevMode.isEnabled()
+                    ? System.getProperty("cryptovault.coin", "") : "";
             if (!devCoin.isBlank()) {
                 allCoins.stream()
                         .filter(c -> devCoin.equalsIgnoreCase(c.getSymbol())

@@ -88,7 +88,8 @@ public class MainController {
         NavigationService.Page home = currentUser.getRole() == com.cryptovault.model.Role.ADMIN
                 ? NavigationService.Page.ADMIN_DASHBOARD
                 : NavigationService.Page.DASHBOARD;
-        String devPage = System.getProperty("cryptovault.page", "");
+        String devPage = com.cryptovault.utils.DevMode.isEnabled()
+                ? System.getProperty("cryptovault.page", "") : "";
         if (!devPage.isBlank()) {
             for (NavigationService.Page p : NavigationService.Page.values()) {
                 if (p.file.equals(devPage)) { home = p; break; }

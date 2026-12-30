@@ -261,8 +261,10 @@ public class WalletsController implements Navigable {
         walletsEmpty.setVisible(wallets.isEmpty());
         walletsEmpty.setManaged(wallets.isEmpty());
 
-        // Dev hooks (off by default): -Dcryptovault.walletdetail=<name|id>, -Dcryptovault.transfer=1
-        String detailProp = System.getProperty("cryptovault.walletdetail");
+        // Dev hooks (require -Dcryptovault.dev=true):
+        //   -Dcryptovault.walletdetail=<name|id>, -Dcryptovault.transfer=1
+        boolean dev = com.cryptovault.utils.DevMode.isEnabled();
+        String detailProp = dev ? System.getProperty("cryptovault.walletdetail") : null;
         if (detailProp != null && !wallets.isEmpty()) {
             WalletSummary match = wallets.stream()
                     .filter(s -> s.getWallet().getName().equalsIgnoreCase(detailProp)
@@ -270,7 +272,7 @@ public class WalletsController implements Navigable {
                     .findFirst().orElse(wallets.get(0));
             javafx.application.Platform.runLater(() -> openDetail(match));
         }
-        if (System.getProperty("cryptovault.transfer") != null) {
+        if (dev && System.getProperty("cryptovault.transfer") != null) {
             javafx.application.Platform.runLater(() -> showTransferDialog(null));
         }
     }

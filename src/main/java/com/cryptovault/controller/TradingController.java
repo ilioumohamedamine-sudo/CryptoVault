@@ -252,17 +252,20 @@ public class TradingController implements Navigable {
                         swapFromBox.getSelectionModel().selectFirst();
                         swapToBox.getSelectionModel().select(coins.get(coins.size() > 1 ? 1 : 0));
                     }
-                    // Dev hooks (off by default): -Dcryptovault.tab=buy|sell|swap, -Dcryptovault.quote=1
-                    String tab = System.getProperty("cryptovault.tab", "buy");
-                    if ("sell".equalsIgnoreCase(tab)) tabSell.setSelected(true);
-                    else if ("swap".equalsIgnoreCase(tab)) tabSwap.setSelected(true);
-                    else tabBuy.setSelected(true);
-                    if (System.getProperty("cryptovault.quote") != null) {
-                        // Demo amounts so the quote panel renders for screenshots.
-                        if (tabBuy.isSelected()) buyAmountField.setText("500");
-                        else if (tabSell.isSelected()) sellAmountField.setText("0.05");
-                        else swapAmountField.setText("0.05");
-                        javafx.application.Platform.runLater(() -> onGetQuote());
+                    // Dev hooks (require -Dcryptovault.dev=true):
+                    //   -Dcryptovault.tab=buy|sell|swap, -Dcryptovault.quote=1
+                    if (com.cryptovault.utils.DevMode.isEnabled()) {
+                        String tab = System.getProperty("cryptovault.tab", "buy");
+                        if ("sell".equalsIgnoreCase(tab)) tabSell.setSelected(true);
+                        else if ("swap".equalsIgnoreCase(tab)) tabSwap.setSelected(true);
+                        else tabBuy.setSelected(true);
+                        if (System.getProperty("cryptovault.quote") != null) {
+                            // Demo amounts so the quote panel renders for screenshots.
+                            if (tabBuy.isSelected()) buyAmountField.setText("500");
+                            else if (tabSell.isSelected()) sellAmountField.setText("0.05");
+                            else swapAmountField.setText("0.05");
+                            javafx.application.Platform.runLater(() -> onGetQuote());
+                        }
                     }
                     refreshPriceInfo();
                 });

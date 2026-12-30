@@ -38,12 +38,13 @@ public class MainApp extends Application {
 
     @Override
     public void start(Stage stage) throws IOException {
-        // Dev/testing hook: -Dcryptovault.screen=register|login|main
-        String screen = System.getProperty("cryptovault.screen", "login");
+        // Dev/testing hooks require -Dcryptovault.dev=true (see utils.DevMode).
+        boolean dev = com.cryptovault.utils.DevMode.isEnabled();
+        String screen = dev ? System.getProperty("cryptovault.screen", "login") : "login";
 
         // Dev-only auto-login for UI verification: -Dcryptovault.devlogin=email:password
-        // Off by default; never enabled in production runs.
-        String devLogin = System.getProperty("cryptovault.devlogin", "");
+        // Inert unless -Dcryptovault.dev=true is also set.
+        String devLogin = dev ? System.getProperty("cryptovault.devlogin", "") : "";
         if (!devLogin.isBlank() && devLogin.contains(":")) {
             String[] parts = devLogin.split(":", 2);
             try {
@@ -62,7 +63,7 @@ public class MainApp extends Application {
 
         // Dev-only window size override: -Dcryptovault.size=1280x720
         double w = 1100, h = 700;
-        String size = System.getProperty("cryptovault.size", "");
+        String size = dev ? System.getProperty("cryptovault.size", "") : "";
         if (size.matches("\\d+x\\d+")) {
             String[] wh = size.split("x");
             w = Double.parseDouble(wh[0]);
@@ -85,7 +86,7 @@ public class MainApp extends Application {
         // Dev-only screenshot hook: -Dcryptovault.snapshot=/path/out.png
         // Renders the full Scene (works even when the window is larger than
         // the physical display). Fires once after a settle delay.
-        String snapshot = System.getProperty("cryptovault.snapshot", "");
+        String snapshot = dev ? System.getProperty("cryptovault.snapshot", "") : "";
         if (!snapshot.isBlank()) {
             long delayMs;
             try {

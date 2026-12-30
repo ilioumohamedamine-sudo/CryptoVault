@@ -279,6 +279,56 @@ class PortfolioAnalyticsServiceImplTest {
     }
 
     @Test
+    void returnPctAfterSellingPositionAndBuyingSmaller() throws Exception {
+        freshMarket();
+        registerAndLogin("returnpct");
+        long w = mainWalletId();
+        // Start: 1 BTC cost 40000 + 50000 USD cash.
+        seedAsset(w, "BTC", "1", "40000");
+        seedAsset(w, "USD", "50000", "50000");
+
+        TradingServiceImpl trading = new TradingServiceImpl(walletDAO, assetDAO, txDAO,
+                cryptoDAO, market, new AuditDAOImpl(),
+                new TradingFeeServiceImpl(new BigDecimal("0.001")), Clock.systemUTC());
+
+        // Sell the whole BTC position @50000: gross 50000, fee 50, net 49950.
+        // Realized = 49950 - 40000 = +9950.
+        TradeOrder sell = new TradeOrder();
+        sell.setType(TradeOrder.Type.SELL);
+        sell.setWalletId(w);
+        sell.setFromSymbol("BTC");
+        sell.setAmount(new BigDecimal("1"));
+        trading.executeQuote(trading.createQuote(sell).getQuoteId());
+
+        // Buy a smaller position: spend 10000 USD → fee 10, qty 0.1998 BTC,
+        // cost basis 10010. USD cash left: 99950 - 10010 = 89940.
+        TradeOrder buy = new TradeOrder();
+        buy.setType(TradeOrder.Type.BUY);
+        buy.setWalletId(w);
+        buy.setToSymbol("BTC");
+        buy.setAmount(new BigDecimal("10000"));
+        buy.setAmountMode(TradeOrder.AmountMode.USD);
+        trading.executeQuote(trading.createQuote(buy).getQuoteId());
+
+        PortfolioAnalytics a = analytics.getAnalytics();
+        // invested = 89940 USD + 10010 BTC = 99950
+        // value    = 89940 + 0.1998*50000 = 99930
+        // unrealized = -20 (fees); realized = +9950; totalPl = 9930
+        // returnPct = 9930 / 99950 * 100 = 9.94%
+        System.out.println("RETURNPCT invested=" + a.getTotalInvestedUsd()
+                + " value=" + a.getPortfolioValueUsd()
+                + " unrealized=" + a.getUnrealizedPlUsd()
+                + " realized=" + a.getRealizedPlUsd()
+                + " totalPl=" + a.getTotalPlUsd()
+                + " returnPct=" + a.getReturnPct());
+        assertEquals(0, new BigDecimal("99950").compareTo(a.getTotalInvestedUsd()));
+        assertEquals(0, new BigDecimal("99930").compareTo(a.getPortfolioValueUsd()));
+        assertEquals(0, new BigDecimal("9950.00000000").compareTo(a.getRealizedPlUsd()));
+        assertEquals(0, new BigDecimal("9930.00000000").compareTo(a.getTotalPlUsd()));
+        assertEquals(0, new BigDecimal("9.94").compareTo(a.getReturnPct()));
+    }
+
+    @Test
     void swapRealizedPlCountedOnceNotPerLeg() throws Exception {
         freshMarket();
         market.prices.put("USDT", BigDecimal.ONE);
