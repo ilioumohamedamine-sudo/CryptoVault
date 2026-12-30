@@ -1,0 +1,13 @@
+# CryptoVault database configuration
+# Copy this file to ./config/db.properties (project root), ./db.properties,
+# or ~/.cryptovault/db.properties — NEVER into src/main/resources.
+# db.properties is git-ignored AND excluded from the packaged JAR.
+# The app also works with no file at all: built-in defaults match a stock
+# local XAMPP install (localhost:3306, cryptovault_db, root, empty password).
+
+db.host=localhost
+db.port=3306
+db.name=cryptovault_db
+db.user=root
+db.password=
+db.pool.max=10

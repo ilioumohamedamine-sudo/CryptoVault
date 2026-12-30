@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.*?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+
+<BorderPane xmlns="http://javafx.com/javafx/21"
+            xmlns:fx="http://javafx.com/fxml/1"
+            fx:controller="com.cryptovault.controller.AdminDashboardController"
+            style="-fx-background-color: transparent;">
+
+    <center>
+        <ScrollPane fitToWidth="true" style="-fx-background: transparent; -fx-background-color: transparent;">
+            <VBox spacing="20" style="-fx-padding: 8;">
+
+                <VBox spacing="4">
+                    <Label text="Platform overview" styleClass="page-title"/>
+                    <Label text="Live counts from cryptovault_db" styleClass="page-subtitle"/>
+                </VBox>
+
+                <HBox fx:id="statsRow" spacing="16"/>
+
+                <HBox spacing="16" VBox.vgrow="ALWAYS">
+                    <VBox spacing="10" styleClass="card card-padding" HBox.hgrow="ALWAYS">
+                        <Label text="Recent audit activity" styleClass="section-title"/>
+                        <Label fx:id="recentAudit" style="-fx-text-fill: #94A3B8; -fx-font-size: 12px; -fx-wrap-text: true;"/>
+                    </VBox>
+                    <VBox spacing="10" styleClass="card card-padding" prefWidth="300">
+                        <Label text="Quick actions" styleClass="section-title"/>
+                        <Button text="Manage users" styleClass="btn-secondary" maxWidth="Infinity" onAction="#goUsers"/>
+                        <Button text="Manage cryptocurrencies" styleClass="btn-secondary" maxWidth="Infinity" onAction="#goCryptos"/>
+                        <Button text="View audit logs" styleClass="btn-secondary" maxWidth="Infinity" onAction="#goAudit"/>
+                    </VBox>
+                </HBox>
+            </VBox>
+        </ScrollPane>
+    </center>
+</BorderPane>

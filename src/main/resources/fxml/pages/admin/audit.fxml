@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.*?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+
+<BorderPane xmlns="http://javafx.com/javafx/21"
+            xmlns:fx="http://javafx.com/fxml/1"
+            fx:controller="com.cryptovault.controller.AuditLogsController"
+            style="-fx-background-color: transparent;">
+
+    <top>
+        <HBox spacing="12" alignment="CENTER_LEFT">
+            <VBox spacing="0">
+                <Label text="Audit Logs" styleClass="page-title"/>
+                <Label text="Security &amp; administrative event trail" styleClass="page-subtitle"/>
+            </VBox>
+            <Region HBox.hgrow="ALWAYS"/>
+            <TextField fx:id="searchField" styleClass="header-search" promptText="Filter by action or actor…"/>
+            <Button fx:id="refreshBtn" text="↻ Refresh" styleClass="btn-secondary" onAction="#onRefresh"/>
+        </HBox>
+    </top>
+
+    <center>
+        <VBox spacing="0" styleClass="card" VBox.vgrow="ALWAYS">
+            <TableView fx:id="auditTable" styleClass="data-table" VBox.vgrow="ALWAYS">
+                <columns>
+                    <TableColumn fx:id="colTime" text="Timestamp" prefWidth="160"/>
+                    <TableColumn fx:id="colActor" text="Actor" prefWidth="140"/>
+                    <TableColumn fx:id="colAction" text="Action" prefWidth="160"/>
+                    <TableColumn fx:id="colEntity" text="Entity" prefWidth="140"/>
+                    <TableColumn fx:id="colDetails" text="Details" prefWidth="280"/>
+                    <TableColumn fx:id="colIp" text="IP" prefWidth="120"/>
+                </columns>
+            </TableView>
+        </VBox>
+    </center>
+</BorderPane>

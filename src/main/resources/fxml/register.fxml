@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.*?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+<?import javafx.scene.text.*?>
+
+<BorderPane xmlns="http://javafx.com/javafx/21"
+            xmlns:fx="http://javafx.com/fxml/1"
+            fx:controller="com.cryptovault.controller.RegisterController"
+            styleClass="auth-root" style="-fx-background-color: #090B14;">
+
+    <center>
+        <VBox styleClass="auth-form-panel" alignment="CENTER">
+            <VBox styleClass="auth-card" spacing="6" maxWidth="440">
+                <Label text="Create your account" styleClass="auth-title"/>
+                <Label text="Start tracking your crypto portfolio — free forever" styleClass="auth-subtitle"/>
+                <Region prefHeight="10"/>
+
+                <Label text="FULL NAME" styleClass="field-label"/>
+                <TextField fx:id="fullNameField" promptText="Ada Lovelace"/>
+
+                <Label text="EMAIL" styleClass="field-label"/>
+                <TextField fx:id="emailField" promptText="you@example.com"/>
+
+                <Label text="PASSWORD" styleClass="field-label"/>
+                <HBox spacing="0" styleClass="password-wrap">
+                    <PasswordField fx:id="passwordField" promptText="Min. 8 chars, letters + digits" HBox.hgrow="ALWAYS"/>
+                    <TextField fx:id="plainPasswordField" promptText="Min. 8 chars, letters + digits" visible="false" managed="false" HBox.hgrow="ALWAYS"/>
+                    <Button fx:id="togglePasswordBtn" text="Show" styleClass="eye-toggle"/>
+                </HBox>
+
+                <Label text="CONFIRM PASSWORD" styleClass="field-label"/>
+                <PasswordField fx:id="confirmField" promptText="Repeat your password"/>
+
+                <Label fx:id="errorLabel" styleClass="error-label" visible="false" managed="false" wrapText="true"/>
+                <Label fx:id="infoLabel" style="-fx-text-fill: #10B981; -fx-font-size: 12px; -fx-font-weight: bold; -fx-wrap-text: true;"
+                       visible="false" managed="false"/>
+
+                <Button fx:id="registerButton" text="Create Account" styleClass="btn-primary" maxWidth="Infinity"
+                        onAction="#onRegister" defaultButton="true"/>
+
+                <Region prefHeight="6"/>
+                <HBox styleClass="divider-line"/>
+                <Region prefHeight="6"/>
+
+                <HBox alignment="CENTER" spacing="4">
+                    <Label text="Already have an account?" styleClass="auth-subtitle"/>
+                    <Button text="Sign in" styleClass="btn-link" onAction="#onGoLogin"/>
+                </HBox>
+            </VBox>
+        </VBox>
+    </center>
+</BorderPane>

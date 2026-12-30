@@ -1,0 +1,113 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.collections.FXCollections?>
+<?import javafx.geometry.*?>
+<?import javafx.scene.chart.*?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+
+<BorderPane xmlns="http://javafx.com/javafx/21"
+            xmlns:fx="http://javafx.com/fxml/1"
+            fx:controller="com.cryptovault.controller.DashboardController"
+            style="-fx-background-color: transparent;">
+
+    <fx:define>
+        <ToggleGroup fx:id="rangeGroup"/>
+    </fx:define>
+
+    <center>
+        <ScrollPane fitToWidth="true" style="-fx-background: transparent; -fx-background-color: transparent;">
+            <VBox spacing="20" style="-fx-padding: 4;">
+
+                <!-- Welcome header -->
+                <HBox alignment="CENTER_LEFT" spacing="12">
+                    <VBox spacing="2">
+                        <Label fx:id="greetingLabel" styleClass="page-title" text="Welcome back"/>
+                        <Label fx:id="dateLabel" styleClass="page-subtitle"/>
+                    </VBox>
+                    <Region HBox.hgrow="ALWAYS"/>
+                    <Label fx:id="staleBadge" text="STALE DATA" styleClass="badge badge-neutral"
+                           visible="false" managed="false"/>
+                    <Label fx:id="demoBadge" text="DEMO" styleClass="badge badge-purple"/>
+                </HBox>
+
+                <!-- Loading overlay for the whole page -->
+                <StackPane fx:id="pageLoading" visible="false" managed="false">
+                    <ProgressIndicator prefWidth="42" prefHeight="42" styleClass="thin-progress"/>
+                </StackPane>
+
+                <!-- Portfolio stat cards -->
+                <HBox fx:id="statsRow" spacing="16"/>
+
+                <!-- Performance chart -->
+                <VBox spacing="10" styleClass="card card-padding">
+                    <HBox alignment="CENTER_LEFT" spacing="12">
+                        <VBox spacing="0">
+                            <Label text="Portfolio performance" styleClass="section-title"/>
+                            <Label text="Current holdings valued at historical market prices" styleClass="page-subtitle"/>
+                        </VBox>
+                        <Region HBox.hgrow="ALWAYS"/>
+                        <ToggleButton fx:id="range7d" text="7D" styleClass="range-btn" toggleGroup="$rangeGroup" selected="true"/>
+                        <ToggleButton fx:id="range30d" text="30D" styleClass="range-btn" toggleGroup="$rangeGroup"/>
+                        <ToggleButton fx:id="range90d" text="90D" styleClass="range-btn" toggleGroup="$rangeGroup"/>
+                    </HBox>
+
+                    <StackPane prefHeight="260" VBox.vgrow="ALWAYS">
+                        <LineChart fx:id="perfChart" animated="false" createSymbols="false"
+                                   legendVisible="false" styleClass="perf-chart">
+                            <xAxis><NumberAxis fx:id="xAxis" label="Time"/></xAxis>
+                            <yAxis><NumberAxis fx:id="yAxis" label="USD"/></yAxis>
+                        </LineChart>
+                        <Label fx:id="chartEmpty" text="Not enough historical data yet.\nPortfolio performance will appear once market history is available."
+                               styleClass="empty-state-message" alignment="CENTER" visible="false" managed="false"/>
+                        <ProgressIndicator fx:id="chartLoading" prefWidth="36" prefHeight="36" visible="false" managed="false" styleClass="thin-progress"/>
+                    </StackPane>
+                </VBox>
+
+                <!-- My Assets -->
+                <VBox spacing="10" styleClass="card card-padding">
+                    <HBox alignment="CENTER_LEFT" spacing="12">
+                        <Label text="My assets" styleClass="section-title"/>
+                        <Region HBox.hgrow="ALWAYS"/>
+                        <TextField fx:id="assetSearch" styleClass="header-search" promptText="Filter assets…"/>
+                        <ComboBox fx:id="assetSort" styleClass="header-search" prefWidth="150"/>
+                    </HBox>
+                    <TableView fx:id="assetsTable" styleClass="data-table" prefHeight="280" VBox.vgrow="ALWAYS">
+                        <columns>
+                            <TableColumn fx:id="colAsset" text="Asset" prefWidth="220"/>
+                            <TableColumn fx:id="colQty" text="Quantity" prefWidth="140"/>
+                            <TableColumn fx:id="colPrice" text="Price (USD)" prefWidth="130"/>
+                            <TableColumn fx:id="colValue" text="Value (USD)" prefWidth="140"/>
+                            <TableColumn fx:id="col24h" text="24h" prefWidth="90"/>
+                            <TableColumn fx:id="colPl" text="Unrealized P/L" prefWidth="140"/>
+                        </columns>
+                    </TableView>
+                    <Label fx:id="assetsEmpty" text="No assets yet — explore the market to get started."
+                           styleClass="empty-state-message" visible="false" managed="false"/>
+                </VBox>
+
+                <!-- Bottom row: recent tx + quick actions -->
+                <HBox spacing="16" VBox.vgrow="ALWAYS">
+                    <VBox spacing="8" styleClass="card card-padding" HBox.hgrow="ALWAYS">
+                        <HBox alignment="CENTER_LEFT">
+                            <Label text="Recent transactions" styleClass="section-title"/>
+                            <Region HBox.hgrow="ALWAYS"/>
+                            <Button text="View all" styleClass="btn-link" onAction="#onViewAllTransactions"/>
+                        </HBox>
+                        <VBox fx:id="txList" spacing="0"/>
+                        <Label fx:id="txEmpty" text="No transactions yet. Your DEMO trades will appear here."
+                               styleClass="empty-state-message" visible="false" managed="false"/>
+                    </VBox>
+
+                    <VBox spacing="10" styleClass="card card-padding" prefWidth="260">
+                        <Label text="Quick actions" styleClass="section-title"/>
+                        <Button text="◈  Explore market" styleClass="btn-secondary" maxWidth="Infinity" onAction="#goMarket"/>
+                        <Button text="⇄  Trade crypto" styleClass="btn-secondary" maxWidth="Infinity" onAction="#goTrading"/>
+                        <Button text="▣  My wallets" styleClass="btn-secondary" maxWidth="Infinity" onAction="#goWallets"/>
+                        <Button text="☆  Watchlist" styleClass="btn-secondary" maxWidth="Infinity" onAction="#goWatchlist"/>
+                    </VBox>
+                </HBox>
+            </VBox>
+        </ScrollPane>
+    </center>
+</BorderPane>

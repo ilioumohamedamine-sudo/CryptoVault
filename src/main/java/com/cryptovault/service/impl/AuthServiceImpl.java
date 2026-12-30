@@ -1,0 +1,203 @@
+package com.cryptovault.service.impl;
+
+import com.cryptovault.dao.AuditDAO;
+import com.cryptovault.dao.UserDAO;
+import com.cryptovault.dao.WalletDAO;
+import com.cryptovault.dao.impl.AuditDAOImpl;
+import com.cryptovault.dao.impl.UserDAOImpl;
+import com.cryptovault.dao.impl.WalletDAOImpl;
+import com.cryptovault.database.DatabaseManager;
+import com.cryptovault.model.Role;
+import com.cryptovault.model.User;
+import com.cryptovault.model.UserStatus;
+import com.cryptovault.model.Wallet;
+import com.cryptovault.security.Authorization;
+import com.cryptovault.security.PasswordHasher;
+import com.cryptovault.security.SessionManager;
+import com.cryptovault.service.AccountSuspendedException;
+import com.cryptovault.service.AuthException;
+import com.cryptovault.service.AuthService;
+import com.cryptovault.service.DuplicateEmailException;
+import com.cryptovault.service.InvalidCredentialsException;
+import com.cryptovault.validation.EmailValidator;
+import com.cryptovault.validation.PasswordValidator;
+import com.cryptovault.validation.ValidationException;
+
+import java.sql.Connection;
+import java.sql.SQLException;
+import java.time.LocalDateTime;
+import java.util.Optional;
+import java.util.UUID;
+
+public class AuthServiceImpl implements AuthService {
+
+    private static final int MAX_FAILED_ATTEMPTS = 5;
+    private static final int LOCK_MINUTES = 15;
+    // Precomputed hash used to equalize timing when the email does not exist.
+    private static final String DUMMY_HASH = PasswordHasher.hash(UUID.randomUUID().toString());
+
+    private final UserDAO userDAO;
+    private final WalletDAO walletDAO;
+    private final AuditDAO auditDAO;
+
+    public AuthServiceImpl() {
+        this(new UserDAOImpl(), new WalletDAOImpl(), new AuditDAOImpl());
+    }
+
+    public AuthServiceImpl(UserDAO userDAO, WalletDAO walletDAO, AuditDAO auditDAO) {
+        this.userDAO = userDAO;
+        this.walletDAO = walletDAO;
+        this.auditDAO = auditDAO;
+    }
+
+    @Override
+    public User register(String fullName, String email, String password, String confirmPassword) {
+        // ---- validation ----
+        if (fullName == null || fullName.isBlank() || fullName.length() > 150) {
+            throw new ValidationException("Full name is required (max 150 characters)");
+        }
+        EmailValidator.requireValid(email);
+        PasswordValidator.requireValid(password);
+        if (!password.equals(confirmPassword)) {
+            throw new ValidationException("Passwords do not match");
+        }
+
+        String normalizedEmail = email.trim().toLowerCase();
+        if (userDAO.existsByEmail(normalizedEmail)) {
+            throw new DuplicateEmailException();
+        }
+
+        // Public registration can ONLY create USER accounts — never ADMIN.
+        User user = new User();
+        user.setUsername(uniqueUsername(normalizedEmail));
+        user.setEmail(normalizedEmail);
+        user.setFullName(fullName.trim());
+        user.setPasswordHash(PasswordHasher.hash(password));
+        user.setRole(Role.USER);
+        user.setStatus(UserStatus.ACTIVE);
+
+        try (Connection conn = DatabaseManager.getConnection()) {
+            conn.setAutoCommit(false);
+            try {
+                long userId = userDAO.create(conn, user);
+                walletDAO.create(conn, userId, "Main Wallet",
+                        Wallet.WalletType.SPOT, true);
+                auditDAO.log(conn, userId, user.getUsername(),
+                        "USER_REGISTER", "USER", userId, null, null);
+                conn.commit();
+            } catch (RuntimeException e) {
+                conn.rollback();
+                throw e;
+            }
+        } catch (SQLException e) {
+            throw new IllegalStateException("Registration failed", e);
+        }
+
+        return user.withoutCredentials();
+    }
+
+    @Override
+    public User login(String email, String password) {
+        String normalizedEmail = email == null ? "" : email.trim().toLowerCase();
+
+        Optional<User> found = userDAO.findByEmail(normalizedEmail);
+        if (found.isEmpty()) {
+            // Burn equivalent CPU to reduce user-enumeration timing oracle.
+            PasswordHasher.verify(DUMMY_HASH, password == null ? "x" : password);
+            throw new InvalidCredentialsException();
+        }
+
+        User user = found.get();
+
+        // Account lockout check (before password verify to avoid oracle).
+        if (user.getLockedUntil() != null
+                && user.getLockedUntil().isAfter(LocalDateTime.now())) {
+            throw new AuthException("Account temporarily locked. Try again later.");
+        }
+
+        if (!PasswordHasher.verify(user.getPasswordHash(), password)) {
+            userDAO.incrementFailedAttempts(user.getId());
+            if (user.getFailedLoginAttempts() + 1 >= MAX_FAILED_ATTEMPTS) {
+                userDAO.lockAccount(user.getId(),
+                        LocalDateTime.now().plusMinutes(LOCK_MINUTES));
+            }
+            auditDAO.log(user.getId(), user.getUsername(),
+                    "LOGIN_FAILED", "USER", user.getId(), null, null);
+            throw new InvalidCredentialsException();
+        }
+
+        // Password OK — now enforce account state.
+        if (user.getStatus() == UserStatus.SUSPENDED) {
+            userDAO.resetFailedAttempts(user.getId());
+            auditDAO.log(user.getId(), user.getUsername(),
+                    "LOGIN_SUSPENDED", "USER", user.getId(), null, null);
+            throw new AccountSuspendedException();
+        }
+        if (user.getStatus() != UserStatus.ACTIVE) {
+            throw new AuthException("Account is not active. Contact support.");
+        }
+
+        userDAO.resetFailedAttempts(user.getId());
+        userDAO.updateLastLogin(user.getId(), LocalDateTime.now());
+        auditDAO.log(user.getId(), user.getUsername(),
+                "LOGIN_SUCCESS", "USER", user.getId(), null, null);
+
+        SessionManager.login(user);
+        return user.withoutCredentials();
+    }
+
+    @Override
+    public void logout() {
+        User u = SessionManager.currentUser();
+        if (u != null) {
+            auditDAO.log(u.getId(), u.getUsername(), "LOGOUT", "USER", u.getId(), null, null);
+        }
+        SessionManager.logout();
+    }
+
+    @Override
+    public void changePassword(String currentPassword, String newPassword) {
+        Authorization.requireAuthenticated();
+        long userId = SessionManager.currentUser().getId();
+
+        User user = userDAO.findById(userId)
+                .orElseThrow(() -> new AuthException("User no longer exists"));
+        if (!PasswordHasher.verify(user.getPasswordHash(), currentPassword)) {
+            throw new InvalidCredentialsException();
+        }
+        PasswordValidator.requireValid(newPassword);
+        userDAO.updatePasswordHash(userId, PasswordHasher.hash(newPassword));
+        auditDAO.log(userId, user.getUsername(),
+                "PASSWORD_CHANGE", "USER", userId, null, null);
+    }
+
+    @Override
+    public Optional<User> validateSession() {
+        if (!SessionManager.isAuthenticated()) {
+            return Optional.empty();
+        }
+        long userId = SessionManager.currentUser().getId();
+        Optional<User> fresh = userDAO.findById(userId);
+        if (fresh.isEmpty() || fresh.get().getStatus() != UserStatus.ACTIVE) {
+            SessionManager.logout();
+            return Optional.empty();
+        }
+        SessionManager.refresh(fresh.get());
+        return Optional.of(fresh.get().withoutCredentials());
+    }
+
+    /** Derive a unique username from the email local-part. */
+    private String uniqueUsername(String email) {
+        String local = email.substring(0, email.indexOf('@'));
+        String base = local.replaceAll("[^a-zA-Z0-9_.-]", "_");
+        if (base.length() > 40) base = base.substring(0, 40);
+        if (base.isBlank()) base = "user";
+
+        String candidate = base;
+        int suffix = 1;
+        while (userDAO.existsByUsername(candidate)) {
+            candidate = base + "_" + (++suffix);
+        }
+        return candidate;
+    }
+}

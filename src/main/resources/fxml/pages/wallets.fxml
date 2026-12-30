@@ -1,0 +1,133 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.*?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.image.*?>
+<?import javafx.scene.layout.*?>
+<?import javafx.scene.text.*?>
+
+<BorderPane xmlns="http://javafx.com/javafx/21"
+            xmlns:fx="http://javafx.com/fxml/1"
+            fx:controller="com.cryptovault.controller.WalletsController"
+            style="-fx-background-color: transparent;">
+
+    <center>
+        <StackPane>
+
+            <!-- ==================== WALLETS OVERVIEW ==================== -->
+            <ScrollPane fx:id="overviewPane" fitToWidth="true"
+                        style="-fx-background: transparent; -fx-background-color: transparent;">
+                <VBox spacing="16" style="-fx-padding: 4 8 16 8;">
+
+                    <HBox alignment="CENTER_LEFT" spacing="12">
+                        <VBox spacing="2">
+                            <Label text="My Wallets" styleClass="page-title"/>
+                            <Label fx:id="overviewSubtitle" styleClass="page-subtitle" text="Manage your crypto wallets"/>
+                        </VBox>
+                        <Region HBox.hgrow="ALWAYS"/>
+                        <Button text="⇄  Transfer" styleClass="btn-secondary" onAction="#onTransfer"/>
+                        <Button text="+  New wallet" styleClass="btn-primary" onAction="#onNewWallet"/>
+                    </HBox>
+
+                    <ProgressIndicator fx:id="overviewLoading" prefWidth="40" prefHeight="40"
+                                       visible="false" managed="false" styleClass="thin-progress"/>
+
+                    <HBox fx:id="overviewStatsRow" spacing="16"/>
+
+                    <Label text="Your wallets" styleClass="section-title"/>
+                    <FlowPane fx:id="walletCards" hgap="16" vgap="16"/>
+
+                    <Label fx:id="walletsEmpty" text="No wallets yet — create your first wallet to start holding crypto."
+                           styleClass="empty-state-message" visible="false" managed="false"/>
+                </VBox>
+            </ScrollPane>
+
+            <!-- ==================== WALLET DETAIL ==================== -->
+            <ScrollPane fx:id="detailPane" fitToWidth="true" visible="false" managed="false"
+                        style="-fx-background: transparent; -fx-background-color: transparent;">
+                <VBox spacing="16" style="-fx-padding: 4 8 16 8;">
+
+                    <HBox alignment="CENTER_LEFT" spacing="10">
+                        <Button text="←  Back to wallets" styleClass="btn-link" onAction="#onBack"/>
+                        <Region HBox.hgrow="ALWAYS"/>
+                        <ProgressIndicator fx:id="detailLoading" prefWidth="30" prefHeight="30"
+                                           visible="false" managed="false" styleClass="thin-progress"/>
+                    </HBox>
+
+                    <!-- Wallet header -->
+                    <HBox alignment="CENTER_LEFT" spacing="14" styleClass="card card-padding">
+                        <VBox spacing="4">
+                            <HBox spacing="8" alignment="CENTER_LEFT">
+                                <Label fx:id="detailName" styleClass="page-title" text="—"/>
+                                <Label fx:id="defaultBadge" text="DEFAULT" styleClass="badge badge-purple"
+                                       visible="false" managed="false"/>
+                            </HBox>
+                            <Label fx:id="detailMeta" styleClass="page-subtitle" text=""/>
+                        </VBox>
+                        <Region HBox.hgrow="ALWAYS"/>
+                        <VBox alignment="CENTER_RIGHT" spacing="2">
+                            <Label fx:id="detailValue" styleClass="page-title" text="—"/>
+                            <Label fx:id="detailPl" styleClass="page-subtitle" text=""/>
+                        </VBox>
+                    </HBox>
+
+                    <!-- Wallet actions -->
+                    <HBox spacing="10">
+                        <Button text="Rename" styleClass="btn-secondary" onAction="#onRenameWallet"/>
+                        <Button fx:id="setDefaultBtn" text="Set as default" styleClass="btn-secondary"
+                                onAction="#onSetDefault"/>
+                        <Button text="⇄  Transfer" styleClass="btn-secondary" onAction="#onTransferFromDetail"/>
+                        <Region HBox.hgrow="ALWAYS"/>
+                        <Button text="Delete wallet" styleClass="btn-danger" onAction="#onDeleteWallet"/>
+                    </HBox>
+
+                    <!-- Assets -->
+                    <VBox spacing="10" styleClass="card card-padding">
+                        <HBox alignment="CENTER_LEFT">
+                            <Label text="Assets" styleClass="section-title"/>
+                            <Region HBox.hgrow="ALWAYS"/>
+                            <Label fx:id="assetCountLabel" styleClass="page-subtitle" text=""/>
+                        </HBox>
+                        <TableView fx:id="assetsTable" styleClass="data-table market-table"
+                                   VBox.vgrow="ALWAYS" tableMenuButtonVisible="false">
+                            <columns>
+                                <TableColumn fx:id="colAsset" text="Asset" prefWidth="240"/>
+                                <TableColumn fx:id="colQty" text="Quantity" prefWidth="130"/>
+                                <TableColumn fx:id="colAvg" text="Avg buy" prefWidth="130"/>
+                                <TableColumn fx:id="colPrice" text="Price (USD)" prefWidth="130"/>
+                                <TableColumn fx:id="colValue" text="Value (USD)" prefWidth="140"/>
+                                <TableColumn fx:id="colPl" text="Unrealized P/L" prefWidth="140"/>
+                            </columns>
+                        </TableView>
+                        <Label fx:id="assetsEmpty" text="This wallet is empty. Use Transfer to move assets here."
+                               styleClass="empty-state-message" visible="false" managed="false"/>
+                    </VBox>
+
+                    <!-- Wallet transaction history -->
+                    <VBox spacing="10" styleClass="card card-padding">
+                        <HBox alignment="CENTER_LEFT">
+                            <Label text="Transaction history" styleClass="section-title"/>
+                            <Region HBox.hgrow="ALWAYS"/>
+                            <Label text="DEMO" styleClass="badge badge-neutral"/>
+                        </HBox>
+                        <TableView fx:id="txTable" styleClass="data-table market-table"
+                                   VBox.vgrow="ALWAYS" tableMenuButtonVisible="false">
+                            <columns>
+                                <TableColumn fx:id="colTxType" text="Type" prefWidth="110"/>
+                                <TableColumn fx:id="colTxAsset" text="Asset" prefWidth="180"/>
+                                <TableColumn fx:id="colTxQty" text="Quantity" prefWidth="120"/>
+                                <TableColumn fx:id="colTxTotal" text="Total (USD)" prefWidth="140"/>
+                                <TableColumn fx:id="colTxStatus" text="Status" prefWidth="110"/>
+                                <TableColumn fx:id="colTxDate" text="Date" prefWidth="160"/>
+                                <TableColumn fx:id="colTxRef" text="Reference" prefWidth="220"/>
+                            </columns>
+                        </TableView>
+                        <Label fx:id="txEmpty" text="No transactions recorded for this wallet yet."
+                               styleClass="empty-state-message" visible="false" managed="false"/>
+                    </VBox>
+                </VBox>
+            </ScrollPane>
+
+        </StackPane>
+    </center>
+</BorderPane>

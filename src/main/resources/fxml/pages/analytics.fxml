@@ -1,0 +1,216 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.*?>
+<?import javafx.scene.chart.*?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+<?import javafx.scene.text.*?>
+
+<BorderPane xmlns="http://javafx.com/javafx/21"
+            xmlns:fx="http://javafx.com/fxml/1"
+            fx:controller="com.cryptovault.controller.AnalyticsController"
+            styleClass="page-root">
+
+    <fx:define>
+        <ToggleGroup fx:id="periodGroup"/>
+    </fx:define>
+
+    <center>
+        <ScrollPane fx:id="scrollPane" fitToWidth="true" hbarPolicy="NEVER" styleClass="scroll-pane">
+            <VBox spacing="16" style="-fx-padding: 20;">
+
+                <!-- ======= KPI row ======= -->
+                <Label text="Portfolio analytics" styleClass="page-title"/>
+                <FlowPane fx:id="kpiRow" hgap="14" vgap="14" prefWrapLength="1200">
+                    <VBox styleClass="card" prefWidth="300" prefHeight="118">
+                        <VBox spacing="4" style="-fx-padding:14;">
+                            <Label text="Portfolio value" styleClass="stat-card-title"/>
+                            <Label fx:id="kpiValue" styleClass="stat-card-value" style="-fx-font-size:22px; -fx-font-weight:bold;"/>
+                            <Label fx:id="kpiValueSub" styleClass="stat-card-sub" wrapText="true"/>
+                        </VBox>
+                    </VBox>
+                    <VBox styleClass="card" prefWidth="300" prefHeight="118">
+                        <VBox spacing="4" style="-fx-padding:14;">
+                            <Label text="Total invested" styleClass="stat-card-title"/>
+                            <Label fx:id="kpiInvested" styleClass="stat-card-value" style="-fx-font-size:22px; -fx-font-weight:bold;"/>
+                            <Label fx:id="kpiInvestedSub" styleClass="stat-card-sub" wrapText="true"/>
+                        </VBox>
+                    </VBox>
+                    <VBox styleClass="card" prefWidth="300" prefHeight="118">
+                        <VBox spacing="4" style="-fx-padding:14;">
+                            <Label text="Realized P/L" styleClass="stat-card-title"/>
+                            <Label fx:id="kpiRealized" styleClass="stat-card-value" style="-fx-font-size:22px; -fx-font-weight:bold;"/>
+                            <Label fx:id="kpiRealizedSub" styleClass="stat-card-sub" wrapText="true"/>
+                        </VBox>
+                    </VBox>
+                    <VBox styleClass="card" prefWidth="300" prefHeight="118">
+                        <VBox spacing="4" style="-fx-padding:14;">
+                            <Label text="Unrealized P/L" styleClass="stat-card-title"/>
+                            <Label fx:id="kpiUnrealized" styleClass="stat-card-value" style="-fx-font-size:22px; -fx-font-weight:bold;"/>
+                            <Label fx:id="kpiUnrealizedSub" styleClass="stat-card-sub" wrapText="true"/>
+                        </VBox>
+                    </VBox>
+                    <VBox styleClass="card" prefWidth="300" prefHeight="118">
+                        <VBox spacing="4" style="-fx-padding:14;">
+                            <Label text="Total P/L" styleClass="stat-card-title"/>
+                            <Label fx:id="kpiTotal" styleClass="stat-card-value" style="-fx-font-size:22px; -fx-font-weight:bold;"/>
+                            <Label fx:id="kpiTotalSub" styleClass="stat-card-sub" wrapText="true"/>
+                        </VBox>
+                    </VBox>
+                    <VBox styleClass="card" prefWidth="300" prefHeight="118">
+                        <VBox spacing="4" style="-fx-padding:14;">
+                            <Label text="Return" styleClass="stat-card-title"/>
+                            <Label fx:id="kpiReturn" styleClass="stat-card-value" style="-fx-font-size:22px; -fx-font-weight:bold;"/>
+                            <Label fx:id="kpiReturnSub" styleClass="stat-card-sub" wrapText="true"/>
+                        </VBox>
+                    </VBox>
+                    <VBox styleClass="card" prefWidth="300" prefHeight="118">
+                        <VBox spacing="4" style="-fx-padding:14;">
+                            <Label text="Trading fees paid" styleClass="stat-card-title"/>
+                            <Label fx:id="kpiFees" styleClass="stat-card-value" style="-fx-font-size:22px; -fx-font-weight:bold;"/>
+                            <Label fx:id="kpiFeesSub" styleClass="stat-card-sub" wrapText="true"/>
+                        </VBox>
+                    </VBox>
+                    <VBox styleClass="card" prefWidth="300" prefHeight="118">
+                        <VBox spacing="4" style="-fx-padding:14;">
+                            <Label text="Best / worst asset" styleClass="stat-card-title"/>
+                            <Label fx:id="kpiBestWorst" styleClass="stat-card-value" style="-fx-font-size:22px; -fx-font-weight:bold;"/>
+                            <Label fx:id="kpiBestWorstSub" styleClass="stat-card-sub" wrapText="true"/>
+                        </VBox>
+                    </VBox>
+                </FlowPane>
+
+                <!-- ======= Performance + benchmark ======= -->
+                <HBox spacing="16">
+                    <VBox spacing="10" styleClass="card" HBox.hgrow="ALWAYS">
+                        <HBox alignment="CENTER_LEFT" spacing="10">
+                            <Label text="Portfolio performance" styleClass="section-title" HBox.hgrow="ALWAYS"/>
+                            <HBox spacing="6" fx:id="periodRow">
+                                <ToggleButton text="24H" styleClass="range-btn" toggleGroup="$periodGroup"/>
+                                <ToggleButton text="7D" styleClass="range-btn" toggleGroup="$periodGroup" selected="true"/>
+                                <ToggleButton text="30D" styleClass="range-btn" toggleGroup="$periodGroup"/>
+                                <ToggleButton text="90D" styleClass="range-btn" toggleGroup="$periodGroup"/>
+                                <ToggleButton text="1Y" styleClass="range-btn" toggleGroup="$periodGroup"/>
+                                <ToggleButton text="ALL" styleClass="range-btn" toggleGroup="$periodGroup"/>
+                            </HBox>
+                        </HBox>
+                        <LineChart fx:id="perfChart" legendVisible="true" animated="false"
+                                   prefHeight="260" createSymbols="false" styleClass="perf-chart">
+                            <xAxis><NumberAxis label="Time"/></xAxis>
+                            <yAxis><NumberAxis label="Index (first point = 100)"/></yAxis>
+                        </LineChart>
+                        <Label fx:id="perfNote" styleClass="page-subtitle" wrapText="true"/>
+                    </VBox>
+
+                    <VBox spacing="10" styleClass="card" prefWidth="330">
+                        <Label text="BTC benchmark" styleClass="section-title"/>
+                        <GridPane hgap="16" vgap="8">
+                            <columnConstraints>
+                                <ColumnConstraints hgrow="ALWAYS" halignment="LEFT"/>
+                                <ColumnConstraints halignment="RIGHT"/>
+                            </columnConstraints>
+                            <Label text="Portfolio return" styleClass="page-subtitle" wrapText="true"/>
+                            <Label fx:id="bmPf" styleClass="stat-card-value" style="-fx-font-size:15px; -fx-font-weight:bold;" GridPane.columnIndex="1"/>
+                            <Label text="BTC return" styleClass="page-subtitle" wrapText="true"/>
+                            <Label fx:id="bmBtc" styleClass="stat-card-value" style="-fx-font-size:15px; -fx-font-weight:bold;" GridPane.columnIndex="1"/>
+                            <Label text="Difference" styleClass="page-subtitle" wrapText="true"/>
+                            <Label fx:id="bmDiff" styleClass="stat-card-value" style="-fx-font-size:15px; -fx-font-weight:bold;" GridPane.columnIndex="1"/>
+                            <Label text="Window" styleClass="page-subtitle" wrapText="true"/>
+                            <Label fx:id="bmWindow" styleClass="page-subtitle" GridPane.columnIndex="1"/>
+                        </GridPane>
+                        <Label fx:id="bmNote" styleClass="page-subtitle" wrapText="true"/>
+                    </VBox>
+                </HBox>
+
+                <!-- ======= Allocation + P/L + Risk ======= -->
+                <FlowPane fx:id="midRow" hgap="16" vgap="16" alignment="TOP_LEFT" VBox.vgrow="ALWAYS" prefWrapLength="1300">
+                    <VBox spacing="10" styleClass="card" prefWidth="430">
+                        <HBox alignment="CENTER_LEFT" spacing="8">
+                            <Label text="Asset allocation" styleClass="section-title" HBox.hgrow="ALWAYS"/>
+                            <ComboBox fx:id="allocModeBox" prefWidth="110"/>
+                        </HBox>
+                        <PieChart fx:id="allocChart" legendVisible="true" labelsVisible="true" prefHeight="240"/>
+                        <TableView fx:id="allocTable" prefHeight="180" styleClass="data-table">
+                            <columns>
+                                <TableColumn fx:id="colAllocName" text="Asset" prefWidth="150"/>
+                                <TableColumn fx:id="colAllocPct" text="Share" prefWidth="70"/>
+                                <TableColumn fx:id="colAllocValue" text="Value" prefWidth="100"/>
+                                <TableColumn fx:id="colAllocQty" text="Quantity" prefWidth="110"/>
+                            </columns>
+                        </TableView>
+                        <Label fx:id="allocNote" styleClass="page-subtitle" wrapText="true"/>
+                    </VBox>
+
+                    <VBox spacing="10" styleClass="card" prefWidth="430">
+                        <Label text="Profit &amp; loss breakdown" styleClass="section-title"/>
+                        <GridPane hgap="18" vgap="8">
+                            <columnConstraints>
+                                <ColumnConstraints hgrow="ALWAYS" halignment="LEFT"/>
+                                <ColumnConstraints halignment="RIGHT"/>
+                            </columnConstraints>
+                            <Label text="Unrealized P/L (open positions)" styleClass="page-subtitle" wrapText="true"/>
+                            <Label fx:id="plUnrealized" styleClass="stat-card-value" style="-fx-font-size:15px; -fx-font-weight:bold;" GridPane.columnIndex="1"/>
+                            <Label text="Realized P/L (closed trades)" styleClass="page-subtitle" wrapText="true"/>
+                            <Label fx:id="plRealized" styleClass="stat-card-value" style="-fx-font-size:15px; -fx-font-weight:bold;" GridPane.columnIndex="1"/>
+                            <Label text="Total fees paid (simulated)" styleClass="page-subtitle" wrapText="true"/>
+                            <Label fx:id="plFees" styleClass="stat-card-value" style="-fx-font-size:15px; -fx-font-weight:bold;" GridPane.columnIndex="1"/>
+                            <Label text="Total P/L" style="-fx-font-weight:700;" GridPane.rowIndex="3"/>
+                            <Label fx:id="plTotal" style="-fx-font-weight:700; -fx-text-fill:#F8FAFC;" GridPane.columnIndex="1" GridPane.rowIndex="3"/>
+                        </GridPane>
+                        <Label text="Realized P/L = net sale proceeds − proportional acquisition cost, recorded at execution on SELL and SWAP_SELL legs. Swaps realize P/L on the source leg only (net swap value − removed cost basis); the destination leg receives fresh cost basis, so legs never double-count. Internal transfers move cost basis unchanged — they cannot create P/L."
+                               styleClass="page-subtitle" wrapText="true"/>
+                    </VBox>
+
+                    <VBox spacing="10" styleClass="card" prefWidth="330">
+                        <Label text="Risk indicators" styleClass="section-title"/>
+                        <GridPane hgap="16" vgap="8">
+                            <columnConstraints>
+                                <ColumnConstraints hgrow="ALWAYS" halignment="LEFT"/>
+                                <ColumnConstraints halignment="RIGHT"/>
+                            </columnConstraints>
+                            <Label text="Largest asset share" styleClass="page-subtitle" wrapText="true"/>
+                            <Label fx:id="riskConcentration" styleClass="stat-card-value" style="-fx-font-size:15px; -fx-font-weight:bold;" GridPane.columnIndex="1"/>
+                            <Label text="Stablecoin allocation" styleClass="page-subtitle" wrapText="true"/>
+                            <Label fx:id="riskStable" styleClass="stat-card-value" style="-fx-font-size:15px; -fx-font-weight:bold;" GridPane.columnIndex="1"/>
+                            <Label text="Cash allocation" styleClass="page-subtitle" wrapText="true"/>
+                            <Label fx:id="riskCash" styleClass="stat-card-value" style="-fx-font-size:15px; -fx-font-weight:bold;" GridPane.columnIndex="1"/>
+                            <Label text="Diversification score" styleClass="page-subtitle" wrapText="true"/>
+                            <Label fx:id="riskDiversification" styleClass="stat-card-value" style="-fx-font-size:15px; -fx-font-weight:bold;" GridPane.columnIndex="1"/>
+                            <Label text="Avg volatility (30d)" styleClass="page-subtitle" wrapText="true"/>
+                            <Label fx:id="riskVolatility" styleClass="stat-card-value" style="-fx-font-size:15px; -fx-font-weight:bold;" GridPane.columnIndex="1"/>
+                        </GridPane>
+                        <Label fx:id="riskNote" styleClass="page-subtitle" wrapText="true"/>
+                    </VBox>
+                </FlowPane>
+
+                <!-- ======= Goals + snapshots ======= -->
+                <FlowPane fx:id="botRow" hgap="16" vgap="16" alignment="TOP_LEFT" prefWrapLength="1300">
+                    <VBox spacing="10" styleClass="card" prefWidth="540">
+                        <HBox alignment="CENTER_LEFT">
+                            <Label text="Investment goals" styleClass="section-title" HBox.hgrow="ALWAYS"/>
+                            <Button text="+ New goal" styleClass="btn-secondary" onAction="#onNewGoal"/>
+                        </HBox>
+                        <VBox fx:id="goalsBox" spacing="10"/>
+                        <Label fx:id="goalsEmpty" text="No goals yet — set a USD target to track progress. Goals are targets, not guarantees."
+                               styleClass="page-subtitle" wrapText="true" visible="false" managed="false"/>
+                    </VBox>
+
+                    <VBox spacing="10" styleClass="card" prefWidth="400">
+                        <Label text="Snapshot history" styleClass="section-title"/>
+                        <TableView fx:id="snapTable" prefHeight="220" styleClass="data-table">
+                            <columns>
+                                <TableColumn fx:id="colSnapTime" text="Recorded" prefWidth="160"/>
+                                <TableColumn fx:id="colSnapValue" text="Value" prefWidth="110"/>
+                                <TableColumn fx:id="colSnapInvested" text="Invested" prefWidth="110"/>
+                                <TableColumn fx:id="colSnapAssets" text="Assets" prefWidth="70"/>
+                            </columns>
+                        </TableView>
+                        <Label fx:id="snapNote" styleClass="page-subtitle" wrapText="true"/>
+                    </VBox>
+                </FlowPane>
+
+                <ProgressIndicator fx:id="loading" styleClass="page-loading" visible="false" managed="false"/>
+            </VBox>
+        </ScrollPane>
+    </center>
+</BorderPane>

@@ -1,0 +1,202 @@
+/* ==========================================================================
+   CryptoVault — Authentication theme (Phase 2)
+   Palette: bg #090B14 | card #171B2B | purple #8B5CF6 | cyan #22D3EE
+   ========================================================================== */
+
+.root, .auth-root {
+    -fx-background-color: #090B14;
+    -fx-font-family: "Inter", "Segoe UI", sans-serif;
+}
+
+/* ---------- Layout ---------- */
+.auth-split {
+    -fx-background-color: #090B14;
+}
+
+.auth-brand-panel {
+    -fx-background-color: linear-gradient(to bottom right, #0d1030, #090B14 70%);
+    -fx-background-radius: 0;
+    -fx-padding: 48;
+}
+
+.auth-form-panel {
+    -fx-background-color: #090B14;
+    -fx-padding: 40;
+}
+
+/* ---------- Branding ---------- */
+.brand-logo {
+    -fx-font-size: 34px;
+    -fx-font-weight: bold;
+    -fx-text-fill: #8B5CF6;
+    -fx-effect: dropshadow(gaussian, rgba(139,92,246,0.55), 18, 0, 0, 0);
+}
+
+.brand-tagline {
+    -fx-font-size: 15px;
+    -fx-text-fill: #94A3B8;
+    -fx-wrap-text: true;
+}
+
+.brand-bullet {
+    -fx-font-size: 13px;
+    -fx-text-fill: #64748B;
+}
+
+.brand-bullet .bullet-dot {
+    -fx-text-fill: #22D3EE;
+}
+
+/* ---------- Card ---------- */
+.auth-card {
+    -fx-background-color: #171B2B;
+    -fx-background-radius: 16;
+    -fx-border-color: rgba(139,92,246,0.25);
+    -fx-border-radius: 16;
+    -fx-border-width: 1;
+    -fx-effect: dropshadow(gaussian, rgba(0,0,0,0.55), 28, 0, 0, 8);
+    -fx-padding: 32;
+    -fx-max-width: 420;
+    -fx-spacing: 14;
+}
+
+.auth-title {
+    -fx-font-size: 24px;
+    -fx-font-weight: bold;
+    -fx-text-fill: #F8FAFC;
+}
+
+.auth-subtitle {
+    -fx-font-size: 13px;
+    -fx-text-fill: #94A3B8;
+}
+
+/* ---------- Form controls ---------- */
+.field-label {
+    -fx-font-size: 12px;
+    -fx-font-weight: bold;
+    -fx-text-fill: #94A3B8;
+    -fx-padding: 0 0 4 2;
+}
+
+.text-field, .password-field {
+    -fx-background-color: #101321;
+    -fx-background-radius: 10;
+    -fx-border-color: #232A45;
+    -fx-border-radius: 10;
+    -fx-border-width: 1;
+    -fx-text-fill: #F8FAFC;
+    -fx-prompt-text-fill: #475569;
+    -fx-font-size: 14px;
+    -fx-padding: 10 14;
+}
+
+.text-field:focused, .password-field:focused {
+    -fx-border-color: #8B5CF6;
+    -fx-effect: dropshadow(gaussian, rgba(139,92,246,0.35), 10, 0, 0, 0);
+}
+
+.text-field:error, .password-field:error {
+    -fx-border-color: #EF4444;
+}
+
+.password-wrap {
+    -fx-background-color: #101321;
+    -fx-background-radius: 10;
+    -fx-border-color: #232A45;
+    -fx-border-radius: 10;
+    -fx-border-width: 1;
+}
+
+.password-wrap:focused-within {
+    -fx-border-color: #8B5CF6;
+}
+
+.password-wrap .password-field, .password-wrap .text-field {
+    -fx-background-color: transparent;
+    -fx-border-width: 0;
+}
+
+.password-wrap .text-field:focused, .password-wrap .password-field:focused {
+    -fx-effect: null;
+}
+
+.eye-toggle {
+    -fx-background-color: transparent;
+    -fx-text-fill: #64748B;
+    -fx-font-size: 13px;
+    -fx-cursor: hand;
+    -fx-padding: 0 8;
+}
+
+.eye-toggle:hover {
+    -fx-text-fill: #22D3EE;
+}
+
+/* ---------- Buttons ---------- */
+.btn-primary {
+    -fx-background-color: linear-gradient(to right, #8B5CF6, #6D28D9);
+    -fx-text-fill: white;
+    -fx-font-size: 14px;
+    -fx-font-weight: bold;
+    -fx-background-radius: 10;
+    -fx-padding: 12 0;
+    -fx-cursor: hand;
+}
+
+.btn-primary:hover {
+    -fx-background-color: linear-gradient(to right, #9D6FFF, #7C3AED);
+    -fx-effect: dropshadow(gaussian, rgba(139,92,246,0.5), 14, 0, 0, 0);
+}
+
+.btn-primary:disabled {
+    -fx-opacity: 0.55;
+    -fx-cursor: default;
+}
+
+.btn-link {
+    -fx-background-color: transparent;
+    -fx-text-fill: #22D3EE;
+    -fx-font-size: 13px;
+    -fx-cursor: hand;
+    -fx-padding: 4 0;
+    -fx-underline: false;
+}
+
+.btn-link:hover {
+    -fx-text-fill: #67E8F9;
+}
+
+/* ---------- Misc ---------- */
+.error-label {
+    -fx-text-fill: #EF4444;
+    -fx-font-size: 12px;
+    -fx-font-weight: bold;
+    -fx-wrap-text: true;
+}
+
+.remember-check .box {
+    -fx-background-color: #101321;
+    -fx-background-radius: 4;
+    -fx-border-color: #232A45;
+    -fx-border-radius: 4;
+}
+
+.remember-check .mark {
+    -fx-background-color: #8B5CF6;
+}
+
+.remember-check .text {
+    -fx-text-fill: #94A3B8;
+    -fx-font-size: 12px;
+}
+
+.divider-line {
+    -fx-border-color: #232A45;
+    -fx-border-width: 0 0 1 0;
+}
+
+.footer-note {
+    -fx-font-size: 11px;
+    -fx-text-fill: #475569;
+}

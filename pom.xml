@@ -1,0 +1,140 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+
+    <groupId>com.cryptovault</groupId>
+    <artifactId>cryptovault</artifactId>
+    <version>1.0.0</version>
+    <packaging>jar</packaging>
+
+    <name>CryptoVault</name>
+    <description>Premium cryptocurrency portfolio and wallet management platform</description>
+
+    <properties>
+        <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
+        <maven.compiler.release>21</maven.compiler.release>
+        <javafx.version>21.0.5</javafx.version>
+        <junit.version>5.10.5</junit.version>
+        <!-- Dev screen selector for javafx:run (login | register | main) -->
+        <cryptovault.screen>login</cryptovault.screen>
+        <cryptovault.devlogin></cryptovault.devlogin>
+        <!-- Dev window size for javafx:run, e.g. 1280x720 (empty = default) -->
+        <cryptovault.size></cryptovault.size>
+        <!-- Dev start page inside the shell, e.g. market (empty = home) -->
+        <cryptovault.page></cryptovault.page>
+        <!-- Dev: auto-open coin detail in market page, e.g. BTC -->
+        <cryptovault.coin></cryptovault.coin>
+        <!-- Dev: scene snapshot output path + settle delay ms (empty = off) -->
+        <cryptovault.snapshot></cryptovault.snapshot>
+        <cryptovault.snapshot.delay>12000</cryptovault.snapshot.delay>
+    </properties>
+
+    <dependencies>
+        <!-- JavaFX -->
+        <dependency>
+            <groupId>org.openjfx</groupId>
+            <artifactId>javafx-controls</artifactId>
+            <version>${javafx.version}</version>
+        </dependency>
+        <dependency>
+            <groupId>org.openjfx</groupId>
+            <artifactId>javafx-fxml</artifactId>
+            <version>${javafx.version}</version>
+        </dependency>
+        <dependency>
+            <groupId>org.openjfx</groupId>
+            <artifactId>javafx-swing</artifactId>
+            <version>${javafx.version}</version>
+        </dependency>
+
+        <!-- MariaDB JDBC -->
+        <dependency>
+            <groupId>org.mariadb.jdbc</groupId>
+            <artifactId>mariadb-java-client</artifactId>
+            <version>3.4.1</version>
+        </dependency>
+
+        <!-- BCrypt password hashing -->
+        <dependency>
+            <groupId>at.favre.lib</groupId>
+            <artifactId>bcrypt</artifactId>
+            <version>0.10.2</version>
+        </dependency>
+
+        <!-- JSON parsing for CoinGecko API -->
+        <dependency>
+            <groupId>com.google.code.gson</groupId>
+            <artifactId>gson</artifactId>
+            <version>2.11.0</version>
+        </dependency>
+
+        <!-- HTTP client is java.net.http (JDK built-in) -->
+
+        <!-- Tests -->
+        <dependency>
+            <groupId>org.junit.jupiter</groupId>
+            <artifactId>junit-jupiter</artifactId>
+            <version>${junit.version}</version>
+            <scope>test</scope>
+        </dependency>
+    </dependencies>
+
+    <build>
+        <resources>
+            <resource>
+                <directory>src/main/resources</directory>
+                <excludes>
+                    <!-- Real credentials must never be packaged. -->
+                    <exclude>db.properties</exclude>
+                </excludes>
+            </resource>
+        </resources>
+        <plugins>
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-compiler-plugin</artifactId>
+                <version>3.13.0</version>
+                <configuration>
+                    <release>21</release>
+                </configuration>
+            </plugin>
+            <plugin>
+                <groupId>org.openjfx</groupId>
+                <artifactId>javafx-maven-plugin</artifactId>
+                <version>0.0.8</version>
+                <configuration>
+                    <mainClass>com.cryptovault.MainApp</mainClass>
+                    <options>
+                        <option>-Dfile.encoding=UTF-8</option>
+                        <option>-Dcryptovault.screen=${cryptovault.screen}</option>
+                        <option>-Dcryptovault.devlogin=${cryptovault.devlogin}</option>
+                        <option>-Dcryptovault.size=${cryptovault.size}</option>
+                        <option>-Dcryptovault.page=${cryptovault.page}</option>
+                        <option>-Dcryptovault.coin=${cryptovault.coin}</option>
+                        <option>-Dcryptovault.snapshot=${cryptovault.snapshot}</option>
+                        <option>-Dcryptovault.snapshot.delay=${cryptovault.snapshot.delay}</option>
+                    </options>
+                </configuration>
+            </plugin>
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-surefire-plugin</artifactId>
+                <version>3.5.1</version>
+            </plugin>
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-jar-plugin</artifactId>
+                <version>3.4.2</version>
+                <configuration>
+                    <archive>
+                        <manifest>
+                            <mainClass>com.cryptovault.MainApp</mainClass>
+                        </manifest>
+                    </archive>
+                </configuration>
+            </plugin>
+        </plugins>
+    </build>
+</project>

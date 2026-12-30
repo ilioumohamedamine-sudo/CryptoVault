@@ -1,0 +1,71 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.*?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+<?import javafx.scene.text.*?>
+
+<BorderPane xmlns="http://javafx.com/javafx/21"
+            xmlns:fx="http://javafx.com/fxml/1"
+            fx:controller="com.cryptovault.controller.MainController"
+            styleClass="shell-root" style="-fx-background-color: #090B14;">
+
+    <!-- ============================ SIDEBAR ============================ -->
+    <left>
+        <VBox fx:id="sidebar" styleClass="sidebar" spacing="0" minWidth="230" prefWidth="230">
+            <VBox styleClass="sidebar-header" spacing="4">
+                <HBox spacing="8" alignment="CENTER_LEFT">
+                    <Label text="◆" style="-fx-text-fill: #8B5CF6; -fx-font-size: 22px; -fx-font-weight: bold;"/>
+                    <Label fx:id="sidebarLogoText" text="CryptoVault" styleClass="sidebar-logo"/>
+                    <Region HBox.hgrow="ALWAYS"/>
+                    <Button fx:id="collapseBtn" text="«" styleClass="sidebar-collapse"/>
+                </HBox>
+                <Label fx:id="sidebarTagline" text="PREMIUM PORTFOLIO" style="-fx-font-size: 9px; -fx-font-weight: bold; -fx-text-fill: #475569; -fx-padding: 0 0 0 4;"/>
+            </VBox>
+
+            <ScrollPane fitToWidth="true" style="-fx-background: transparent; -fx-background-color: transparent;" VBox.vgrow="ALWAYS">
+                <VBox fx:id="navContainer" styleClass="sidebar-nav" spacing="4"/>
+            </ScrollPane>
+
+            <VBox styleClass="sidebar-footer">
+                <Label text="DEMO ENVIRONMENT" style="-fx-font-size: 9px; -fx-font-weight: bold; -fx-text-fill: #334155;"/>
+                <Label text="No real funds are held or transacted." style="-fx-font-size: 10px; -fx-text-fill: #475569; -fx-wrap-text: true;"/>
+            </VBox>
+        </VBox>
+    </left>
+
+    <!-- ============================= TOP ================================= -->
+    <top>
+        <HBox styleClass="top-header" spacing="16" alignment="CENTER_LEFT">
+            <VBox spacing="0">
+                <Label fx:id="pageTitle" text="Dashboard" styleClass="header-title"/>
+                <Label fx:id="pageBreadcrumb" text="Overview" styleClass="header-breadcrumb"/>
+            </VBox>
+
+            <Region HBox.hgrow="ALWAYS"/>
+
+            <TextField fx:id="globalSearch" styleClass="header-search" promptText="Search assets, pages…"/>
+
+            <!-- Notification bell + badge -->
+            <StackPane>
+                <Button fx:id="notifButton" text="◉" styleClass="icon-button"/>
+                <Label fx:id="notifBadge" style="-fx-background-color: #EF4444; -fx-text-fill: white; -fx-font-size: 9px; -fx-font-weight: bold; -fx-background-radius: 100; -fx-padding: 1 5; -fx-alignment: center;"
+                       visible="false" managed="false" StackPane.alignment="TOP_RIGHT"/>
+            </StackPane>
+
+            <!-- User chip -->
+            <HBox fx:id="userChip" styleClass="user-chip" spacing="10" alignment="CENTER_LEFT">
+                <Label fx:id="userAvatar" styleClass="avatar-circle" text="?"/>
+                <VBox spacing="0">
+                    <Label fx:id="userName" styleClass="user-chip-name"/>
+                    <Label fx:id="userRole" styleClass="user-chip-role"/>
+                </VBox>
+            </HBox>
+        </HBox>
+    </top>
+
+    <!-- ============================ CONTENT ============================ -->
+    <center>
+        <StackPane fx:id="pageHost" styleClass="content-area"/>
+    </center>
+</BorderPane>

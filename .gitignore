@@ -1,0 +1,23 @@
+target/
+!.mvn/wrapper/maven-wrapper.jar
+
+# Local secrets — never commit real credentials
+src/main/resources/db.properties
+*.local.properties
+
+# IDE
+.idea/
+*.iml
+.vscode/
+.classpath
+.project
+.settings/
+bin/
+
+# OS
+Thumbs.db
+.DS_Store
+
+# Real DB credentials — filesystem locations only, never committed/packaged
+/db.properties
+/config/db.properties

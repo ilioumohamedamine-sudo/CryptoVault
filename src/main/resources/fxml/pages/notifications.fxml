@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.*?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+
+<BorderPane xmlns="http://javafx.com/javafx/21"
+            xmlns:fx="http://javafx.com/fxml/1"
+            fx:controller="com.cryptovault.controller.NotificationsController"
+            style="-fx-background-color: transparent;">
+
+    <top>
+        <HBox spacing="12" alignment="CENTER_LEFT">
+            <Label text="Notifications" styleClass="page-title"/>
+            <Region HBox.hgrow="ALWAYS"/>
+            <Button fx:id="markAllBtn" text="Mark all as read" styleClass="btn-secondary" onAction="#onMarkAllRead"/>
+        </HBox>
+    </top>
+
+    <center>
+        <ScrollPane fitToWidth="true" style="-fx-background: transparent; -fx-background-color: transparent;">
+            <VBox fx:id="listContainer" spacing="0"/>
+        </ScrollPane>
+    </center>
+</BorderPane>

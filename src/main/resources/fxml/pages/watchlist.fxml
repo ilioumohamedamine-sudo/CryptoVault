@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.*?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+<?import javafx.scene.text.*?>
+
+<BorderPane xmlns="http://javafx.com/javafx/21"
+            xmlns:fx="http://javafx.com/fxml/1"
+            fx:controller="com.cryptovault.controller.WatchlistController"
+            style="-fx-background-color: transparent;">
+
+    <center>
+        <ScrollPane fitToWidth="true" style="-fx-background: transparent; -fx-background-color: transparent;">
+            <VBox spacing="16" style="-fx-padding: 4 8 16 8;">
+
+                <HBox alignment="CENTER_LEFT" spacing="12">
+                    <VBox spacing="2">
+                        <Label text="Watchlist" styleClass="page-title"/>
+                        <Label fx:id="subtitleLabel" styleClass="page-subtitle" text="Assets you are tracking"/>
+                    </VBox>
+                    <Region HBox.hgrow="ALWAYS"/>
+                    <Button text="◈  Explore market" styleClass="btn-secondary" onAction="#goMarket"/>
+                </HBox>
+
+                <ProgressIndicator fx:id="pageLoading" prefWidth="40" prefHeight="40"
+                                   visible="false" managed="false" styleClass="thin-progress"/>
+
+                <VBox spacing="10" styleClass="card card-padding">
+                    <TableView fx:id="watchTable" styleClass="data-table market-table"
+                               VBox.vgrow="ALWAYS" tableMenuButtonVisible="false">
+                        <columns>
+                            <TableColumn fx:id="colAsset" text="Asset" prefWidth="280"/>
+                            <TableColumn fx:id="colPrice" text="Price (USD)" prefWidth="140"/>
+                            <TableColumn fx:id="colChange" text="24h %" prefWidth="110"/>
+                            <TableColumn fx:id="colMcap" text="Market cap" prefWidth="160"/>
+                            <TableColumn fx:id="colAdded" text="Added" prefWidth="140"/>
+                            <TableColumn fx:id="colActions" text="" prefWidth="110"/>
+                        </columns>
+                    </TableView>
+
+                    <Label fx:id="emptyLabel" text="Your watchlist is empty.\nStar any asset in the market to track it here."
+                           styleClass="empty-state-message" alignment="CENTER"
+                           visible="false" managed="false"/>
+                </VBox>
+            </VBox>
+        </ScrollPane>
+    </center>
+</BorderPane>

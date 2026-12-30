@@ -1,0 +1,74 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.*?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+<?import javafx.scene.text.*?>
+
+<BorderPane xmlns="http://javafx.com/javafx/21"
+            xmlns:fx="http://javafx.com/fxml/1"
+            fx:controller="com.cryptovault.controller.LoginController"
+            styleClass="auth-root" style="-fx-background-color: #090B14;">
+
+    <!-- Left branding panel -->
+    <left>
+        <VBox styleClass="auth-brand-panel" spacing="18" alignment="CENTER_LEFT"
+              BorderPane.alignment="CENTER">
+            <Label text="◆ CryptoVault" styleClass="brand-logo"/>
+            <Label text="Your keys, your portfolio, beautifully secured."
+                   styleClass="brand-tagline" wrapText="true" maxWidth="340"/>
+            <Region prefHeight="20"/>
+            <Label styleClass="brand-bullet" text="  ◆  Real-time market intelligence"/>
+            <Label styleClass="brand-bullet" text="  ◆  Simulated trading with zero risk"/>
+            <Label styleClass="brand-bullet" text="  ◆  Enterprise-grade security"/>
+            <Region prefHeight="20"/>
+            <Label text="DEMO ENVIRONMENT — no real funds are held or transacted."
+                   styleClass="footer-note" wrapText="true" maxWidth="320"/>
+        </VBox>
+    </left>
+
+    <!-- Right form panel -->
+    <center>
+        <VBox styleClass="auth-form-panel" alignment="CENTER">
+            <VBox styleClass="auth-card" spacing="6">
+                <Label text="Welcome back" styleClass="auth-title"/>
+                <Label text="Sign in to your CryptoVault account" styleClass="auth-subtitle"/>
+                <Region prefHeight="10"/>
+
+                <Label text="EMAIL" styleClass="field-label"/>
+                <TextField fx:id="emailField" promptText="you@example.com"/>
+
+                <Label text="PASSWORD" styleClass="field-label"/>
+                <HBox spacing="0" styleClass="password-wrap">
+                    <PasswordField fx:id="passwordField" promptText="••••••••" HBox.hgrow="ALWAYS"/>
+                    <TextField fx:id="plainPasswordField" promptText="••••••••" visible="false" managed="false" HBox.hgrow="ALWAYS"/>
+                    <Button fx:id="togglePasswordBtn" text="Show" styleClass="eye-toggle"/>
+                </HBox>
+
+                <HBox spacing="10" alignment="CENTER_LEFT">
+                    <CheckBox fx:id="rememberMe" styleClass="remember-check" text="Remember me"/>
+                    <Region HBox.hgrow="ALWAYS"/>
+                    <Button text="Forgot password?" styleClass="btn-link" onAction="#onForgotPassword"/>
+                </HBox>
+
+                <Label fx:id="errorLabel" styleClass="error-label" visible="false" managed="false" wrapText="true"/>
+
+                <Button fx:id="loginButton" text="Sign In" styleClass="btn-primary" maxWidth="Infinity"
+                        onAction="#onLogin" defaultButton="true"/>
+
+                <Region prefHeight="6"/>
+                <HBox styleClass="divider-line"/>
+                <Region prefHeight="6"/>
+
+                <HBox alignment="CENTER" spacing="4">
+                    <Label text="Don't have an account?" styleClass="auth-subtitle"/>
+                    <Button text="Create one" styleClass="btn-link" onAction="#onGoRegister"/>
+                </HBox>
+
+                <Region prefHeight="10"/>
+                <Label text="Protected by bcrypt hashing · Role-based access control"
+                       styleClass="footer-note"/>
+            </VBox>
+        </VBox>
+    </center>
+</BorderPane>

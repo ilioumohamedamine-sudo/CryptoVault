@@ -1,0 +1,136 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.*?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+<?import javafx.scene.text.*?>
+
+<BorderPane xmlns="http://javafx.com/javafx/21"
+            xmlns:fx="http://javafx.com/fxml/1"
+            fx:controller="com.cryptovault.controller.TradingController"
+            styleClass="page-root">
+
+    <fx:define>
+        <ToggleGroup fx:id="typeGroup"/>
+    </fx:define>
+
+    <center>
+        <VBox spacing="16" styleClass="page-content">
+
+            <!-- ======= DEMO disclaimer banner ======= -->
+            <HBox styleClass="card" spacing="10" alignment="CENTER_LEFT">
+                <Label text="⚠" style="-fx-font-size:16px;"/>
+                <Label text="Trading Simulator — all trades use DEMO funds. No real assets move and simulation fees are not real exchange fees."
+                       styleClass="page-subtitle" wrapText="true"/>
+            </HBox>
+
+            <HBox spacing="16" VBox.vgrow="ALWAYS">
+
+                <!-- ======= LEFT: order ticket ======= -->
+                <VBox spacing="14" styleClass="card" prefWidth="400" maxWidth="400">
+                    <Label text="New order" styleClass="section-title"/>
+
+                    <!-- Type tabs -->
+                    <HBox spacing="8">
+                    <ToggleButton fx:id="tabBuy" text="BUY" styleClass="filter-pill" selected="true" toggleGroup="$typeGroup"/>
+                    <ToggleButton fx:id="tabSell" text="SELL" styleClass="filter-pill" toggleGroup="$typeGroup"/>
+                    <ToggleButton fx:id="tabSwap" text="SWAP" styleClass="filter-pill" toggleGroup="$typeGroup"/>
+                    </HBox>
+
+                    <Label text="Wallet" styleClass="field-label"/>
+                    <ComboBox fx:id="walletBox" maxWidth="Infinity"/>
+
+                    <!-- BUY: destination coin + amount -->
+                    <VBox fx:id="buyFields" spacing="10" visible="true" managed="true">
+                        <Label text="Cryptocurrency" styleClass="field-label"/>
+                        <ComboBox fx:id="buyCoinBox" maxWidth="Infinity"/>
+                        <Label text="Amount" styleClass="field-label"/>
+                        <HBox spacing="8">
+                            <TextField fx:id="buyAmountField" promptText="0.00" HBox.hgrow="ALWAYS"/>
+                            <ComboBox fx:id="buyModeBox" prefWidth="90"/>
+                        </HBox>
+                    </VBox>
+
+                    <!-- SELL: coin + qty -->
+                    <VBox fx:id="sellFields" spacing="10" visible="false" managed="false">
+                        <Label text="Cryptocurrency" styleClass="field-label"/>
+                        <ComboBox fx:id="sellCoinBox" maxWidth="Infinity"/>
+                        <Label text="Quantity to sell" styleClass="field-label"/>
+                        <TextField fx:id="sellAmountField" promptText="0.00000000"/>
+                    </VBox>
+
+                    <!-- SWAP: from → to + qty -->
+                    <VBox fx:id="swapFields" spacing="10" visible="false" managed="false">
+                        <Label text="From" styleClass="field-label"/>
+                        <ComboBox fx:id="swapFromBox" maxWidth="Infinity"/>
+                        <Label text="To" styleClass="field-label"/>
+                        <ComboBox fx:id="swapToBox" maxWidth="Infinity"/>
+                        <Label text="Quantity" styleClass="field-label"/>
+                        <TextField fx:id="swapAmountField" promptText="0.00000000"/>
+                    </VBox>
+
+                    <Label fx:id="balanceLabel" styleClass="page-subtitle" wrapText="true"/>
+                    <Label fx:id="priceLabel" styleClass="page-subtitle" wrapText="true"/>
+
+                    <Button fx:id="quoteBtn" text="Get quote" styleClass="btn-primary" maxWidth="Infinity" onAction="#onGetQuote"/>
+                </VBox>
+
+                <!-- ======= RIGHT: quote + trades ======= -->
+                <VBox spacing="16" HBox.hgrow="ALWAYS">
+
+                    <!-- Quote panel -->
+                    <VBox fx:id="quotePanel" styleClass="card" spacing="10" visible="false" managed="false">
+                        <HBox alignment="CENTER_LEFT">
+                            <Label text="Quote" styleClass="section-title" HBox.hgrow="ALWAYS"/>
+                            <Label fx:id="quoteExpiry" styleClass="page-subtitle"/>
+                        </HBox>
+                        <GridPane hgap="16" vgap="6">
+                            <columnConstraints>
+                                <ColumnConstraints halignment="LEFT"/>
+                                <ColumnConstraints halignment="RIGHT"/>
+                            </columnConstraints>
+                            <Label text="You pay" styleClass="page-subtitle"/>
+                            <Label fx:id="qPay" styleClass="stat-value" GridPane.columnIndex="1"/>
+                            <Label text="You receive" styleClass="page-subtitle"/>
+                            <Label fx:id="qReceive" styleClass="stat-value" GridPane.columnIndex="1"/>
+                            <Label text="Execution price" styleClass="page-subtitle"/>
+                            <Label fx:id="qPrice" styleClass="page-subtitle" GridPane.columnIndex="1"/>
+                            <Label text="Gross value" styleClass="page-subtitle"/>
+                            <Label fx:id="qGross" styleClass="page-subtitle" GridPane.columnIndex="1"/>
+                            <Label text="Trading fee (simulated)" styleClass="page-subtitle"/>
+                            <Label fx:id="qFee" styleClass="page-subtitle" GridPane.columnIndex="1"/>
+                            <Label text="Net amount" styleClass="page-subtitle"/>
+                            <Label fx:id="qNet" style="-fx-font-weight:700; -fx-text-fill:#F8FAFC;" GridPane.columnIndex="1"/>
+                            <Label fx:id="qPlRow" text="Realized P/L" styleClass="page-subtitle" visible="false" managed="false"/>
+                            <Label fx:id="qPl" styleClass="page-subtitle" GridPane.columnIndex="1" visible="false" managed="false"/>
+                        </GridPane>
+                        <HBox spacing="10">
+                            <Button fx:id="confirmBtn" text="Confirm trade" styleClass="btn-primary" onAction="#onConfirm"/>
+                            <Button text="Cancel" styleClass="btn-secondary" onAction="#onCancelQuote"/>
+                        </HBox>
+                    </VBox>
+
+                    <!-- Recent trades -->
+                    <VBox spacing="10" VBox.vgrow="ALWAYS">
+                        <Label text="Recent trades" styleClass="section-title"/>
+                        <TableView fx:id="tradesTable" VBox.vgrow="ALWAYS" styleClass="data-table">
+                            <columns>
+                                <TableColumn fx:id="colType" text="Type" prefWidth="90"/>
+                                <TableColumn fx:id="colPair" text="Asset / pair" prefWidth="160"/>
+                                <TableColumn fx:id="colQty" text="Quantity" prefWidth="120"/>
+                                <TableColumn fx:id="colExec" text="Exec price" prefWidth="110"/>
+                                <TableColumn fx:id="colGross" text="Gross" prefWidth="110"/>
+                                <TableColumn fx:id="colFee" text="Fee" prefWidth="90"/>
+                                <TableColumn fx:id="colNet" text="Net" prefWidth="110"/>
+                                <TableColumn fx:id="colDate" text="Date" prefWidth="140"/>
+                                <TableColumn fx:id="colRef" text="Ref" prefWidth="90"/>
+                            </columns>
+                        </TableView>
+                        <Label fx:id="tradesEmpty" text="No trades yet — place your first simulated order."
+                               styleClass="empty-label" visible="false" managed="false"/>
+                    </VBox>
+                </VBox>
+            </HBox>
+        </VBox>
+    </center>
+</BorderPane>
