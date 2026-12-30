@@ -314,7 +314,8 @@ class PortfolioAnalyticsServiceImplTest {
         // invested = 89940 USD + 10010 BTC = 99950
         // value    = 89940 + 0.2*50000    = 99940
         // unrealized = -10 (fees); realized = +9950; totalPl = 9940
-        // returnPct = 9940 / 99950 * 100 = 9.94%
+        // returnPct = 9940 / (99950 − 9950) * 100 = 9940 / 90000 = 11.04%
+        // ("return on starting capital": denominator = value − totalPL)
         System.out.println("RETURNPCT invested=" + a.getTotalInvestedUsd()
                 + " value=" + a.getPortfolioValueUsd()
                 + " unrealized=" + a.getUnrealizedPlUsd()
@@ -325,7 +326,38 @@ class PortfolioAnalyticsServiceImplTest {
         assertEquals(0, new BigDecimal("99940").compareTo(a.getPortfolioValueUsd()));
         assertEquals(0, new BigDecimal("9950.00000000").compareTo(a.getRealizedPlUsd()));
         assertEquals(0, new BigDecimal("9940.00000000").compareTo(a.getTotalPlUsd()));
-        assertEquals(0, new BigDecimal("9.94").compareTo(a.getReturnPct()));
+        assertEquals(0, new BigDecimal("11.04").compareTo(a.getReturnPct()));
+    }
+
+    @Test
+    void returnPctUnchangedWhenNoSales() throws Exception {
+        // realized = 0 → denominator reduces to invested, i.e. the metric
+        // is identical to the previous cost-basis formula.
+        freshMarket();
+        registerAndLogin("ret0");
+        long w = mainWalletId();
+        seedAsset(w, "USD", "50000", "50000");
+
+        TradingServiceImpl trading = new TradingServiceImpl(walletDAO, assetDAO, txDAO,
+                cryptoDAO, market, new AuditDAOImpl(),
+                new TradingFeeServiceImpl(new BigDecimal("0.001")), Clock.systemUTC());
+
+        // Buy 0.5 BTC for 25000 USD + 25 fee → debit 25025, USD left 24975.
+        TradeOrder buy = new TradeOrder();
+        buy.setType(TradeOrder.Type.BUY);
+        buy.setWalletId(w);
+        buy.setToSymbol("BTC");
+        buy.setAmount(new BigDecimal("25000"));
+        buy.setAmountMode(TradeOrder.AmountMode.USD);
+        trading.executeQuote(trading.createQuote(buy).getQuoteId());
+
+        PortfolioAnalytics a = analytics.getAnalytics();
+        // invested = 24975 USD + 25025 BTC = 50000; value = 24975 + 25000 = 49975
+        // unrealized = -25 (fee); realized = 0; totalPl = -25
+        // returnPct = -25 / (50000 − 0) * 100 = -0.05 — same as old formula
+        assertEquals(0, BigDecimal.ZERO.compareTo(a.getRealizedPlUsd()));
+        assertEquals(0, new BigDecimal("50000").compareTo(a.getTotalInvestedUsd()));
+        assertEquals(0, new BigDecimal("-0.05").compareTo(a.getReturnPct()));
     }
 
     @Test

@@ -16,7 +16,7 @@ public class PortfolioAnalytics {
     private BigDecimal realizedPlUsd;
     private BigDecimal unrealizedPlUsd;
     private BigDecimal totalPlUsd;
-    private BigDecimal returnPct;          // total P/L ÷ cost basis × 100 (NOT original-capital ROI)
+    private BigDecimal returnPct;          // total P/L ÷ starting capital × 100 (= value − totalPL)
     private BigDecimal totalFeesUsd;
     private AssetHolding bestAsset;        // by unrealized P/L %
     private AssetHolding worstAsset;

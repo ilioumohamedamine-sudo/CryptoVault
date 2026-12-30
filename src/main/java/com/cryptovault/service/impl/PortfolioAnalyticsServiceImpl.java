@@ -104,7 +104,13 @@ public class PortfolioAnalyticsServiceImpl implements PortfolioAnalyticsService 
         a.setUnrealizedPlUsd(unrealized);
         a.setRealizedPlUsd(realized);
         a.setTotalPlUsd(totalPl);
-        a.setReturnPct(PortfolioAnalyticsCalculator.returnPct(totalPl, invested));
+        // "Return on starting capital": denominator is implied beginning
+        // capital = portfolio value − total P/L = invested − realized
+        // (exact because no external money flows exist — deposits,
+        // withdrawals and adjustments are not implemented). A non-positive
+        // denominator yields null → the UI shows N/A.
+        a.setReturnPct(PortfolioAnalyticsCalculator.returnPct(totalPl,
+                invested.subtract(realized)));
         a.setTotalFeesUsd(txDAO.sumFeesUsdByUser(userId));
 
         // best / worst by unrealized P/L % among priced, invested assets

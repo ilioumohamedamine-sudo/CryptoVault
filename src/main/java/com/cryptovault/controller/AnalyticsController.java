@@ -273,7 +273,7 @@ public class AnalyticsController implements Navigable {
         kpiTotalSub.setText("realized + unrealized");
 
         kpiReturn.setText(a.getReturnPct() != null ? a.getReturnPct().toPlainString() + "%" : "N/A");
-        kpiReturnSub.setText("vs cost basis (incl. fees) — not original-capital ROI");
+        kpiReturnSub.setText("Return on starting capital — total P/L ÷ beginning capital");
 
         kpiFees.setText(usd(a.getTotalFeesUsd()));
         kpiFeesSub.setText("simulated trading fees");

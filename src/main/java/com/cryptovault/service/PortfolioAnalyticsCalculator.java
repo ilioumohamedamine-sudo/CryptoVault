@@ -39,15 +39,17 @@ public final class PortfolioAnalyticsCalculator {
 
     // ============================ P/L =====================================
 
-    /** totalPL = realized + unrealized; returnPct = totalPL / invested × 100. */
+    /** totalPL = realized + unrealized; returnPct = totalPL ÷ base capital × 100.
+     *  Callers pass the denominator appropriate to the metric — e.g.
+     *  remaining cost basis or implied starting capital (value − totalPL). */
     public static BigDecimal totalPl(BigDecimal realized, BigDecimal unrealized) {
         return nz(realized).add(nz(unrealized)).setScale(MONEY, RoundingMode.HALF_UP);
     }
 
-    public static BigDecimal returnPct(BigDecimal totalPl, BigDecimal invested) {
-        if (invested == null || invested.signum() <= 0) return null;
+    public static BigDecimal returnPct(BigDecimal totalPl, BigDecimal baseCapital) {
+        if (baseCapital == null || baseCapital.signum() <= 0) return null;
         return nz(totalPl).multiply(BigDecimal.valueOf(100))
-                .divide(invested, PCT, RoundingMode.HALF_UP);
+                .divide(baseCapital, PCT, RoundingMode.HALF_UP);
     }
 
     // ============================ ALLOCATION ===============================
