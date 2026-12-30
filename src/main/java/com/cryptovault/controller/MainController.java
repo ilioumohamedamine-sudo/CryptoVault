@@ -63,7 +63,17 @@ public class MainController {
     private NavigationService navigationService;
     private User currentUser;
     private boolean sidebarCollapsed;
-    private boolean notificationListenerRegistered;
+
+    /**
+     * Badge subscription to {@link NotificationEvents}. Registered on
+     * initialize, unregistered on logout — a re-login creates a fresh
+     * MainController with its own subscription, so stale controllers can
+     * never accumulate listeners.
+     */
+    private final NotificationBadgeSubscription badgeSubscription =
+            new NotificationBadgeSubscription(() -> {
+                if (currentUser != null) refreshNotifBadge();
+            });
 
     private final Map<NavigationService.Page, SidebarItem> navItems = new HashMap<>();
 
@@ -85,7 +95,7 @@ public class MainController {
         buildSidebar();
         wireHeader();
         refreshNotifBadge();
-        registerNotificationListener();
+        badgeSubscription.register();
 
         // Land on the role-appropriate home page (or dev-specified page).
         NavigationService.Page home = currentUser.getRole() == com.cryptovault.model.Role.ADMIN
@@ -180,21 +190,6 @@ public class MainController {
     // ======================== NOTIFICATIONS ==============================
 
     private Popup notifPopup;
-
-    /**
-     * Badge refreshes on any notification mutation anywhere in the app
-     * (service writes, producers, mark-read) via {@link NotificationEvents}
-     * — no polling. The shell lives for the app lifetime, so a single
-     * registration is correct; guarded so re-initialize can't double it.
-     */
-    private void registerNotificationListener() {
-        if (notificationListenerRegistered) return;
-        notificationListenerRegistered = true;
-        NotificationEvents.addListener(() ->
-                Platform.runLater(() -> {
-                    if (currentUser != null) refreshNotifBadge();
-                }));
-    }
 
     private void toggleNotificationPanel() {
         if (notifPopup != null && notifPopup.isShowing()) {
@@ -346,6 +341,10 @@ public class MainController {
 
     @FXML
     private void onLogout() {
+        // Drop the badge subscription first: disarms in-flight events and
+        // queued Platform.runLater callbacks, then removes the listener so
+        // a later login's MainController registers cleanly.
+        badgeSubscription.unregister();
         authService.logout();
         goToLogin();
     }
