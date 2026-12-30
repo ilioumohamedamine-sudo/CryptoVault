@@ -4,7 +4,6 @@ import com.cryptovault.dao.UserDAO;
 import com.cryptovault.dao.WalletDAO;
 import com.cryptovault.dao.impl.UserDAOImpl;
 import com.cryptovault.dao.impl.WalletDAOImpl;
-import com.cryptovault.database.DatabaseManager;
 import com.cryptovault.model.Role;
 import com.cryptovault.model.User;
 import com.cryptovault.model.UserStatus;
@@ -39,9 +38,9 @@ class AuthServiceImplTest {
     @BeforeAll
     static void setUpClass() {
         try {
-            DatabaseManager.testConnection();
+            com.cryptovault.TestDatabase.ensureReady();
         } catch (Exception e) {
-            assumeTrue(false, "MariaDB not reachable — skipping integration tests: " + e.getMessage());
+            assumeTrue(false, "Test database unavailable — skipping integration tests: " + e.getMessage());
             return;
         }
         userDAO = new UserDAOImpl();

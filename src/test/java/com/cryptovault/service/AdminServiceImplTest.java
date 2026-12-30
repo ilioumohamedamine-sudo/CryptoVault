@@ -41,9 +41,9 @@ class AdminServiceImplTest {
     @BeforeAll
     static void setup() {
         try {
-            com.cryptovault.database.DatabaseManager.testConnection();
+            com.cryptovault.TestDatabase.ensureReady();
         } catch (Exception e) {
-            assumeTrue(false, "MariaDB not reachable — skipping: " + e.getMessage());
+            assumeTrue(false, "Test database unavailable — skipping: " + e.getMessage());
             return;
         }
         userDAO = new UserDAOImpl();

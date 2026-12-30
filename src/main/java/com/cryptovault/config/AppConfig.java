@@ -63,28 +63,44 @@ public final class AppConfig {
     private AppConfig() {
     }
 
+    /**
+     * System properties {@code -Dcryptovault.db.host|port|name|user|password}
+     * override file config — used by the test suite to target cryptovault_test.
+     */
+    private static String sysProp(String key) {
+        return System.getProperty("cryptovault.db." + key);
+    }
+
+    private static String setting(String sysKey, String propKey, String def) {
+        String sys = sysProp(sysKey);
+        if (sys != null && !sys.isBlank()) return sys;
+        return PROPS.getProperty(propKey, def);
+    }
+
     public static String dbHost() {
-        return PROPS.getProperty("db.host", "localhost");
+        return setting("host", "db.host", "localhost");
     }
 
     public static int dbPort() {
-        return Integer.parseInt(PROPS.getProperty("db.port", "3306"));
+        return Integer.parseInt(setting("port", "db.port", "3306"));
     }
 
     public static String dbName() {
-        return PROPS.getProperty("db.name", "cryptovault_db");
+        return setting("name", "db.name", "cryptovault_db");
     }
 
     public static String dbUser() {
-        return PROPS.getProperty("db.user", "root");
+        return setting("user", "db.user", "root");
     }
 
     public static String dbPassword() {
+        String sys = sysProp("password");
+        if (sys != null) return sys; // allow intentionally-empty override
         return PROPS.getProperty("db.password", "");
     }
 
     public static int dbPoolMax() {
-        return Integer.parseInt(PROPS.getProperty("db.pool.max", "10"));
+        return Integer.parseInt(setting("pool.max", "db.pool.max", "10"));
     }
 
     public static String jdbcUrl() {

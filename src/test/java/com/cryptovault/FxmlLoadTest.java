@@ -62,9 +62,9 @@ class FxmlLoadTest {
     @Test
     void allAdminPagesLoad() throws Exception {
         try {
-            com.cryptovault.database.DatabaseManager.testConnection();
+            com.cryptovault.TestDatabase.ensureReady();
         } catch (Exception e) {
-            assumeTrue(false, "MariaDB not reachable — skipping: " + e.getMessage());
+            assumeTrue(false, "Test database unavailable — skipping: " + e.getMessage());
             return;
         }
         ensureFxToolkit();
@@ -110,9 +110,9 @@ class FxmlLoadTest {
     @Test
     void allUserPagesLoad() throws Exception {
         try {
-            com.cryptovault.database.DatabaseManager.testConnection();
+            com.cryptovault.TestDatabase.ensureReady();
         } catch (Exception e) {
-            assumeTrue(false, "MariaDB not reachable — skipping: " + e.getMessage());
+            assumeTrue(false, "Test database unavailable — skipping: " + e.getMessage());
             return;
         }
 

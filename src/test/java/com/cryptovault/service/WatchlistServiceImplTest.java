@@ -6,7 +6,6 @@ import com.cryptovault.dao.impl.CryptoDAOImpl;
 import com.cryptovault.dao.impl.UserDAOImpl;
 import com.cryptovault.dao.impl.WatchlistDAOImpl;
 import com.cryptovault.dao.impl.WalletDAOImpl;
-import com.cryptovault.database.DatabaseManager;
 import com.cryptovault.model.CoinMarketData;
 import com.cryptovault.model.User;
 import com.cryptovault.security.NotAuthenticatedException;
@@ -76,9 +75,9 @@ class WatchlistServiceImplTest {
     @BeforeAll
     static void setUpClass() {
         try {
-            DatabaseManager.testConnection();
+            com.cryptovault.TestDatabase.ensureReady();
         } catch (Exception e) {
-            assumeTrue(false, "MariaDB not reachable — skipping: " + e.getMessage());
+            assumeTrue(false, "Test database unavailable — skipping: " + e.getMessage());
             return;
         }
         cryptoDAO = new CryptoDAOImpl();

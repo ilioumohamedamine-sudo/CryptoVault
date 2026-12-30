@@ -113,9 +113,9 @@ class TradingServiceImplTest {
     @BeforeAll
     static void setUpClass() {
         try {
-            DatabaseManager.testConnection();
+            com.cryptovault.TestDatabase.ensureReady();
         } catch (Exception e) {
-            assumeTrue(false, "MariaDB not reachable — skipping: " + e.getMessage());
+            assumeTrue(false, "Test database unavailable — skipping: " + e.getMessage());
             return;
         }
         walletDAO = new WalletDAOImpl();
