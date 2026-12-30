@@ -1,9 +1,9 @@
 package com.cryptovault.controller;
 
-import com.cryptovault.dao.CryptoDAO;
-import com.cryptovault.dao.impl.CryptoDAOImpl;
 import com.cryptovault.model.Cryptocurrency;
 import com.cryptovault.security.Authorization;
+import com.cryptovault.service.AdminService;
+import com.cryptovault.service.impl.AdminServiceImpl;
 import javafx.beans.property.ReadOnlyObjectWrapper;
 import javafx.beans.property.SimpleStringProperty;
 import javafx.collections.FXCollections;
@@ -30,7 +30,7 @@ public class AdminCryptosController {
     @FXML private TableColumn<Cryptocurrency, Integer> colOrder;
     @FXML private TextField searchField;
 
-    private final CryptoDAO cryptoDAO = new CryptoDAOImpl();
+    private final AdminService adminService = new AdminServiceImpl();
     private ObservableList<Cryptocurrency> all;
     private FilteredList<Cryptocurrency> filtered;
 
@@ -79,7 +79,7 @@ public class AdminCryptosController {
     }
 
     private void reload() {
-        List<Cryptocurrency> rows = cryptoDAO.findAll();
+        List<Cryptocurrency> rows = adminService.listCryptocurrencies();
         all = FXCollections.observableArrayList(rows);
         filtered = new FilteredList<>(all, c -> true);
         cryptoTable.setItems(filtered);

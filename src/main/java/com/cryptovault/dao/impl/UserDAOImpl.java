@@ -117,6 +117,18 @@ public class UserDAOImpl implements UserDAO {
     }
 
     @Override
+    public void updateStatus(Connection conn, long userId, UserStatus status) {
+        try (PreparedStatement ps = conn.prepareStatement(
+                "UPDATE users SET status = ? WHERE id = ?")) {
+            ps.setString(1, status.name());
+            ps.setLong(2, userId);
+            ps.executeUpdate();
+        } catch (SQLException e) {
+            throw new IllegalStateException("Failed to update user status", e);
+        }
+    }
+
+    @Override
     public void updateLastLogin(long userId, LocalDateTime when) {
         execute("UPDATE users SET last_login_at = ? WHERE id = ?",
                 Timestamp.valueOf(when), userId);

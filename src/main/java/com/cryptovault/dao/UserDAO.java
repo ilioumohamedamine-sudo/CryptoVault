@@ -30,6 +30,9 @@ public interface UserDAO {
 
     void updateStatus(long userId, UserStatus status);
 
+    /** Status update inside an existing transaction (no commit). */
+    void updateStatus(Connection conn, long userId, UserStatus status);
+
     void updateLastLogin(long userId, LocalDateTime when);
 
     void incrementFailedAttempts(long userId);

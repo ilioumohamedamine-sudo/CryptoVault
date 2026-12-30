@@ -1,13 +1,12 @@
 package com.cryptovault.controller;
 
 import com.cryptovault.components.StatCard;
-import com.cryptovault.dao.AuditDAO;
-import com.cryptovault.dao.StatsDAO;
-import com.cryptovault.dao.impl.AuditDAOImpl;
-import com.cryptovault.dao.impl.StatsDAOImpl;
+import com.cryptovault.model.AdminStats;
 import com.cryptovault.model.AuditLog;
 import com.cryptovault.navigation.Navigable;
 import com.cryptovault.navigation.NavigationService;
+import com.cryptovault.service.AdminService;
+import com.cryptovault.service.impl.AdminServiceImpl;
 import javafx.fxml.FXML;
 import javafx.scene.control.Label;
 import javafx.scene.layout.HBox;
@@ -20,8 +19,7 @@ public class AdminDashboardController implements Navigable {
     @FXML private HBox statsRow;
     @FXML private Label recentAudit;
 
-    private final StatsDAO statsDAO = new StatsDAOImpl();
-    private final AuditDAO auditDAO = new AuditDAOImpl();
+    private final AdminService adminService = new AdminServiceImpl();
     private NavigationService navigation;
 
     @Override
@@ -31,12 +29,13 @@ public class AdminDashboardController implements Navigable {
 
     @FXML
     public void initialize() {
-        addStat("Registered users", statsDAO.countUsers(), "#22D3EE");
-        addStat("Active wallets", statsDAO.countWallets(), "#8B5CF6");
-        addStat("Transactions", statsDAO.countTransactions(), "#10B981");
-        addStat("Listed cryptos", statsDAO.countCryptocurrencies(), "#F59E0B");
+        AdminStats stats = adminService.dashboardStats();
+        addStat("Registered users", stats.users(), "#22D3EE");
+        addStat("Active wallets", stats.wallets(), "#8B5CF6");
+        addStat("Transactions", stats.transactions(), "#10B981");
+        addStat("Listed cryptos", stats.cryptocurrencies(), "#F59E0B");
 
-        List<AuditLog> recent = auditDAO.findRecent(5);
+        List<AuditLog> recent = adminService.recentAuditLogs(5);
         if (recent.isEmpty()) {
             recentAudit.setText("No audit events recorded yet.");
         } else {

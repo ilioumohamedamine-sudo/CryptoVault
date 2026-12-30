@@ -1,14 +1,12 @@
 package com.cryptovault.controller;
 
-import com.cryptovault.dao.AuditDAO;
-import com.cryptovault.dao.UserDAO;
-import com.cryptovault.dao.impl.AuditDAOImpl;
-import com.cryptovault.dao.impl.UserDAOImpl;
 import com.cryptovault.model.Role;
 import com.cryptovault.model.User;
 import com.cryptovault.model.UserStatus;
 import com.cryptovault.security.Authorization;
 import com.cryptovault.security.SessionManager;
+import com.cryptovault.service.AdminService;
+import com.cryptovault.service.impl.AdminServiceImpl;
 import javafx.beans.property.ReadOnlyObjectWrapper;
 import javafx.beans.property.SimpleStringProperty;
 import javafx.collections.FXCollections;
@@ -43,8 +41,7 @@ public class AdminUsersController {
     @FXML private TextField searchField;
     @FXML private Button refreshBtn;
 
-    private final UserDAO userDAO = new UserDAOImpl();
-    private final AuditDAO auditDAO = new AuditDAOImpl();
+    private final AdminService adminService = new AdminServiceImpl();
     private ObservableList<User> allUsers;
     private FilteredList<User> filtered;
 
@@ -122,7 +119,7 @@ public class AdminUsersController {
     }
 
     private void reload() {
-        List<User> users = userDAO.findAll();
+        List<User> users = adminService.listUsers();
         allUsers = FXCollections.observableArrayList(users);
         filtered = new FilteredList<>(allUsers, u -> true);
         filtered.setPredicate(u -> {
@@ -146,12 +143,9 @@ public class AdminUsersController {
     private void toggleStatus(User user) {
         UserStatus newStatus = user.getStatus() == UserStatus.SUSPENDED
                 ? UserStatus.ACTIVE : UserStatus.SUSPENDED;
-        userDAO.updateStatus(user.getId(), newStatus);
-
-        User actor = SessionManager.currentUser();
-        auditDAO.log(actor.getId(), actor.getUsername(),
-                newStatus == UserStatus.SUSPENDED ? "USER_SUSPEND" : "USER_ACTIVATE",
-                "USER", user.getId(), null, null);
+        // Status change + audit entry commit in one transaction inside the
+        // service — an audit failure rolls the status change back too.
+        adminService.setUserStatus(user.getId(), newStatus);
         reload();
     }
 

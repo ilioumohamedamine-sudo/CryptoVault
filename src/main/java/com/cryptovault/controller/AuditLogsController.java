@@ -1,9 +1,9 @@
 package com.cryptovault.controller;
 
-import com.cryptovault.dao.AuditDAO;
-import com.cryptovault.dao.impl.AuditDAOImpl;
 import com.cryptovault.model.AuditLog;
 import com.cryptovault.security.Authorization;
+import com.cryptovault.service.AdminService;
+import com.cryptovault.service.impl.AdminServiceImpl;
 import javafx.beans.property.SimpleStringProperty;
 import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
@@ -27,7 +27,7 @@ public class AuditLogsController {
     @FXML private TableColumn<AuditLog, String> colIp;
     @FXML private TextField searchField;
 
-    private final AuditDAO auditDAO = new AuditDAOImpl();
+    private final AdminService adminService = new AdminServiceImpl();
     private ObservableList<AuditLog> all;
     private FilteredList<AuditLog> filtered;
 
@@ -57,7 +57,7 @@ public class AuditLogsController {
     }
 
     private void reload() {
-        List<AuditLog> rows = auditDAO.findRecent(300);
+        List<AuditLog> rows = adminService.recentAuditLogs(300);
         all = FXCollections.observableArrayList(rows);
         filtered = new FilteredList<>(all, l -> true);
         auditTable.setItems(filtered);
