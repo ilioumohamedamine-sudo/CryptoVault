@@ -69,7 +69,8 @@ public class TransactionDAOImpl implements TransactionDAO {
                     fee_amount, fee_currency, status, is_demo, description, metadata_json)
                 VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
                 """;
-        try (PreparedStatement ps = conn.prepareStatement(sql)) {
+        try (PreparedStatement ps = conn.prepareStatement(sql,
+                java.sql.Statement.RETURN_GENERATED_KEYS)) {
             ps.setString(1, t.getTransactionUuid());
             ps.setLong(2, t.getUserId());
             ps.setLong(3, t.getWalletId());
@@ -87,6 +88,11 @@ public class TransactionDAOImpl implements TransactionDAO {
             ps.setString(14, t.getDescription());
             ps.setString(15, t.getMetadataJson());
             ps.executeUpdate();
+            // Populate the generated id so callers (e.g. notification
+            // producers) can reference this row after commit.
+            try (java.sql.ResultSet keys = ps.getGeneratedKeys()) {
+                if (keys.next()) t.setId(keys.getLong(1));
+            }
         } catch (SQLException e) {
             throw new IllegalStateException("Failed to record transaction", e);
         }
@@ -138,6 +144,26 @@ public class TransactionDAOImpl implements TransactionDAO {
         } catch (SQLException e) {
             throw new IllegalStateException("Failed to compute realized P/L", e);
         }
+    }
+
+    @Override
+    public java.util.Map<Long, String> typesByIds(java.util.Collection<Long> ids) {
+        java.util.Map<Long, String> out = new java.util.HashMap<>();
+        if (ids == null || ids.isEmpty()) return out;
+        StringBuilder in = new StringBuilder();
+        for (int i = 0; i < ids.size(); i++) in.append(i == 0 ? "?" : ",?");
+        String sql = "SELECT id, type FROM transactions WHERE id IN (" + in + ")";
+        try (Connection conn = DatabaseManager.getConnection();
+             PreparedStatement ps = conn.prepareStatement(sql)) {
+            int i = 1;
+            for (Long id : ids) ps.setLong(i++, id);
+            try (ResultSet rs = ps.executeQuery()) {
+                while (rs.next()) out.put(rs.getLong(1), rs.getString(2));
+            }
+        } catch (SQLException e) {
+            throw new IllegalStateException("Failed to load transaction types", e);
+        }
+        return out;
     }
 
     private Transaction map(ResultSet rs) throws SQLException {

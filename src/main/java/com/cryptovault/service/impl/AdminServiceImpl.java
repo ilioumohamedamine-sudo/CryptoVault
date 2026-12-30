@@ -36,8 +36,12 @@ public class AdminServiceImpl implements AdminService {
     private final StatsDAO statsDAO;
     private final AuditDAO auditDAO;
 
+    /** Optional notifier for the affected user. Null unless wired. */
+    private com.cryptovault.service.NotificationService notificationService;
+
     public AdminServiceImpl() {
         this(new UserDAOImpl(), new CryptoDAOImpl(), new StatsDAOImpl(), new AuditDAOImpl());
+        this.notificationService = new com.cryptovault.service.impl.NotificationServiceImpl();
     }
 
     public AdminServiceImpl(UserDAO userDAO, CryptoDAO cryptoDAO,
@@ -46,6 +50,11 @@ public class AdminServiceImpl implements AdminService {
         this.cryptoDAO = cryptoDAO;
         this.statsDAO = statsDAO;
         this.auditDAO = auditDAO;
+    }
+
+    /** Wire the notification producer (tests may inject a fake). */
+    public void setNotificationService(com.cryptovault.service.NotificationService s) {
+        this.notificationService = s;
     }
 
     @Override
@@ -103,12 +112,35 @@ public class AdminServiceImpl implements AdminService {
                 auditDAO.log(conn, actor.getId(), actor.getUsername(),
                         action, "USER", userId, null, null);
                 conn.commit();
+                notifyAccountStatusQuietly(target.getId(),
+                        status == UserStatus.SUSPENDED);
             } catch (Exception e) {
                 conn.rollback();
                 throw e;
             }
         } catch (SQLException e) {
             throw new IllegalStateException("Failed to update user status", e);
+        }
+    }
+
+    /**
+     * Best-effort notification to the affected user after commit. Never
+     * throws and discloses no administrative details beyond the status.
+     */
+    private void notifyAccountStatusQuietly(long targetUserId, boolean suspended) {
+        if (notificationService == null) return;
+        try {
+            notificationService.notify(targetUserId,
+                    com.cryptovault.model.Notification.Type.SYSTEM,
+                    suspended ? "Account suspended" : "Account reactivated",
+                    suspended
+                            ? "Your CryptoVault account has been suspended. "
+                                    + "Contact support if you believe this is an error."
+                            : "Your CryptoVault account has been reactivated. "
+                                    + "You can sign in again.",
+                    null);
+        } catch (Exception e) {
+            System.err.println("Account-status notification failed: " + e.getMessage());
         }
     }
 }

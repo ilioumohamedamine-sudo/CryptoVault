@@ -103,6 +103,9 @@ public class InvestmentGoalServiceImpl implements InvestmentGoalService {
                         g.getId());
                 conn.commit();
                 g.setAchievedNotified(true);
+                // Post-commit signal only — the atomic claim+insert above
+                // is unchanged; listeners refresh the badge asynchronously.
+                com.cryptovault.service.NotificationEvents.changed();
             } catch (Exception e) {
                 conn.rollback();
                 throw e;

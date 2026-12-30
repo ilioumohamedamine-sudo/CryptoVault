@@ -52,9 +52,18 @@ public class WalletTransferServiceImpl implements WalletTransferService {
     private final CryptoDAO cryptoDAO;
     private final AuditDAO auditDAO;
 
+    /** Optional post-commit notifier. Null unless wired (tests may inject). */
+    private com.cryptovault.service.NotificationService notificationService;
+
     public WalletTransferServiceImpl() {
         this(new WalletDAOImpl(), new WalletAssetDAOImpl(), new TransactionDAOImpl(),
                 new CryptoDAOImpl(), new AuditDAOImpl());
+        this.notificationService = new com.cryptovault.service.impl.NotificationServiceImpl();
+    }
+
+    /** Wire the notification producer (production wiring / tests). */
+    public void setNotificationService(com.cryptovault.service.NotificationService s) {
+        this.notificationService = s;
     }
 
     public WalletTransferServiceImpl(WalletDAO walletDAO, WalletAssetDAO assetDAO,
@@ -158,14 +167,16 @@ public class WalletTransferServiceImpl implements WalletTransferService {
                 String groupMeta = "\"transfer_group\":\"" + transferUuid + "\",\"internal\":true";
                 BigDecimal unitPrice = investedMove.divide(quantity, 8, RoundingMode.HALF_UP);
 
-                txDAO.insert(conn, buildTx(userId, fromWalletId, coin.getId(), "SEND",
+                Transaction sendTx = buildTx(userId, fromWalletId, coin.getId(), "SEND",
                         quantity, unitPrice, investedMove, transferUuid,
                         "Internal transfer to '" + to.getName() + "'",
-                        "{" + groupMeta + ",\"counter_wallet_id\":" + toWalletId + "}"));
-                txDAO.insert(conn, buildTx(userId, toWalletId, coin.getId(), "RECEIVE",
+                        "{" + groupMeta + ",\"counter_wallet_id\":" + toWalletId + "}");
+                txDAO.insert(conn, sendTx);
+                Transaction receiveTx = buildTx(userId, toWalletId, coin.getId(), "RECEIVE",
                         quantity, unitPrice, investedMove, UUID.randomUUID().toString(),
                         "Internal transfer from '" + from.getName() + "'",
-                        "{" + groupMeta + ",\"counter_wallet_id\":" + fromWalletId + "}"));
+                        "{" + groupMeta + ",\"counter_wallet_id\":" + fromWalletId + "}");
+                txDAO.insert(conn, receiveTx);
 
                 auditDAO.log(conn, userId, SessionManager.currentUser().getUsername(),
                         "WALLET_TRANSFER", "wallet", fromWalletId,
@@ -174,6 +185,8 @@ public class WalletTransferServiceImpl implements WalletTransferService {
                                 + quantity.stripTrailingZeros().toPlainString() + "\"}", null);
 
                 conn.commit();
+                notifyTransferQuietly(userId, coin.getSymbol(), quantity,
+                        from.getName(), to.getName(), sendTx.getId());
                 return new TransferResult(fromWalletId, toWalletId, coin.getId(),
                         coin.getSymbol().toUpperCase(), quantity, transferUuid);
             } catch (Exception e) {
@@ -204,6 +217,26 @@ public class WalletTransferServiceImpl implements WalletTransferService {
         t.setDescription(description);
         t.setMetadataJson(metadataJson);
         return t;
+    }
+
+    /**
+     * Best-effort transfer notification after commit. Never throws — a
+     * notification failure must not alter the committed transfer.
+     */
+    private void notifyTransferQuietly(long userId, String symbol, BigDecimal qty,
+                                       String fromName, String toName, Long txId) {
+        if (notificationService == null) return;
+        try {
+            notificationService.notify(userId,
+                    com.cryptovault.model.Notification.Type.TRANSACTION,
+                    "Transfer completed",
+                    qty.stripTrailingZeros().toPlainString() + " " + symbol
+                            + " moved from '" + fromName + "' to '" + toName + "'.",
+                    txId);
+        } catch (Exception e) {
+            System.err.println("Transfer notification failed (transfer committed): "
+                    + e.getMessage());
+        }
     }
 
     private Cryptocurrency resolveCoin(String symbol) {

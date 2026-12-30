@@ -24,7 +24,7 @@ public class NotificationDAOImpl implements NotificationDAO {
         try (Connection conn = DatabaseManager.getConnection();
              PreparedStatement ps = conn.prepareStatement(
                      "SELECT " + COLUMNS + " FROM notifications " +
-                     "WHERE user_id = ? ORDER BY created_at DESC LIMIT ?")) {
+                     "WHERE user_id = ? ORDER BY created_at DESC, id DESC LIMIT ?")) {
             ps.setLong(1, userId);
             ps.setInt(2, limit);
             try (ResultSet rs = ps.executeQuery()) {
@@ -34,6 +34,106 @@ public class NotificationDAOImpl implements NotificationDAO {
             throw new IllegalStateException("Failed to load notifications", e);
         }
         return out;
+    }
+
+    /**
+     * Trade legs written by TradingServiceImpl. A TRANSACTION notification
+     * whose reference_id resolves to one of these is "Trading"; any other
+     * TRANSACTION notification (SEND/RECEIVE legs, or no reference — e.g.
+     * wallet create/delete) is "Wallet". Categories derive from data we
+     * already store — no schema change.
+     */
+    private static final String TRADE_TYPES = "'BUY','SELL','SWAP_SELL','SWAP_BUY'";
+
+    private static String categoryClause(String category) {
+        if (category == null) return "";
+        return switch (category.toUpperCase()) {
+            case "TRADING" -> " AND type = 'TRANSACTION' AND EXISTS ("
+                    + "SELECT 1 FROM transactions t WHERE t.id = notifications.reference_id "
+                    + "AND t.type IN (" + TRADE_TYPES + "))";
+            case "WALLET" -> " AND type = 'TRANSACTION' AND NOT EXISTS ("
+                    + "SELECT 1 FROM transactions t WHERE t.id = notifications.reference_id "
+                    + "AND t.type IN (" + TRADE_TYPES + "))";
+            case "SYSTEM" -> " AND type = 'SYSTEM'";
+            case "SECURITY" -> " AND type = 'SECURITY'";
+            default -> "";
+        };
+    }
+
+    private static String readStateClause(String readState) {
+        if (readState == null) return "";
+        return switch (readState.toUpperCase()) {
+            case "UNREAD" -> " AND is_read = 0";
+            case "READ" -> " AND is_read = 1";
+            default -> "";
+        };
+    }
+
+    private static String likeParam(String raw) {
+        if (raw == null) return null;
+        String q = raw.trim();
+        if (q.isEmpty()) return null;
+        // Escape LIKE wildcards so user input is literal.
+        return "%" + q.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_") + "%";
+    }
+
+    @Override
+    public List<Notification> search(long userId, String category, String readState,
+                                     String query, int offset, int limit) {
+        StringBuilder sql = new StringBuilder(
+                "SELECT " + COLUMNS + " FROM notifications WHERE user_id = ?")
+                .append(categoryClause(category))
+                .append(readStateClause(readState));
+        String like = likeParam(query);
+        if (like != null) {
+            sql.append(" AND (title LIKE ? OR message LIKE ?)");
+        }
+        sql.append(" ORDER BY created_at DESC, id DESC LIMIT ? OFFSET ?");
+
+        List<Notification> out = new ArrayList<>();
+        try (Connection conn = DatabaseManager.getConnection();
+             PreparedStatement ps = conn.prepareStatement(sql.toString())) {
+            int i = 1;
+            ps.setLong(i++, userId);
+            if (like != null) {
+                ps.setString(i++, like);
+                ps.setString(i++, like);
+            }
+            ps.setInt(i++, limit);
+            ps.setInt(i, offset);
+            try (ResultSet rs = ps.executeQuery()) {
+                while (rs.next()) out.add(map(rs));
+            }
+        } catch (SQLException e) {
+            throw new IllegalStateException("Failed to search notifications", e);
+        }
+        return out;
+    }
+
+    @Override
+    public int count(long userId, String category, String readState, String query) {
+        StringBuilder sql = new StringBuilder(
+                "SELECT COUNT(*) FROM notifications WHERE user_id = ?")
+                .append(categoryClause(category))
+                .append(readStateClause(readState));
+        String like = likeParam(query);
+        if (like != null) {
+            sql.append(" AND (title LIKE ? OR message LIKE ?)");
+        }
+        try (Connection conn = DatabaseManager.getConnection();
+             PreparedStatement ps = conn.prepareStatement(sql.toString())) {
+            int i = 1;
+            ps.setLong(i++, userId);
+            if (like != null) {
+                ps.setString(i++, like);
+                ps.setString(i++, like);
+            }
+            try (ResultSet rs = ps.executeQuery()) {
+                return rs.next() ? rs.getInt(1) : 0;
+            }
+        } catch (SQLException e) {
+            throw new IllegalStateException("Failed to count notifications", e);
+        }
     }
 
     @Override

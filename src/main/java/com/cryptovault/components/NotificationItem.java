@@ -41,7 +41,13 @@ public class NotificationItem extends VBox {
         Label time = new Label(n.getCreatedAt() != null ? n.getCreatedAt().format(FMT) : "");
         time.getStyleClass().add("notification-time");
 
-        header.getChildren().addAll(typeGlyph, title, spacer, time);
+        header.getChildren().addAll(typeGlyph, title, spacer);
+        if (n.getCategory() != null && !n.getCategory().isBlank()) {
+            Label chip = new Label(n.getCategory());
+            chip.getStyleClass().add("notif-category");
+            header.getChildren().add(chip);
+        }
+        header.getChildren().add(time);
 
         Label msg = new Label(n.getMessage());
         msg.getStyleClass().add("notification-message");

@@ -40,8 +40,17 @@ public class AuthServiceImpl implements AuthService {
     private final WalletDAO walletDAO;
     private final AuditDAO auditDAO;
 
+    /** Optional notifier. Null unless wired (tests may inject). */
+    private com.cryptovault.service.NotificationService notificationService;
+
     public AuthServiceImpl() {
         this(new UserDAOImpl(), new WalletDAOImpl(), new AuditDAOImpl());
+        this.notificationService = new com.cryptovault.service.impl.NotificationServiceImpl();
+    }
+
+    /** Wire the notification producer (production wiring / tests). */
+    public void setNotificationService(com.cryptovault.service.NotificationService s) {
+        this.notificationService = s;
     }
 
     public AuthServiceImpl(UserDAO userDAO, WalletDAO walletDAO, AuditDAO auditDAO) {
@@ -169,6 +178,7 @@ public class AuthServiceImpl implements AuthService {
         userDAO.updatePasswordHash(userId, PasswordHasher.hash(newPassword));
         auditDAO.log(userId, user.getUsername(),
                 "PASSWORD_CHANGE", "USER", userId, null, null);
+        notifyPasswordChangedQuietly(userId);
     }
 
     @Override
@@ -184,6 +194,24 @@ public class AuthServiceImpl implements AuthService {
         }
         SessionManager.refresh(fresh.get());
         return Optional.of(fresh.get().withoutCredentials());
+    }
+
+    /**
+     * Best-effort security notification after the password change commits.
+     * Never throws and never includes password material.
+     */
+    private void notifyPasswordChangedQuietly(long userId) {
+        if (notificationService == null) return;
+        try {
+            notificationService.notify(userId,
+                    com.cryptovault.model.Notification.Type.SECURITY,
+                    "Password changed",
+                    "Your account password was changed. If this was not you, "
+                            + "contact support immediately.",
+                    null);
+        } catch (Exception e) {
+            System.err.println("Password-change notification failed: " + e.getMessage());
+        }
     }
 
     /** Derive a unique username from the email local-part. */

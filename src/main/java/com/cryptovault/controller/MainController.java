@@ -1,14 +1,15 @@
 package com.cryptovault.controller;
 
 import com.cryptovault.components.SidebarItem;
-import com.cryptovault.dao.NotificationDAO;
-import com.cryptovault.dao.impl.NotificationDAOImpl;
 import com.cryptovault.model.Notification;
 import com.cryptovault.model.User;
 import com.cryptovault.navigation.NavigationService;
 import com.cryptovault.security.SessionManager;
 import com.cryptovault.service.AuthService;
+import com.cryptovault.service.NotificationEvents;
+import com.cryptovault.service.NotificationService;
 import com.cryptovault.service.impl.AuthServiceImpl;
+import com.cryptovault.service.impl.NotificationServiceImpl;
 import javafx.application.Platform;
 import javafx.fxml.FXML;
 import javafx.fxml.FXMLLoader;
@@ -58,10 +59,11 @@ public class MainController {
     @FXML private Label userRole;
 
     private final AuthService authService = new AuthServiceImpl();
-    private final NotificationDAO notificationDAO = new NotificationDAOImpl();
+    private final NotificationService notificationService = new NotificationServiceImpl();
     private NavigationService navigationService;
     private User currentUser;
     private boolean sidebarCollapsed;
+    private boolean notificationListenerRegistered;
 
     private final Map<NavigationService.Page, SidebarItem> navItems = new HashMap<>();
 
@@ -83,6 +85,7 @@ public class MainController {
         buildSidebar();
         wireHeader();
         refreshNotifBadge();
+        registerNotificationListener();
 
         // Land on the role-appropriate home page (or dev-specified page).
         NavigationService.Page home = currentUser.getRole() == com.cryptovault.model.Role.ADMIN
@@ -178,6 +181,21 @@ public class MainController {
 
     private Popup notifPopup;
 
+    /**
+     * Badge refreshes on any notification mutation anywhere in the app
+     * (service writes, producers, mark-read) via {@link NotificationEvents}
+     * — no polling. The shell lives for the app lifetime, so a single
+     * registration is correct; guarded so re-initialize can't double it.
+     */
+    private void registerNotificationListener() {
+        if (notificationListenerRegistered) return;
+        notificationListenerRegistered = true;
+        NotificationEvents.addListener(() ->
+                Platform.runLater(() -> {
+                    if (currentUser != null) refreshNotifBadge();
+                }));
+    }
+
     private void toggleNotificationPanel() {
         if (notifPopup != null && notifPopup.isShowing()) {
             notifPopup.hide();
@@ -201,13 +219,13 @@ public class MainController {
         Button markAll = new Button("Mark all read");
         markAll.getStyleClass().add("btn-link");
         markAll.setOnAction(ev -> {
-            notificationDAO.markAllRead(currentUser.getId());
+            notificationService.markAllRead();
             refreshPanelAndBadge();
         });
         header.getChildren().addAll(title, spacer, markAll);
         panel.getChildren().add(header);
 
-        List<Notification> items = notificationDAO.findByUser(currentUser.getId(), 20);
+        List<Notification> items = notificationService.list(null, null, null, 0, 20);
         if (items.isEmpty()) {
             VBox empty = new VBox(6);
             empty.setAlignment(Pos.CENTER);
@@ -227,7 +245,7 @@ public class MainController {
                         new com.cryptovault.components.NotificationItem(n);
                 row.setOnMouseClicked(ev -> {
                     if (!n.isRead()) {
-                        notificationDAO.markRead(n.getId(), currentUser.getId());
+                        notificationService.markRead(n.getId());
                         refreshPanelAndBadge();
                     }
                 });
@@ -259,7 +277,7 @@ public class MainController {
     }
 
     private void refreshNotifBadge() {
-        int unread = notificationDAO.unreadCount(currentUser.getId());
+        int unread = notificationService.unreadCount();
         if (unread > 0) {
             notifBadge.setText(unread > 99 ? "99+" : String.valueOf(unread));
             notifBadge.setVisible(true);

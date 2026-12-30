@@ -10,16 +10,32 @@
             style="-fx-background-color: transparent;">
 
     <top>
-        <HBox spacing="12" alignment="CENTER_LEFT">
-            <Label text="Notifications" styleClass="page-title"/>
-            <Region HBox.hgrow="ALWAYS"/>
-            <Button fx:id="markAllBtn" text="Mark all as read" styleClass="btn-secondary" onAction="#onMarkAllRead"/>
-        </HBox>
+        <VBox spacing="12">
+            <HBox spacing="12" alignment="CENTER_LEFT">
+                <Label text="Activity Center" styleClass="page-title"/>
+                <Region HBox.hgrow="ALWAYS"/>
+                <Button fx:id="markAllBtn" text="Mark all as read" styleClass="btn-secondary" onAction="#onMarkAllRead"/>
+            </HBox>
+            <HBox spacing="10" alignment="CENTER_LEFT">
+                <ComboBox fx:id="categoryBox" prefWidth="150"/>
+                <ComboBox fx:id="readStateBox" prefWidth="130"/>
+                <TextField fx:id="searchField" promptText="Search notifications…" HBox.hgrow="ALWAYS"/>
+            </HBox>
+        </VBox>
     </top>
 
     <center>
-        <ScrollPane fitToWidth="true" style="-fx-background: transparent; -fx-background-color: transparent;">
-            <VBox fx:id="listContainer" spacing="0"/>
-        </ScrollPane>
+        <VBox spacing="0">
+            <ScrollPane fx:id="listScroll" fitToWidth="true"
+                        style="-fx-background: transparent; -fx-background-color: transparent;">
+                <VBox fx:id="listContainer" spacing="0"/>
+            </ScrollPane>
+            <HBox fx:id="pagerBar" spacing="10" alignment="CENTER" styleClass="pager-bar">
+                <Button fx:id="prevBtn" text="← Previous" styleClass="btn-secondary" onAction="#onPrevPage"/>
+                <Label fx:id="pageLabel" styleClass="pager-label"/>
+                <Label fx:id="totalLabel" styleClass="pager-label"/>
+                <Button fx:id="nextBtn" text="Next →" styleClass="btn-secondary" onAction="#onNextPage"/>
+            </HBox>
+        </VBox>
     </center>
 </BorderPane>

@@ -20,6 +20,8 @@ public class TradeResult {
     private BigDecimal netUsd;
     private BigDecimal realizedPlUsd;
     private Instant executedAt;
+    /** Id of the primary transaction leg (BUY/SELL leg; SWAP_SELL for swaps). */
+    private Long primaryTransactionId;
 
     public String getTradeGroupId() { return tradeGroupId; }
     public void setTradeGroupId(String tradeGroupId) { this.tradeGroupId = tradeGroupId; }
@@ -62,4 +64,9 @@ public class TradeResult {
 
     public Instant getExecutedAt() { return executedAt; }
     public void setExecutedAt(Instant executedAt) { this.executedAt = executedAt; }
+
+    public Long getPrimaryTransactionId() { return primaryTransactionId; }
+    public void setPrimaryTransactionId(Long primaryTransactionId) {
+        this.primaryTransactionId = primaryTransactionId;
+    }
 }

@@ -466,6 +466,27 @@
     -fx-text-fill: #475569;
 }
 
+.notif-category {
+    -fx-background-color: rgba(139,92,246,0.14);
+    -fx-text-fill: #A78BFA;
+    -fx-font-size: 9px;
+    -fx-font-weight: bold;
+    -fx-padding: 2 7;
+    -fx-background-radius: 8;
+}
+
+.pager-bar {
+    -fx-padding: 10 18;
+    -fx-background-color: #101321;
+    -fx-border-color: #1B2138;
+    -fx-border-width: 1 0 0 0;
+}
+
+.pager-label {
+    -fx-font-size: 12px;
+    -fx-text-fill: #94A3B8;
+}
+
 .tx-type {
     -fx-background-color: rgba(139,92,246,0.12);
     -fx-text-fill: #A78BFA;

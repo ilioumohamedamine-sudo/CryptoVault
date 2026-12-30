@@ -10,6 +10,23 @@ public interface NotificationDAO {
 
     List<Notification> findByUser(long userId, int limit);
 
+    /**
+     * Filtered, paginated notifications for one user, newest first
+     * ({@code created_at DESC, id DESC}).
+     *
+     * @param category  "ALL" | "TRADING" | "WALLET" | "SYSTEM" | "SECURITY"
+     *                  (validated by caller; unknown values behave as ALL)
+     * @param readState "ALL" | "UNREAD" | "READ"
+     * @param query     free-text search over title+message (null/blank = none)
+     * @param offset    row offset for pagination
+     * @param limit     page size
+     */
+    List<Notification> search(long userId, String category, String readState,
+                              String query, int offset, int limit);
+
+    /** Total matching {@link #search} — for pagination controls. */
+    int count(long userId, String category, String readState, String query);
+
     int unreadCount(long userId);
 
     void markRead(long notificationId, long userId);

@@ -15,6 +15,13 @@ public class Notification {
     private boolean read;
     private LocalDateTime createdAt;
 
+    /**
+     * UI-facing category resolved by the service layer (TRADING, WALLET,
+     * SYSTEM, SECURITY). Transient — derived from {@code type} plus the
+     * referenced transaction's type; never persisted.
+     */
+    private String category;
+
     public long getId() { return id; }
     public void setId(long id) { this.id = id; }
 
@@ -38,4 +45,7 @@ public class Notification {
 
     public LocalDateTime getCreatedAt() { return createdAt; }
     public void setCreatedAt(LocalDateTime createdAt) { this.createdAt = createdAt; }
+
+    public String getCategory() { return category; }
+    public void setCategory(String category) { this.category = category; }
 }

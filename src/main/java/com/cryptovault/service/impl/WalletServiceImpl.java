@@ -46,9 +46,18 @@ public class WalletServiceImpl implements WalletService {
     private final com.cryptovault.service.MarketService marketService;
     private final AuditDAO auditDAO;
 
+    /** Optional post-commit notifier. Null unless wired (tests may inject). */
+    private com.cryptovault.service.NotificationService notificationService;
+
     public WalletServiceImpl() {
         this(new WalletDAOImpl(), new WalletAssetDAOImpl(), new TransactionDAOImpl(),
                 new CryptoDAOImpl(), new MarketServiceImpl(), new AuditDAOImpl());
+        this.notificationService = new com.cryptovault.service.impl.NotificationServiceImpl();
+    }
+
+    /** Wire the notification producer (production wiring / tests). */
+    public void setNotificationService(com.cryptovault.service.NotificationService s) {
+        this.notificationService = s;
     }
 
     public WalletServiceImpl(WalletDAO walletDAO, WalletAssetDAO assetDAO,
@@ -170,6 +179,8 @@ public class WalletServiceImpl implements WalletService {
                 conn.commit();
 
                 Wallet w = walletDAO.findById(id).orElseThrow();
+                notifyWalletQuietly(userId, "Wallet created",
+                        "Wallet '" + clean + "' (" + t + ") is ready.", null);
                 return w;
             } catch (Exception e) {
                 conn.rollback();
@@ -233,12 +244,30 @@ public class WalletServiceImpl implements WalletService {
                         "WALLET_DELETE", "wallet", walletId,
                         "{\"name\":\"" + wallet.getName() + "\"}", null);
                 conn.commit();
+                notifyWalletQuietly(userId, "Wallet deleted",
+                        "Wallet '" + wallet.getName() + "' was deleted.", null);
             } catch (Exception e) {
                 conn.rollback();
                 throw e;
             }
         } catch (java.sql.SQLException e) {
             throw new IllegalStateException("Wallet deletion failed", e);
+        }
+    }
+
+    /**
+     * Best-effort wallet-management notification after commit. Never
+     * throws — the wallet operation already committed.
+     */
+    private void notifyWalletQuietly(long userId, String title, String message, Long refId) {
+        if (notificationService == null) return;
+        try {
+            notificationService.notify(userId,
+                    com.cryptovault.model.Notification.Type.TRANSACTION,
+                    title, message, refId);
+        } catch (Exception e) {
+            System.err.println("Wallet notification failed (operation committed): "
+                    + e.getMessage());
         }
     }
 

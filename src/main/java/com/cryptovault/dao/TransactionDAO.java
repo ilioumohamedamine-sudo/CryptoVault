@@ -26,4 +26,11 @@ public interface TransactionDAO {
      * {@code realized_pl_usd}. Rows without the field contribute nothing.
      */
     java.math.BigDecimal realizedPlByUser(long userId);
+
+    /**
+     * Batch lookup of transaction types by id — used to classify
+     * notification references (trade vs internal transfer) without
+     * schema changes. Missing ids are simply absent from the map.
+     */
+    java.util.Map<Long, String> typesByIds(java.util.Collection<Long> ids);
 }

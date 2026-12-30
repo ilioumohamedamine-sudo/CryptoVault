@@ -304,6 +304,13 @@ class InvestmentGoalServiceImplTest {
         @Override public java.util.List<Notification> findByUser(long userId, int limit) {
             return new NotificationDAOImpl().findByUser(userId, limit);
         }
+        @Override public java.util.List<Notification> search(long userId, String category,
+                String readState, String query, int offset, int limit) {
+            return new NotificationDAOImpl().search(userId, category, readState, query, offset, limit);
+        }
+        @Override public int count(long userId, String category, String readState, String query) {
+            return new NotificationDAOImpl().count(userId, category, readState, query);
+        }
         @Override public int unreadCount(long userId) { return new NotificationDAOImpl().unreadCount(userId); }
         @Override public void markRead(long id, long userId) { new NotificationDAOImpl().markRead(id, userId); }
         @Override public void markAllRead(long userId) { new NotificationDAOImpl().markAllRead(userId); }

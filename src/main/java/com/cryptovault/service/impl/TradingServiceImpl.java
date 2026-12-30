@@ -94,6 +94,9 @@ public class TradingServiceImpl implements TradingService {
     /** Optional post-commit hook (portfolio snapshot). Null in tests. */
     private PortfolioAnalyticsService snapshotService;
 
+    /** Optional post-commit notifier. Null in tests unless injected. */
+    private com.cryptovault.service.NotificationService notificationService;
+
     private final Map<String, QuoteEntry> quotes = new ConcurrentHashMap<>();
 
     public TradingServiceImpl() {
@@ -101,11 +104,17 @@ public class TradingServiceImpl implements TradingService {
                 new CryptoDAOImpl(), new MarketServiceImpl(), new AuditDAOImpl(),
                 new TradingFeeServiceImpl(), Clock.systemUTC());
         this.snapshotService = new PortfolioAnalyticsServiceImpl();
+        this.notificationService = new com.cryptovault.service.impl.NotificationServiceImpl();
     }
 
     /** Wire the analytics snapshot recorder (production wiring). */
     public void setSnapshotService(PortfolioAnalyticsService s) {
         this.snapshotService = s;
+    }
+
+    /** Wire the notification producer (production wiring / tests). */
+    public void setNotificationService(com.cryptovault.service.NotificationService s) {
+        this.notificationService = s;
     }
 
     public TradingServiceImpl(WalletDAO walletDAO, WalletAssetDAO assetDAO,
@@ -417,6 +426,10 @@ public class TradingServiceImpl implements TradingService {
             synchronized (entry) {
                 entry.state = QuoteState.EXECUTED;
             }
+            // Post-commit only: a committed trade may notify; a failed one
+            // never reaches this line. Notification failure must not fail
+            // the trade — it is best-effort.
+            notifyTradeQuietly(result, userId);
             return result;
         } catch (RuntimeException e) {
             synchronized (entry) {
@@ -531,14 +544,17 @@ public class TradingServiceImpl implements TradingService {
                 .add(assetCost).setScale(MONEY_SCALE, RoundingMode.HALF_UP);
         assetDAO.upsertAssetInTx(conn, wallet.getId(), to.getId(), newQty, newInvested);
 
-        txDAO.insert(conn, buildTx(userId, wallet.getId(), to.getId(), "BUY", q,
+        Transaction tx = buildTx(userId, wallet.getId(), to.getId(), "BUY", q,
                 group, now,
                 "Buy " + q.getDestQuantity().stripTrailingZeros().toPlainString()
                         + " " + to.getSymbol() + " @ " + q.getToPriceUsd().toPlainString(),
                 "{\"trade_group\":\"" + group + "\",\"quote_id\":\"" + q.getQuoteId()
-                        + "\",\"usd_debit\":\"" + q.getUsdDebit() + "\"}"));
+                        + "\",\"usd_debit\":\"" + q.getUsdDebit() + "\"}");
+        txDAO.insert(conn, tx);
 
-        return buildResult(q, group, now, null);
+        TradeResult r = buildResult(q, group, now, null);
+        r.setPrimaryTransactionId(tx.getId());
+        return r;
     }
 
     // ---------- SELL: crypto → USD ----------
@@ -590,7 +606,9 @@ public class TradingServiceImpl implements TradingService {
                         + "\",\"realized_pl_usd\":\"" + realizedPl + "\"}");
         txDAO.insert(conn, sellTx);
 
-        return buildResult(q, group, now, realizedPl);
+        TradeResult r = buildResult(q, group, now, realizedPl);
+        r.setPrimaryTransactionId(sellTx.getId());
+        return r;
     }
 
     // ---------- SWAP: crypto → crypto ----------
@@ -652,7 +670,9 @@ public class TradingServiceImpl implements TradingService {
         buyLeg.setCounterCryptoId(from.getId());
         txDAO.insert(conn, buyLeg);
 
-        return buildResult(q, group, now, null);
+        TradeResult r = buildResult(q, group, now, null);
+        r.setPrimaryTransactionId(sellLeg.getId());
+        return r;
     }
 
     // ---------- helpers ----------
@@ -663,6 +683,38 @@ public class TradingServiceImpl implements TradingService {
         try {
             snapshotService.recordSnapshot();
         } catch (Exception ignored) { /* snapshots must never fail a trade */ }
+    }
+
+    /**
+     * Best-effort trade notification after commit. Never throws — a
+     * notification failure must not alter the already-committed trade.
+     */
+    private void notifyTradeQuietly(TradeResult r, long userId) {
+        if (notificationService == null || r == null) return;
+        try {
+            String title = switch (r.getType()) {
+                case BUY -> "Buy executed";
+                case SELL -> "Sell executed";
+                case SWAP -> "Swap executed";
+            };
+            String detail = switch (r.getType()) {
+                case BUY -> r.getDestQuantity().stripTrailingZeros().toPlainString()
+                        + " " + r.getToSymbol() + " purchased";
+                case SELL -> r.getSourceQuantity().stripTrailingZeros().toPlainString()
+                        + " " + r.getFromSymbol() + " sold";
+                case SWAP -> r.getSourceQuantity().stripTrailingZeros().toPlainString()
+                        + " " + r.getFromSymbol() + " → " + r.getToSymbol();
+            };
+            String money = r.getGrossUsd() != null
+                    ? " — $" + r.getGrossUsd().setScale(2, RoundingMode.HALF_UP).toPlainString()
+                    : "";
+            notificationService.notify(userId,
+                    com.cryptovault.model.Notification.Type.TRANSACTION,
+                    title, detail + money, r.getPrimaryTransactionId());
+        } catch (Exception e) {
+            System.err.println("Trade notification failed (trade already committed): "
+                    + e.getMessage());
+        }
     }
 
     private TradeResult buildResult(TradeQuote q, String group, Instant now,
