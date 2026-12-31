@@ -44,7 +44,8 @@ public class WatchlistController implements Navigable {
     private NavigationService navigation;
 
     private static final NumberFormat USD = NumberFormat.getCurrencyInstance(Locale.US);
-    private static final DateTimeFormatter DATE_FMT = DateTimeFormatter.ofPattern("MMM d, HH:mm");
+    private static final DateTimeFormatter DATE_FMT =
+            DateTimeFormatter.ofPattern("MMM d, HH:mm", Locale.US);
 
     @Override
     public void setNavigation(NavigationService navigation) {
@@ -69,6 +70,7 @@ public class WatchlistController implements Navigable {
                 d.getValue().getMarketCapUsd() != null ? compact(d.getValue().getMarketCapUsd()) : "—"));
         colAdded.setCellValueFactory(d -> new javafx.beans.property.SimpleStringProperty("—"));
         colActions.setCellValueFactory(d -> new javafx.beans.property.SimpleStringProperty(""));
+        watchTable.setColumnResizePolicy(TableView.UNCONSTRAINED_RESIZE_POLICY);
 
         colChange.setCellFactory(c -> new TableCell<>() {
             private final Label label = new Label();
@@ -172,6 +174,6 @@ public class WatchlistController implements Navigable {
     }
 
     private String pct(BigDecimal v) {
-        return String.format("%+.2f%%", v);
+        return String.format(Locale.US, "%+.2f%%", v);
     }
 }

@@ -32,7 +32,7 @@ public class AuditLogsController {
     private FilteredList<AuditLog> filtered;
 
     private static final DateTimeFormatter FMT =
-            DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss");
+            DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss", java.util.Locale.US);
 
     @FXML
     public void initialize() {
@@ -51,6 +51,7 @@ public class AuditLogsController {
                 d.getValue().getDetailsJson() != null ? d.getValue().getDetailsJson() : "—"));
         colIp.setCellValueFactory(d -> new SimpleStringProperty(
                 d.getValue().getIpAddress() != null ? d.getValue().getIpAddress() : "—"));
+        auditTable.setColumnResizePolicy(TableView.UNCONSTRAINED_RESIZE_POLICY);
 
         searchField.textProperty().addListener((o, a, b) -> applyFilter());
         reload();

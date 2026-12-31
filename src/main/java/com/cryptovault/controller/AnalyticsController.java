@@ -186,8 +186,8 @@ public class AnalyticsController implements Navigable {
                 String.valueOf(d.getValue().getAssetCount())));
         snapTable.setPlaceholder(new Label("No snapshots yet — they accumulate as you trade and visit this page."));
         // Columns compress to fit narrow windows instead of clipping.
-        allocTable.setColumnResizePolicy(TableView.CONSTRAINED_RESIZE_POLICY);
-        snapTable.setColumnResizePolicy(TableView.CONSTRAINED_RESIZE_POLICY);
+        allocTable.setColumnResizePolicy(TableView.UNCONSTRAINED_RESIZE_POLICY);
+        snapTable.setColumnResizePolicy(TableView.UNCONSTRAINED_RESIZE_POLICY);
     }
 
     // ============================ LOAD =====================================
@@ -287,7 +287,7 @@ public class AnalyticsController implements Navigable {
                     + " · worst " + pct(a.getWorstAsset().getUnrealizedPlPct()));
         } else {
             kpiBestWorst.setText("N/A");
-            kpiBestWorstSub.setText("no priced assets");
+            kpiBestWorstSub.setText("no priced crypto holdings");
         }
     }
 

@@ -131,7 +131,8 @@ public class MarketController implements Navigable {
     private int detailDays = 1;
 
     private static final NumberFormat USD = NumberFormat.getCurrencyInstance(Locale.US);
-    private static final DateTimeFormatter TIME_FMT = DateTimeFormatter.ofPattern("HH:mm 'UTC'").withZone(ZoneId.of("UTC"));
+    private static final DateTimeFormatter TIME_FMT =
+            DateTimeFormatter.ofPattern("HH:mm 'UTC'", Locale.US).withZone(ZoneId.of("UTC"));
 
     @Override
     public void setNavigation(NavigationService navigation) {
@@ -166,6 +167,7 @@ public class MarketController implements Navigable {
         colChange.setCellFactory(c -> deltaCell(d ->
                 d.getChange24hPct() != null && d.getChange24hPct().signum() >= 0 ? "delta-up" : "delta-down"));
         colAsset.setCellFactory(c -> assetCell());
+        marketTable.setColumnResizePolicy(TableView.UNCONSTRAINED_RESIZE_POLICY);
         colWatch.setCellFactory(c -> watchCell());
 
         marketTable.setRowFactory(tv -> new TableRow<>() {
@@ -292,18 +294,18 @@ public class MarketController implements Navigable {
                 return java.time.Instant.ofEpochSecond(sec)
                         .atZone(ZoneId.systemDefault())
                         .format(detailDays <= 1
-                                ? DateTimeFormatter.ofPattern("HH:mm")
-                                : DateTimeFormatter.ofPattern("MMM d"));
+                                ? DateTimeFormatter.ofPattern("HH:mm", Locale.US)
+                                : DateTimeFormatter.ofPattern("MMM d", Locale.US));
             }
             @Override public Number fromString(String s) { return 0; }
         });
         chartY.setTickLabelFormatter(new javafx.util.StringConverter<>() {
             @Override public String toString(Number n) {
                 double v = n.doubleValue();
-                if (Math.abs(v) >= 1_000_000_000) return String.format("$%.1fB", v / 1e9);
-                if (Math.abs(v) >= 1_000_000) return String.format("$%.1fM", v / 1e6);
-                if (Math.abs(v) >= 1_000) return String.format("$%.1fK", v / 1e3);
-                return String.format("$%.2f", v);
+                if (Math.abs(v) >= 1_000_000_000) return String.format(Locale.US, "$%.1fB", v / 1e9);
+                if (Math.abs(v) >= 1_000_000) return String.format(Locale.US, "$%.1fM", v / 1e6);
+                if (Math.abs(v) >= 1_000) return String.format(Locale.US, "$%.1fK", v / 1e3);
+                return String.format(Locale.US, "$%.2f", v);
             }
             @Override public Number fromString(String s) { return 0; }
         });
@@ -397,14 +399,15 @@ public class MarketController implements Navigable {
         globalStatsRow.getChildren().add(vol);
 
         StatCard btc = new StatCard("BTC dominance");
-        btc.setValue(g.getBtcDominancePct() != null ? String.format("%.1f%%", g.getBtcDominancePct()) : "N/A");
+        btc.setValue(g.getBtcDominancePct() != null
+                ? String.format(Locale.US, "%.1f%%", g.getBtcDominancePct()) : "N/A");
         btc.setAccent("#F7931A");
         globalStatsRow.getChildren().add(btc);
 
         StatCard chg = new StatCard("Market change (24h)");
         if (g.getMarketChange24hPct() != null) {
             boolean up = g.getMarketChange24hPct().signum() >= 0;
-            chg.setValue(String.format("%+.2f%%", g.getMarketChange24hPct()));
+            chg.setValue(String.format(Locale.US, "%+.2f%%", g.getMarketChange24hPct()));
             chg.setAccent(up ? "#10B981" : "#EF4444");
             chg.setSubText(up ? "Bullish" : "Bearish", up);
         } else {
@@ -452,7 +455,7 @@ public class MarketController implements Navigable {
         int to = Math.min(from + PAGE_SIZE, visibleCoins.size());
         marketTable.setItems(FXCollections.observableArrayList(visibleCoins.subList(from, to)));
 
-        pageLabel.setText(String.format("Page %d of %d · %d assets",
+        pageLabel.setText(String.format(Locale.US, "Page %d of %d · %d assets",
                 currentPage + 1, pages, visibleCoins.size()));
         prevPageBtn.setDisable(currentPage == 0);
         nextPageBtn.setDisable(currentPage >= pages - 1);
@@ -625,7 +628,8 @@ public class MarketController implements Navigable {
             if (i % labelEvery == 0) {
                 d.setXValue(p.timestamp().getEpochSecond());
                 d.setExtraValue(p.timestamp().atZone(ZoneId.systemDefault())
-                        .format(DateTimeFormatter.ofPattern(detailDays <= 1 ? "HH:mm" : "MMM d")));
+                        .format(DateTimeFormatter.ofPattern(
+                                detailDays <= 1 ? "HH:mm" : "MMM d", Locale.US)));
             }
             series.getData().add(d);
         }
@@ -706,6 +710,6 @@ public class MarketController implements Navigable {
 
     private String pct(BigDecimal v) {
         if (v == null) return "—";
-        return String.format("%+.2f%%", v);
+        return String.format(Locale.US, "%+.2f%%", v);
     }
 }

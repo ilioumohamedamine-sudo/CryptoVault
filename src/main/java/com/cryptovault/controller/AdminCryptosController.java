@@ -47,6 +47,7 @@ public class AdminCryptosController {
         colStatus.setCellValueFactory(d -> new SimpleStringProperty(
                 d.getValue().isActive() ? "ACTIVE" : "HIDDEN"));
         colOrder.setCellValueFactory(d -> new ReadOnlyObjectWrapper<>(d.getValue().getSortOrder()));
+        cryptoTable.setColumnResizePolicy(TableView.UNCONSTRAINED_RESIZE_POLICY);
 
         colFeatured.setCellFactory(c -> badgeCell(d ->
                 d.isFeatured() ? "badge-purple" : "badge-neutral"));

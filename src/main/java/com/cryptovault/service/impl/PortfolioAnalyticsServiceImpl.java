@@ -115,13 +115,18 @@ public class PortfolioAnalyticsServiceImpl implements PortfolioAnalyticsService 
                 invested.subtract(realized)));
         a.setTotalFeesUsd(txDAO.sumFeesUsdByUser(userId));
 
-        // best / worst by unrealized P/L % among priced, invested assets
+        // best / worst by unrealized P/L % among priced, invested assets.
+        // USD cash is excluded — it is not a crypto asset and its flat $1
+        // price would otherwise win "best" whenever every coin is down.
+        java.util.function.Predicate<AssetHolding> cryptoCandidate = h ->
+                h.isPriceAvailable() && h.getUnrealizedPlPct() != null
+                        && !"USD".equalsIgnoreCase(h.getSymbol());
         holdings.stream()
-                .filter(h -> h.isPriceAvailable() && h.getUnrealizedPlPct() != null)
+                .filter(cryptoCandidate)
                 .max(java.util.Comparator.comparing(AssetHolding::getUnrealizedPlPct))
                 .ifPresent(a::setBestAsset);
         holdings.stream()
-                .filter(h -> h.isPriceAvailable() && h.getUnrealizedPlPct() != null)
+                .filter(cryptoCandidate)
                 .min(java.util.Comparator.comparing(AssetHolding::getUnrealizedPlPct))
                 .ifPresent(a::setWorstAsset);
 

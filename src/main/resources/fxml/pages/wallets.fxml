@@ -113,7 +113,7 @@
                         <TableView fx:id="txTable" styleClass="data-table market-table"
                                    VBox.vgrow="ALWAYS" tableMenuButtonVisible="false">
                             <columns>
-                                <TableColumn fx:id="colTxType" text="Type" prefWidth="110"/>
+                                <TableColumn fx:id="colTxType" text="Type" prefWidth="180"/>
                                 <TableColumn fx:id="colTxAsset" text="Asset" prefWidth="180"/>
                                 <TableColumn fx:id="colTxQty" text="Quantity" prefWidth="120"/>
                                 <TableColumn fx:id="colTxTotal" text="Total (USD)" prefWidth="140"/>

@@ -98,7 +98,8 @@ public class WalletsController implements Navigable {
 
     private static final NumberFormat USD = NumberFormat.getCurrencyInstance(Locale.US);
     private static final NumberFormat PLAIN = NumberFormat.getNumberInstance(Locale.US);
-    private static final DateTimeFormatter DATE_FMT = DateTimeFormatter.ofPattern("MMM d, yyyy HH:mm");
+    private static final DateTimeFormatter DATE_FMT =
+            DateTimeFormatter.ofPattern("MMM d, yyyy HH:mm", Locale.US);
 
     @Override
     public void setNavigation(NavigationService navigation) {
@@ -109,6 +110,10 @@ public class WalletsController implements Navigable {
     public void initialize() {
         setupAssetsTable();
         setupTxTable();
+        // Unconstrained: columns keep readable widths and scroll horizontally
+        // on narrow windows instead of truncating headers and cell text.
+        assetsTable.setColumnResizePolicy(TableView.UNCONSTRAINED_RESIZE_POLICY);
+        txTable.setColumnResizePolicy(TableView.UNCONSTRAINED_RESIZE_POLICY);
         loadOverview();
     }
 
@@ -289,6 +294,7 @@ public class WalletsController implements Navigable {
         Label name = new Label(w.getName());
         name.setFont(Font.font("Inter", FontWeight.BOLD, 15));
         name.setStyle("-fx-text-fill: #F8FAFC;");
+        name.setTooltip(new javafx.scene.control.Tooltip(w.getName()));
         titleRow.getChildren().add(name);
         if (w.isDefault()) {
             Label badge = new Label("DEFAULT");
@@ -299,7 +305,8 @@ public class WalletsController implements Navigable {
 
         Label meta = new Label("#" + w.getId() + " · " + w.getType()
                 + (w.getCreatedAt() != null
-                        ? " · " + w.getCreatedAt().format(DateTimeFormatter.ofPattern("MMM d, yyyy"))
+                        ? " · " + w.getCreatedAt().format(
+                                DateTimeFormatter.ofPattern("MMM d, yyyy", Locale.US))
                         : ""));
         meta.getStyleClass().add("page-subtitle");
 
@@ -354,13 +361,15 @@ public class WalletsController implements Navigable {
     private void renderDetail(WalletDetail d) {
         Wallet w = d.getWallet();
         detailName.setText(w.getName());
+        detailName.setTooltip(new javafx.scene.control.Tooltip(w.getName()));
         defaultBadge.setVisible(w.isDefault());
         defaultBadge.setManaged(w.isDefault());
         long unpriced = d.getHoldings().stream().filter(h -> !h.isPriceAvailable()).count();
         detailMeta.setText("Wallet #" + w.getId() + " · " + w.getType()
                 + (unpriced > 0 ? " · " + unpriced + " holding(s) at cost" : "")
                 + (w.getCreatedAt() != null
-                        ? " · created " + w.getCreatedAt().format(DateTimeFormatter.ofPattern("MMM d, yyyy"))
+                        ? " · created " + w.getCreatedAt().format(
+                                DateTimeFormatter.ofPattern("MMM d, yyyy", Locale.US))
                         : ""));
         detailValue.setText(d.getHoldings().isEmpty() ? "—" : usd(d.getTotalValueUsd()));
         boolean positive = d.getUnrealizedPlUsd().signum() >= 0;

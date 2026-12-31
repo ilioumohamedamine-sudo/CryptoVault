@@ -39,7 +39,8 @@ public class AdminDashboardController implements Navigable {
         if (recent.isEmpty()) {
             recentAudit.setText("No audit events recorded yet.");
         } else {
-            DateTimeFormatter fmt = DateTimeFormatter.ofPattern("MMM d HH:mm");
+            DateTimeFormatter fmt = DateTimeFormatter.ofPattern("MMM d HH:mm",
+                    java.util.Locale.US);
             StringBuilder sb = new StringBuilder();
             for (AuditLog l : recent) {
                 sb.append("• ").append(l.getAction())
@@ -53,7 +54,7 @@ public class AdminDashboardController implements Navigable {
 
     private void addStat(String title, long value, String color) {
         StatCard card = new StatCard(title);
-        card.setValue(String.format("%,d", value));
+        card.setValue(String.format(java.util.Locale.US, "%,d", value));
         card.setAccent(color);
         statsRow.getChildren().add(card);
         HBox.setHgrow(card, javafx.scene.layout.Priority.ALWAYS);

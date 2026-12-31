@@ -58,7 +58,7 @@ public class TransactionRow extends GridPane {
         ColumnConstraints grow = new ColumnConstraints();
         grow.setHgrow(Priority.ALWAYS);
         getColumnConstraints().addAll(
-                new ColumnConstraints(90),
+                new ColumnConstraints(170),
                 grow,
                 new ColumnConstraints(140),
                 new ColumnConstraints(100),

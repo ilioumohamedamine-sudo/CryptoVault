@@ -127,7 +127,7 @@
                     <VBox spacing="10" styleClass="card card-pad" prefWidth="430">
                         <HBox alignment="CENTER_LEFT" spacing="8">
                             <Label text="Asset allocation" styleClass="section-title" HBox.hgrow="ALWAYS"/>
-                            <ComboBox fx:id="allocModeBox" prefWidth="110"/>
+                            <ComboBox fx:id="allocModeBox" prefWidth="140"/>
                         </HBox>
                         <PieChart fx:id="allocChart" legendVisible="true" labelsVisible="true" prefHeight="240"/>
                         <TableView fx:id="allocTable" prefHeight="180" styleClass="data-table">

@@ -95,6 +95,12 @@ public class TransactionsController implements Navigable {
         walletBox.getItems().add(null); // "All wallets" row
         for (Wallet w : service.wallets()) walletBox.getItems().add(w);
         walletBox.getSelectionModel().selectFirst();
+        // Long wallet names clip inside the combo — expose the full name.
+        walletBox.valueProperty().addListener((o, a, b) -> {
+            Wallet w = walletBox.getValue();
+            walletBox.setTooltip(w == null ? null
+                    : new javafx.scene.control.Tooltip(w.getName()));
+        });
 
         periodBox.getItems().addAll("All time", "Today", "Last 7 days",
                 "Last 30 days", "Last 90 days");
@@ -127,7 +133,9 @@ public class TransactionsController implements Navigable {
                 d.getValue().getCreatedAt() != null
                         ? d.getValue().getCreatedAt().format(DATE_FMT) : "—"));
         txTable.setPlaceholder(new Label("No transactions match the current filters."));
-        txTable.setColumnResizePolicy(TableView.CONSTRAINED_RESIZE_POLICY);
+        // Unconstrained: columns keep readable widths and the table scrolls
+        // horizontally on narrow windows instead of truncating cells.
+        txTable.setColumnResizePolicy(TableView.UNCONSTRAINED_RESIZE_POLICY);
     }
 
     private void reload() {

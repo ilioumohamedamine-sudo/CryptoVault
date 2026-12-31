@@ -385,6 +385,10 @@
     -fx-text-fill: #E2E8F0;
     -fx-font-size: 13px;
     -fx-padding: 4 6;
+    /* Modena draws a right border on every cell from -fx-table-cell-border-color
+       (a light derive of -fx-color) — that is the white vertical line between
+       columns. Row separators stay on .table-row-cell below. */
+    -fx-border-color: transparent;
 }
 
 /* ============================= BADGES =================================== */
@@ -425,7 +429,7 @@
 
 .empty-state { -fx-alignment: center; }
 
-.empty-state-icon { -fx-text-fill: #64748B; }
+.empty-state-icon { -fx-text-fill: #94A3B8; }
 
 .empty-state-title {
     -fx-font-size: 16px;
@@ -435,7 +439,7 @@
 
 .empty-state-message {
     -fx-font-size: 13px;
-    -fx-text-fill: #CBD5E1;
+    -fx-text-fill: #E2E8F0;
     -fx-max-width: 380;
 }
 
@@ -928,6 +932,6 @@
 }
 
 .empty-label {
-    -fx-text-fill: #94A3B8;
+    -fx-text-fill: #CBD5E1;
     -fx-font-size: 13px;
 }

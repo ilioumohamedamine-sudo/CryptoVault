@@ -46,7 +46,7 @@ public class AdminUsersController {
     private FilteredList<User> filtered;
 
     private static final DateTimeFormatter FMT =
-            DateTimeFormatter.ofPattern("MMM d, yyyy HH:mm");
+            DateTimeFormatter.ofPattern("MMM d, yyyy HH:mm", java.util.Locale.US);
 
     @FXML
     public void initialize() {
@@ -65,6 +65,7 @@ public class AdminUsersController {
         colRole.setCellFactory(c -> badgeCell(d -> "badge-info"));
         colStatus.setCellFactory(c -> badgeCell(d ->
                 d.getStatus() == UserStatus.ACTIVE ? "badge-success" : "badge-danger"));
+        usersTable.setColumnResizePolicy(TableView.UNCONSTRAINED_RESIZE_POLICY);
 
         colActions.setCellFactory(c -> new TableCell<>() {
             private final Button btn = new Button();

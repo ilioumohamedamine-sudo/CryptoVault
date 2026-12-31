@@ -35,11 +35,11 @@
             <TableView fx:id="txTable" styleClass="data-table"
                        VBox.vgrow="ALWAYS" tableMenuButtonVisible="false">
                 <columns>
-                    <TableColumn fx:id="colType" text="Type" prefWidth="140"/>
+                    <TableColumn fx:id="colType" text="Type" prefWidth="190"/>
                     <TableColumn fx:id="colAsset" text="Asset" prefWidth="170"/>
                     <TableColumn fx:id="colQty" text="Quantity" prefWidth="120"/>
                     <TableColumn fx:id="colTotal" text="Total (USD)" prefWidth="130"/>
-                    <TableColumn fx:id="colWallet" text="Wallet" prefWidth="150"/>
+                    <TableColumn fx:id="colWallet" text="Wallet" prefWidth="190"/>
                     <TableColumn fx:id="colStatus" text="Status" prefWidth="110"/>
                     <TableColumn fx:id="colDate" text="Date" prefWidth="170"/>
                 </columns>

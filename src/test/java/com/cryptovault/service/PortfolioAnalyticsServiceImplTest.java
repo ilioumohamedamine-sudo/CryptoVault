@@ -390,6 +390,33 @@ class PortfolioAnalyticsServiceImplTest {
         assertTrue(a.getUnrealizedPlUsd() != null);
     }
 
+    @Test
+    void bestWorstAssetExcludesUsdCash() throws Exception {
+        freshMarket();
+        registerAndLogin("bestworst");
+        long w = mainWalletId();
+        // Both cryptos are underwater; USD cash sits at a flat 0% and must
+        // not be reported as "best" — it is not a crypto asset.
+        seedAsset(w, "BTC", "1", "60000");   // 50000 → -16.67%
+        seedAsset(w, "ETH", "10", "40000");  // 30000 → -25.00%
+
+        PortfolioAnalytics a = analytics.getAnalytics();
+        assertNotNull(a.getBestAsset());
+        assertNotNull(a.getWorstAsset());
+        assertEquals("BTC", a.getBestAsset().getSymbol());
+        assertEquals("ETH", a.getWorstAsset().getSymbol());
+    }
+
+    @Test
+    void bestWorstAssetNullWhenOnlyCashHeld() throws Exception {
+        freshMarket();
+        registerAndLogin("cashonly");
+        // Registration leaves exactly one holding: the USD starting funds.
+        PortfolioAnalytics a = analytics.getAnalytics();
+        assertNull(a.getBestAsset());
+        assertNull(a.getWorstAsset());
+    }
+
     // ============================ SNAPSHOTS ================================
 
     @Test

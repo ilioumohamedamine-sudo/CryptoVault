@@ -32,7 +32,7 @@ public class ProfileController {
     @FXML private javafx.scene.control.Button changePwBtn;
 
     private static final DateTimeFormatter FMT =
-            DateTimeFormatter.ofPattern("MMM d, yyyy");
+            DateTimeFormatter.ofPattern("MMM d, yyyy", java.util.Locale.US);
 
     private final AuthService authService = new AuthServiceImpl();
 

@@ -160,7 +160,12 @@ public class TradingController implements Navigable {
             refreshPriceInfo();
         };
         typeGroup.selectedToggleProperty().addListener((o, a, b) -> refresh.run());
-        walletBox.valueProperty().addListener((o, a, b) -> refreshPriceInfo());
+        walletBox.valueProperty().addListener((o, a, b) -> {
+            WalletSummary w = walletBox.getValue();
+            walletBox.setTooltip(w == null ? null
+                    : new javafx.scene.control.Tooltip(w.getWallet().getName()));
+            refreshPriceInfo();
+        });
         buyCoinBox.valueProperty().addListener((o, a, b) -> refreshPriceInfo());
         sellCoinBox.valueProperty().addListener((o, a, b) -> refreshPriceInfo());
         swapFromBox.valueProperty().addListener((o, a, b) -> refreshPriceInfo());
@@ -191,8 +196,10 @@ public class TradingController implements Navigable {
         colRef.setCellValueFactory(d -> new SimpleStringProperty(
                 shortRef(d.getValue())));
         tradesTable.setPlaceholder(new Label("No trades yet."));
-        // Columns compress to fit narrow windows instead of clipping.
-        tradesTable.setColumnResizePolicy(TableView.CONSTRAINED_RESIZE_POLICY);
+        // Unconstrained: columns keep readable widths and the table scrolls
+        // horizontally on narrow windows instead of clipping type badges
+        // ("SWAP BUY"/"SWAP SELL") and truncating headers.
+        tradesTable.setColumnResizePolicy(TableView.UNCONSTRAINED_RESIZE_POLICY);
     }
 
     private TableCell<Transaction, String> badgeCell() {

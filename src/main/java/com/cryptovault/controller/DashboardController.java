@@ -144,6 +144,9 @@ public class DashboardController implements Navigable {
         assetSort.getSelectionModel().select("Sort: Value");
         assetSearch.textProperty().addListener((o, a, b) -> applyAssetFilter());
         assetSort.getSelectionModel().selectedItemProperty().addListener((o, a, b) -> applyAssetSort());
+        // Unconstrained: columns keep readable widths and the table scrolls
+        // horizontally on narrow windows instead of truncating headers/cells.
+        assetsTable.setColumnResizePolicy(TableView.UNCONSTRAINED_RESIZE_POLICY);
     }
 
     private TableCell<AssetHolding, String> coloredCell(java.util.function.Function<AssetHolding, String> styleFn) {
@@ -284,19 +287,21 @@ public class DashboardController implements Navigable {
 
         StatCard invested = new StatCard("Total invested");
         invested.setValue(usd(s.getTotalInvestedUsd()));
-        invested.setSubText(s.getCryptoCount() + " assets · " + s.getWalletCount() + " wallets", true);
+        invested.setSubText(plural(s.getCryptoCount(), "asset", "assets")
+                + " · " + plural(s.getWalletCount(), "wallet", "wallets"), true);
         statsRow.getChildren().add(invested);
 
         StatCard pl = new StatCard("Unrealized P/L");
         boolean positive = s.getUnrealizedPlUsd().signum() >= 0;
         pl.setValue((positive ? "+" : "") + usd(s.getUnrealizedPlUsd()));
         pl.setAccent(positive ? "#10B981" : "#EF4444");
-        pl.setSubText((positive ? "+" : "") + pct(s.getUnrealizedPlPct()), positive);
+        // pct() already carries the sign — prefixing "+" here produced "++0.00%".
+        pl.setSubText(pct(s.getUnrealizedPlPct()), positive);
         statsRow.getChildren().add(pl);
 
         StatCard count = new StatCard("Holdings");
         count.setValue(String.valueOf(s.getCryptoCount()));
-        count.setSubText(s.getWalletCount() + " active wallets", true);
+        count.setSubText(plural(s.getWalletCount(), "active wallet", "active wallets"), true);
         count.setAccent("#22D3EE");
         statsRow.getChildren().add(count);
 
@@ -449,6 +454,10 @@ public class DashboardController implements Navigable {
     @FXML private void goWatchlist() { navigation.navigate(NavigationService.Page.WATCHLIST); }
 
     // ============================ FORMAT =================================
+
+    private static String plural(long n, String one, String many) {
+        return n + " " + (n == 1 ? one : many);
+    }
 
     private String usd(BigDecimal v) {
         if (v == null) return "—";
