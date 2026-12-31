@@ -182,16 +182,21 @@ class PortfolioServiceImplTest {
     // ---------- empty portfolio ----------
 
     @Test
-    void emptyPortfolioReturnsZeros() {
+    void newUserStartsWithTenThousandUsd() {
         registerAndLogin("empty");
         PortfolioSummary s = service().getSummary();
 
-        assertEquals(0, s.getCryptoCount());
+        // Registration seeds $10,000 virtual USD: one USD holding, valued
+        // at cost ($1) even though the stub market does not price USD.
+        assertEquals(1, s.getCryptoCount());
         assertEquals(1, s.getWalletCount()); // default wallet exists
-        assertEquals(BigDecimal.ZERO.setScale(2), s.getTotalValueUsd());
-        assertEquals(BigDecimal.ZERO.setScale(2), s.getTotalInvestedUsd());
+        assertEquals(new BigDecimal("10000.00"), s.getTotalValueUsd());
+        assertEquals(new BigDecimal("10000.00"), s.getTotalInvestedUsd());
+        assertEquals(BigDecimal.ZERO.setScale(2), s.getUnrealizedPlUsd());
         assertFalse(s.isMarketDataAvailable());
-        assertTrue(s.getHoldings().isEmpty());
+        assertEquals(1, s.getHoldings().size());
+        assertEquals("USD", s.getHoldings().get(0).getSymbol());
+        assertEquals(0, new BigDecimal("10000").compareTo(s.getHoldings().get(0).getQuantity()));
         assertTrue(service().performanceSeries(7).isEmpty());
     }
 
@@ -204,11 +209,12 @@ class PortfolioServiceImplTest {
 
         PortfolioSummary s = service().getSummary();
 
-        assertEquals(1, s.getCryptoCount());
-        assertEquals(new BigDecimal("25000.00"), s.getTotalValueUsd());   // 0.5 × 50000
-        assertEquals(new BigDecimal("20000.00"), s.getTotalInvestedUsd());
+        // USD starting funds (unpriced → carried at $10,000 cost) + BTC.
+        assertEquals(2, s.getCryptoCount());
+        assertEquals(new BigDecimal("35000.00"), s.getTotalValueUsd());   // 10000 + 0.5×50000
+        assertEquals(new BigDecimal("30000.00"), s.getTotalInvestedUsd()); // 10000 + 20000
         assertEquals(new BigDecimal("5000.00"), s.getUnrealizedPlUsd());
-        assertEquals(new BigDecimal("25.00"), s.getUnrealizedPlPct());
+        assertEquals(new BigDecimal("16.67"), s.getUnrealizedPlPct());
         assertTrue(s.isMarketDataAvailable());
     }
 
@@ -223,9 +229,10 @@ class PortfolioServiceImplTest {
 
         PortfolioSummary s = service().getSummary();
 
-        // Cost-basis rule: unpriced ETH is carried at its $6000 cost.
-        assertEquals(0, s.getTotalValueUsd().compareTo(new BigDecimal("6000.00")));
-        assertEquals(new BigDecimal("6000.00"), s.getTotalInvestedUsd());
+        // Cost-basis rule: unpriced ETH is carried at its $6000 cost;
+        // USD starting funds add $10,000 at cost.
+        assertEquals(0, s.getTotalValueUsd().compareTo(new BigDecimal("16000.00")));
+        assertEquals(new BigDecimal("16000.00"), s.getTotalInvestedUsd());
         assertEquals(0, s.getUnrealizedPlUsd().compareTo(BigDecimal.ZERO.setScale(2)));
         assertFalse(s.isMarketDataAvailable());
     }
@@ -240,17 +247,19 @@ class PortfolioServiceImplTest {
         User b = registerAndLogin("isoB"); // session now = B
 
         PortfolioSummary sb = service().getSummary();
-        assertEquals(0, sb.getCryptoCount());
-        assertEquals(BigDecimal.ZERO.setScale(2), sb.getTotalValueUsd());
+        // B holds only the $10,000 USD starting funds — no crypto.
+        assertEquals(1, sb.getCryptoCount());
+        assertEquals(new BigDecimal("10000.00"), sb.getTotalValueUsd());
 
         // DAO-level isolation: A's assets must not leak into B's query.
         List<com.cryptovault.model.AssetHolding> bHoldings =
                 new WalletAssetDAOImpl().findHoldingsByUser(b.getId());
-        assertTrue(bHoldings.isEmpty());
+        assertEquals(1, bHoldings.size());
+        assertEquals("USD", bHoldings.get(0).getSymbol());
 
         List<com.cryptovault.model.AssetHolding> aHoldings =
                 new WalletAssetDAOImpl().findHoldingsByUser(a.getId());
-        assertEquals(1, aHoldings.size());
+        assertEquals(2, aHoldings.size()); // USD starting funds + BTC
     }
 
     @Test
@@ -264,14 +273,19 @@ class PortfolioServiceImplTest {
 
         User b = registerAndLogin("isoB"); // session now = B
 
-        assertTrue(service().recentTransactions(10).isEmpty());
+        // B sees only their own registration DEPOSIT — never A's BUY.
+        List<Transaction> bTx = service().recentTransactions(10);
+        assertEquals(1, bTx.size());
+        assertEquals("DEPOSIT", bTx.get(0).getType());
 
-        // Switch back to A — their transaction must be visible.
+        // Switch back to A — their transactions (DEPOSIT + BUY) must be visible.
         SessionManager.logout();
         authService.login(emailA, "Passw0rd!");
         List<Transaction> aTx = service().recentTransactions(10);
-        assertEquals(1, aTx.size());
-        assertEquals(a.getId(), aTx.get(0).getUserId());
+        assertEquals(2, aTx.size());
+        assertTrue(aTx.stream().allMatch(t -> t.getUserId() == a.getId()));
+        assertEquals("BUY", aTx.get(0).getType()); // newest first
+        assertEquals("DEPOSIT", aTx.get(1).getType());
     }
 
     @Test
@@ -283,7 +297,11 @@ class PortfolioServiceImplTest {
         insertTransaction(a.getId(), wallet, crypto, "SELL", "0.05");
 
         List<Transaction> txs = service().recentTransactions(10);
-        assertEquals(2, txs.size());
+        // DEPOSIT (registration) + BUY + SELL, newest first.
+        assertEquals(3, txs.size());
         assertTrue(txs.stream().allMatch(t -> t.getUserId() == a.getId()));
+        assertEquals("SELL", txs.get(0).getType());
+        assertEquals("BUY", txs.get(1).getType());
+        assertEquals("DEPOSIT", txs.get(2).getType());
     }
 }

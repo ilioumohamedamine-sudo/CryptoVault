@@ -354,7 +354,7 @@ public class DashboardController implements Navigable {
                 default -> t.getStatus();
             };
             TransactionRow row = new TransactionRow(
-                    t.getType().replace('_', ' '),
+                    com.cryptovault.utils.TransactionLabels.typeLabel(t),
                     (t.getCryptoSymbol() != null ? t.getCryptoSymbol() : "?")
                             + " · " + fmtQty(t.getQuantity()),
                     usd(t.getTotalAmount()),

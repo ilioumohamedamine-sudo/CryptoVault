@@ -205,13 +205,13 @@ class PortfolioAnalyticsServiceImplTest {
 
         assertEquals(0, new BigDecimal("1500.00000000")
                 .compareTo(a.getUnpricedValueUsd()));
-        // Cost-basis rule: portfolio value = BTC 50000 + SOL cost 1500.
-        assertEquals(0, new BigDecimal("51500").compareTo(a.getPortfolioValueUsd()));
-        // BTC is the only priced asset → 100% allocation.
-        assertEquals(1, a.getByCrypto().size());
-        assertEquals(0, new BigDecimal("100.00").compareTo(a.getByCrypto().get(0).getPct()));
-        // Tri-state price availability: 1 priced, 1 unpriced → partial.
-        assertEquals(1, a.getPricedAssetCount());
+        // Cost-basis rule: portfolio value = USD 10000 + BTC 50000 + SOL cost 1500.
+        assertEquals(0, new BigDecimal("61500").compareTo(a.getPortfolioValueUsd()));
+        // USD + BTC are priced → 2 slices; BTC dominates the priced total.
+        assertEquals(2, a.getByCrypto().size());
+        assertEquals(0, new BigDecimal("83.33").compareTo(a.getByCrypto().get(0).getPct()));
+        // Tri-state price availability: 2 priced (USD, BTC), 1 unpriced → partial.
+        assertEquals(2, a.getPricedAssetCount());
         assertEquals(1, a.getUnpricedAssetCount());
         assertFalse(a.isPricesAvailable()); // "all live" requires zero unpriced
     }
@@ -491,14 +491,16 @@ class PortfolioAnalyticsServiceImplTest {
     }
 
     @Test
-    void emptyPortfolioYieldsZerosNotCrash() {
+    void newUserHasOnlyStartingFundsAndZeroReturn() {
         freshMarket();
         registerAndLogin("empty");
         PortfolioAnalytics a = analytics.getAnalytics();
-        assertEquals(0, BigDecimal.ZERO.compareTo(a.getPortfolioValueUsd()));
-        assertEquals(0, BigDecimal.ZERO.compareTo(a.getTotalInvestedUsd()));
-        assertNull(a.getReturnPct()); // no invested capital
-        assertTrue(a.getByCrypto().isEmpty());
+        // $10,000 virtual USD deposit: value == invested → return is exactly 0%.
+        assertEquals(0, new BigDecimal("10000").compareTo(a.getPortfolioValueUsd()));
+        assertEquals(0, new BigDecimal("10000").compareTo(a.getTotalInvestedUsd()));
+        assertNotNull(a.getReturnPct());
+        assertEquals(0, BigDecimal.ZERO.compareTo(a.getReturnPct()));
+        assertEquals(1, a.getByCrypto().size()); // the USD cash slice
         assertNull(a.getDiversificationScore());
         assertNull(a.getAvgVolatilityPct());
     }

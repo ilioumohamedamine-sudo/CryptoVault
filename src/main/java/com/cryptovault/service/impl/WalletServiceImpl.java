@@ -227,6 +227,11 @@ public class WalletServiceImpl implements WalletService {
                             "Wallet still holds assets. Transfer them to another wallet first — "
                                     + "balances are never deleted silently.");
                 }
+                if (!txDAO.findByWallet(walletId, 1).isEmpty()) {
+                    throw new ValidationException(
+                            "Wallet has transaction history and cannot be deleted — "
+                                    + "the ledger is retained for audit.");
+                }
 
                 // If deleting the default, promote the oldest remaining wallet.
                 if (wallet.isDefault()) {

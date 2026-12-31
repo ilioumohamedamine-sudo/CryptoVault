@@ -159,7 +159,7 @@ public class WalletsController implements Navigable {
 
     private void setupTxTable() {
         colTxType.setCellValueFactory(d -> new javafx.beans.property.SimpleStringProperty(
-                d.getValue().getType() != null ? d.getValue().getType().replace('_', ' ') : ""));
+                com.cryptovault.utils.TransactionLabels.typeLabel(d.getValue())));
         colTxAsset.setCellValueFactory(d -> new javafx.beans.property.SimpleStringProperty(
                 (d.getValue().getCryptoSymbol() != null ? d.getValue().getCryptoSymbol() : "?")
                         + " · " + fmtQty(d.getValue().getQuantity())));

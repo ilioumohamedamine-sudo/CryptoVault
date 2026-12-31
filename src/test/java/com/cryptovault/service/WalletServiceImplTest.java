@@ -128,6 +128,17 @@ class WalletServiceImplTest {
         }
     }
 
+    /** Zero every asset row in a wallet (test-only balance reset). */
+    private void emptyWalletAssets(long walletId) throws Exception {
+        try (Connection c = DatabaseManager.getConnection();
+             PreparedStatement ps = c.prepareStatement(
+                     "UPDATE wallet_assets SET quantity = 0, avg_buy_price = 0, "
+                             + "total_invested = 0 WHERE wallet_id = ?")) {
+            ps.setLong(1, walletId);
+            ps.executeUpdate();
+        }
+    }
+
     // ---------- auth ----------
 
     @Test
@@ -216,11 +227,20 @@ class WalletServiceImplTest {
         Wallet second = service().createWallet("Second", Wallet.WalletType.SPOT);
         assertTrue(main.isDefault());
 
-        service().deleteWallet(main.getId()); // default deleted → oldest remaining promoted
+        // Registration seeds $10,000 USD — zero it so the balance guard
+        // passes and the transaction-history guard is what rejects.
+        emptyWalletAssets(main.getId());
+        // The DEPOSIT ledger row makes the wallet undeletable.
+        assertThrows(ValidationException.class, () -> service().deleteWallet(main.getId()));
 
-        Wallet remaining = walletDAO.findById(second.getId()).orElseThrow();
+        // Deleting a default wallet with no history promotes the oldest
+        // remaining wallet: make "Second" default, then delete it.
+        service().setDefaultWallet(second.getId());
+        service().deleteWallet(second.getId());
+
+        Wallet remaining = walletDAO.findById(main.getId()).orElseThrow();
         assertTrue(remaining.isDefault(), "oldest remaining wallet must become default");
-        assertTrue(walletDAO.findById(main.getId()).isEmpty());
+        assertTrue(walletDAO.findById(second.getId()).isEmpty());
     }
 
     @Test

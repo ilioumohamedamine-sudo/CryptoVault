@@ -1,23 +1,37 @@
 package com.cryptovault.service;
 
+import com.cryptovault.dao.TransactionDAO;
 import com.cryptovault.dao.UserDAO;
 import com.cryptovault.dao.WalletDAO;
+import com.cryptovault.dao.impl.AuditDAOImpl;
+import com.cryptovault.dao.impl.CryptoDAOImpl;
+import com.cryptovault.dao.impl.TransactionDAOImpl;
 import com.cryptovault.dao.impl.UserDAOImpl;
+import com.cryptovault.dao.impl.WalletAssetDAOImpl;
 import com.cryptovault.dao.impl.WalletDAOImpl;
+import com.cryptovault.database.DatabaseManager;
+import com.cryptovault.model.AssetHolding;
 import com.cryptovault.model.Role;
+import com.cryptovault.model.Transaction;
 import com.cryptovault.model.User;
 import com.cryptovault.model.UserStatus;
 import com.cryptovault.model.Wallet;
 import com.cryptovault.security.PasswordHasher;
 import com.cryptovault.security.SessionManager;
 import com.cryptovault.service.impl.AuthServiceImpl;
+import com.cryptovault.utils.TransactionLabels;
 import com.cryptovault.validation.ValidationException;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 
+import java.math.BigDecimal;
+import java.sql.Connection;
+import java.sql.PreparedStatement;
 import java.util.ArrayList;
+import java.util.Collection;
 import java.util.List;
+import java.util.Map;
 import java.util.UUID;
 
 import static org.junit.jupiter.api.Assertions.*;
@@ -134,6 +148,82 @@ class AuthServiceImplTest {
         User u = authService.register("Role User", uniqueEmail(), "Passw0rd!", "Passw0rd!");
         createdUserIds.add(u.getId());
         assertEquals(Role.USER, userDAO.findById(u.getId()).orElseThrow().getRole());
+    }
+
+    // ---------- virtual starting funds ----------
+
+    @Test
+    void registerCreditsExactlyTenThousandUsdAndOneDeposit() {
+        User u = authService.register("Funded", uniqueEmail(), "Passw0rd!", "Passw0rd!");
+        createdUserIds.add(u.getId());
+
+        // Exactly one holding: USD qty = total_invested = $10,000 (avg $1).
+        List<AssetHolding> holdings = new WalletAssetDAOImpl().findHoldingsByUser(u.getId());
+        assertEquals(1, holdings.size());
+        AssetHolding usd = holdings.get(0);
+        assertEquals("USD", usd.getSymbol());
+        assertEquals(0, new BigDecimal("10000").compareTo(usd.getQuantity()));
+        assertEquals(0, new BigDecimal("10000").compareTo(usd.getTotalInvested()));
+
+        // Exactly one ledger row: a COMPLETED demo DEPOSIT labelled
+        // "Virtual starting funds" (metadata marker drives the UI label).
+        List<Transaction> txs = new TransactionDAOImpl().findByUser(u.getId(), 10);
+        assertEquals(1, txs.size());
+        Transaction dep = txs.get(0);
+        assertEquals("DEPOSIT", dep.getType());
+        assertEquals("COMPLETED", dep.getStatus());
+        assertTrue(dep.isDemo());
+        assertEquals("Virtual starting funds", dep.getDescription());
+        assertTrue(TransactionLabels.isStartingFunds(dep));
+        assertEquals("Virtual starting funds", TransactionLabels.typeLabel(dep));
+        assertEquals(0, new BigDecimal("10000").compareTo(dep.getTotalAmount()));
+        long usdCryptoId = new CryptoDAOImpl().findAll().stream()
+                .filter(c -> "USD".equalsIgnoreCase(c.getSymbol()))
+                .findFirst().orElseThrow().getId();
+        assertEquals(usdCryptoId, dep.getCryptoId());
+        assertEquals(usdCryptoId, usd.getCryptoId());
+    }
+
+    @Test
+    void failedRegistrationLeavesNoUserWalletOrFunds() {
+        String email = uniqueEmail();
+        // Fails at the LAST write inside the registration tx — after the
+        // user row, wallet row and USD asset row were already written.
+        // Everything must roll back atomically.
+        TransactionDAO failingTx = new TransactionDAO() {
+            @Override public List<Transaction> findByUser(long userId, int limit) { return List.of(); }
+            @Override public List<Transaction> findByWallet(long walletId, int limit) { return List.of(); }
+            @Override public long countByUser(long userId) { return 0; }
+            @Override public void insert(Connection conn, Transaction t) {
+                throw new IllegalStateException("simulated ledger failure");
+            }
+            @Override public BigDecimal sumFeesUsdByUser(long userId) { return BigDecimal.ZERO; }
+            @Override public BigDecimal realizedPlByUser(long userId) { return BigDecimal.ZERO; }
+            @Override public Map<Long, String> typesByIds(Collection<Long> ids) { return Map.of(); }
+        };
+        AuthServiceImpl svc = new AuthServiceImpl(new UserDAOImpl(), new WalletDAOImpl(),
+                new AuditDAOImpl(), new CryptoDAOImpl(), new WalletAssetDAOImpl(), failingTx);
+
+        long walletsBefore = countRows("wallets");
+        assertThrows(IllegalStateException.class,
+                () -> svc.register("Atomic", email, "Passw0rd!", "Passw0rd!"));
+
+        assertTrue(userDAO.findByEmail(email).isEmpty(),
+                "user row must be rolled back");
+        assertEquals(walletsBefore, countRows("wallets"),
+                "wallet row must be rolled back");
+        // transactions and wallet_assets are FK-protected: with no user and
+        // no wallet committed, no DEPOSIT or USD asset can exist either.
+    }
+
+    private static long countRows(String table) {
+        try (Connection c = DatabaseManager.getConnection();
+             PreparedStatement ps = c.prepareStatement("SELECT COUNT(*) FROM " + table);
+             var rs = ps.executeQuery()) {
+            return rs.next() ? rs.getLong(1) : 0;
+        } catch (Exception e) {
+            throw new IllegalStateException("count failed", e);
+        }
     }
 
     // ---------- login ----------

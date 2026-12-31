@@ -1,13 +1,21 @@
 package com.cryptovault.service.impl;
 
 import com.cryptovault.dao.AuditDAO;
+import com.cryptovault.dao.CryptoDAO;
+import com.cryptovault.dao.TransactionDAO;
 import com.cryptovault.dao.UserDAO;
+import com.cryptovault.dao.WalletAssetDAO;
 import com.cryptovault.dao.WalletDAO;
 import com.cryptovault.dao.impl.AuditDAOImpl;
+import com.cryptovault.dao.impl.CryptoDAOImpl;
+import com.cryptovault.dao.impl.TransactionDAOImpl;
 import com.cryptovault.dao.impl.UserDAOImpl;
+import com.cryptovault.dao.impl.WalletAssetDAOImpl;
 import com.cryptovault.dao.impl.WalletDAOImpl;
 import com.cryptovault.database.DatabaseManager;
+import com.cryptovault.model.Cryptocurrency;
 import com.cryptovault.model.Role;
+import com.cryptovault.model.Transaction;
 import com.cryptovault.model.User;
 import com.cryptovault.model.UserStatus;
 import com.cryptovault.model.Wallet;
@@ -23,6 +31,7 @@ import com.cryptovault.validation.EmailValidator;
 import com.cryptovault.validation.PasswordValidator;
 import com.cryptovault.validation.ValidationException;
 
+import java.math.BigDecimal;
 import java.sql.Connection;
 import java.sql.SQLException;
 import java.time.LocalDateTime;
@@ -33,12 +42,18 @@ public class AuthServiceImpl implements AuthService {
 
     private static final int MAX_FAILED_ATTEMPTS = 5;
     private static final int LOCK_MINUTES = 15;
+    /** Virtual USD credited to every new account (simulated funds). */
+    private static final BigDecimal STARTING_FUNDS_USD = new BigDecimal("10000");
+    private static final String CASH_SYMBOL = "USD";
     // Precomputed hash used to equalize timing when the email does not exist.
     private static final String DUMMY_HASH = PasswordHasher.hash(UUID.randomUUID().toString());
 
     private final UserDAO userDAO;
     private final WalletDAO walletDAO;
     private final AuditDAO auditDAO;
+    private final CryptoDAO cryptoDAO;
+    private final WalletAssetDAO assetDAO;
+    private final TransactionDAO txDAO;
 
     /** Optional notifier. Null unless wired (tests may inject). */
     private com.cryptovault.service.NotificationService notificationService;
@@ -54,9 +69,20 @@ public class AuthServiceImpl implements AuthService {
     }
 
     public AuthServiceImpl(UserDAO userDAO, WalletDAO walletDAO, AuditDAO auditDAO) {
+        this(userDAO, walletDAO, auditDAO,
+                new CryptoDAOImpl(), new WalletAssetDAOImpl(), new TransactionDAOImpl());
+    }
+
+    /** Full DAO injection — tests may substitute failing collaborators. */
+    public AuthServiceImpl(UserDAO userDAO, WalletDAO walletDAO, AuditDAO auditDAO,
+                           CryptoDAO cryptoDAO, WalletAssetDAO assetDAO,
+                           TransactionDAO txDAO) {
         this.userDAO = userDAO;
         this.walletDAO = walletDAO;
         this.auditDAO = auditDAO;
+        this.cryptoDAO = cryptoDAO;
+        this.assetDAO = assetDAO;
+        this.txDAO = txDAO;
     }
 
     @Override
@@ -89,8 +115,9 @@ public class AuthServiceImpl implements AuthService {
             conn.setAutoCommit(false);
             try {
                 long userId = userDAO.create(conn, user);
-                walletDAO.create(conn, userId, "Main Wallet",
+                long walletId = walletDAO.create(conn, userId, "Main Wallet",
                         Wallet.WalletType.SPOT, true);
+                creditStartingFunds(conn, userId, walletId);
                 auditDAO.log(conn, userId, user.getUsername(),
                         "USER_REGISTER", "USER", userId, null, null);
                 conn.commit();
@@ -212,6 +239,41 @@ public class AuthServiceImpl implements AuthService {
         } catch (Exception e) {
             System.err.println("Password-change notification failed: " + e.getMessage());
         }
+    }
+
+    /**
+     * Credits the new wallet with virtual starting USD inside the
+     * registration transaction: wallet_assets row (quantity = total_invested
+     * = $10,000 so portfolio return starts at 0%) plus a DEPOSIT ledger row
+     * labelled "Virtual starting funds". Any failure rolls back the whole
+     * registration — a user is never left half-funded.
+     */
+    private void creditStartingFunds(Connection conn, long userId, long walletId) {
+        Cryptocurrency usd = cryptoDAO.findAll().stream()
+                .filter(c -> CASH_SYMBOL.equalsIgnoreCase(c.getSymbol()))
+                .findFirst()
+                .orElseThrow(() -> new IllegalStateException(
+                        "USD cash asset is not configured"));
+
+        assetDAO.upsertAssetInTx(conn, walletId, usd.getId(),
+                STARTING_FUNDS_USD, STARTING_FUNDS_USD);
+
+        Transaction deposit = new Transaction();
+        deposit.setTransactionUuid(UUID.randomUUID().toString());
+        deposit.setUserId(userId);
+        deposit.setWalletId(walletId);
+        deposit.setCryptoId(usd.getId());
+        deposit.setType("DEPOSIT");
+        deposit.setQuantity(STARTING_FUNDS_USD);
+        deposit.setPricePerUnit(BigDecimal.ONE);
+        deposit.setTotalAmount(STARTING_FUNDS_USD);
+        deposit.setFeeAmount(BigDecimal.ZERO);
+        deposit.setFeeCurrency("USD");
+        deposit.setStatus("COMPLETED");
+        deposit.setDemo(true);
+        deposit.setDescription("Virtual starting funds");
+        deposit.setMetadataJson("{\"kind\":\"starting_funds\"}");
+        txDAO.insert(conn, deposit);
     }
 
     /** Derive a unique username from the email local-part. */

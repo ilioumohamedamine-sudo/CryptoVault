@@ -265,14 +265,37 @@ class TradingServiceImplTest {
     }
 
     @Test
-    void buyWithNoCashBalanceFails() {
+    void buyExceedingCashBalanceFails() {
         freshMarket();
         registerAndLogin("buy4");
         long w = mainWalletId();
-        // no USD seeded
+        // New users start with $10,000 virtual USD — a larger buy must fail.
+        assertEquals(0, new BigDecimal("10000").compareTo(qtyOf(w, "USD")));
         assertThrows(InsufficientFundsException.class, () ->
                 service().createQuote(order(TradeOrder.Type.BUY, w, null, "BTC",
-                        "10", TradeOrder.AmountMode.USD)));
+                        "20000", TradeOrder.AmountMode.USD)));
+    }
+
+    @Test
+    void newUserCanBuyWithStartingFunds() throws Exception {
+        freshMarket();
+        registerAndLogin("buy5");
+        long w = mainWalletId();
+
+        // $100 USD-mode buy: fee = 0.10, spendable 99.90 → 0.001998 BTC.
+        TradeQuote q = service().createQuote(order(TradeOrder.Type.BUY, w, null, "BTC",
+                "100", TradeOrder.AmountMode.USD));
+        TradeResult r = service().executeQuote(q.getQuoteId());
+        assertEquals(TradeOrder.Type.BUY, r.getType());
+
+        assertEquals(0, new BigDecimal("9900").compareTo(qtyOf(w, "USD")));
+        assertTrue(qtyOf(w, "BTC").signum() > 0);
+
+        // The BUY leg joins the registration DEPOSIT in the ledger.
+        List<String> types = txDAO.findByWallet(w, 10).stream()
+                .map(Transaction::getType).toList();
+        assertTrue(types.contains("DEPOSIT"));
+        assertTrue(types.contains("BUY"));
     }
 
     // ============================ SELL ====================================

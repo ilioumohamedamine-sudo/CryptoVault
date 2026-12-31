@@ -105,9 +105,11 @@ public class PortfolioAnalyticsServiceImpl implements PortfolioAnalyticsService 
         a.setRealizedPlUsd(realized);
         a.setTotalPlUsd(totalPl);
         // "Return on starting capital": denominator is implied beginning
-        // capital = portfolio value − total P/L = invested − realized
-        // (exact because no external money flows exist — deposits,
-        // withdrawals and adjustments are not implemented). A non-positive
+        // capital = portfolio value − total P/L = invested − realized.
+        // This stays exact because every money flow is internal to the
+        // ledger: the registration DEPOSIT adds equally to invested capital
+        // and portfolio value (it IS starting capital), trades move value
+        // between assets, and transfers conserve invested. A non-positive
         // denominator yields null → the UI shows N/A.
         a.setReturnPct(PortfolioAnalyticsCalculator.returnPct(totalPl,
                 invested.subtract(realized)));
