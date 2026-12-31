@@ -145,7 +145,7 @@
 .icon-button {
     -fx-background-color: transparent;
     -fx-text-fill: #94A3B8;
-    -fx-font-size: 16px;
+    -fx-font-size: 20px;
     -fx-cursor: hand;
     -fx-padding: 8 10;
     -fx-background-radius: 10;
@@ -345,6 +345,7 @@
 
 .data-table {
     -fx-background-color: transparent;
+    -fx-table-cell-border-color: transparent;
 }
 
 .data-table .column-header-background {
@@ -424,7 +425,7 @@
 
 .empty-state { -fx-alignment: center; }
 
-.empty-state-icon { -fx-text-fill: #3D4767; }
+.empty-state-icon { -fx-text-fill: #64748B; }
 
 .empty-state-title {
     -fx-font-size: 16px;
@@ -434,7 +435,7 @@
 
 .empty-state-message {
     -fx-font-size: 13px;
-    -fx-text-fill: #94A3B8;
+    -fx-text-fill: #CBD5E1;
     -fx-max-width: 380;
 }
 
@@ -597,6 +598,14 @@
 }
 .combo-box:disabled .text,
 .combo-box:disabled .text-input {
+    -fx-text-fill: #64748B;
+}
+/* Non-editable ComboBoxes render the selected value through the button
+   ListCell — without this it stays dark-on-dark. */
+.combo-box > .list-cell {
+    -fx-text-fill: #F8FAFC;
+}
+.combo-box:disabled > .list-cell {
     -fx-text-fill: #64748B;
 }
 .combo-box .arrow-button .arrow {

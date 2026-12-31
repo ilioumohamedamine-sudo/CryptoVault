@@ -28,7 +28,7 @@ public class SidebarItem extends Button {
 
         iconLabel.setText(iconGlyph);
         iconLabel.getStyleClass().add("sidebar-item-icon");
-        iconLabel.setFont(Font.font("Inter", FontWeight.BOLD, 15));
+        iconLabel.setFont(Font.font("Inter", FontWeight.BOLD, 18));
         iconLabel.setMinWidth(26);
 
         textLabel.setText(text);

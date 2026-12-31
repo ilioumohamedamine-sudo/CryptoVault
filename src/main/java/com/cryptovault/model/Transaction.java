@@ -26,6 +26,7 @@ public class Transaction {
     // Joined display fields
     private String cryptoSymbol;
     private String cryptoName;
+    private String walletName;
 
     public long getId() { return id; }
     public void setId(long id) { this.id = id; }
@@ -83,4 +84,7 @@ public class Transaction {
 
     public String getCryptoName() { return cryptoName; }
     public void setCryptoName(String v) { this.cryptoName = v; }
+
+    public String getWalletName() { return walletName; }
+    public void setWalletName(String v) { this.walletName = v; }
 }

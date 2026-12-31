@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.*?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+
+<BorderPane xmlns="http://javafx.com/javafx/21"
+            xmlns:fx="http://javafx.com/fxml/1"
+            fx:controller="com.cryptovault.controller.TransactionsController"
+            style="-fx-background-color: transparent;">
+
+    <top>
+        <VBox spacing="12">
+            <HBox spacing="12" alignment="CENTER_LEFT">
+                <VBox spacing="2">
+                    <Label text="Transactions" styleClass="page-title"/>
+                    <Label text="Every simulated operation is recorded here — trades, transfers and deposits."
+                           styleClass="page-subtitle"/>
+                </VBox>
+                <Region HBox.hgrow="ALWAYS"/>
+                <Label text="DEMO" styleClass="badge badge-neutral"/>
+            </HBox>
+            <HBox spacing="10" alignment="CENTER_LEFT">
+                <ComboBox fx:id="typeBox" prefWidth="150"/>
+                <ComboBox fx:id="walletBox" prefWidth="200"/>
+                <ComboBox fx:id="periodBox" prefWidth="150"/>
+                <Region HBox.hgrow="ALWAYS"/>
+                <Label fx:id="totalLabel" styleClass="pager-label"/>
+            </HBox>
+        </VBox>
+    </top>
+
+    <center>
+        <VBox spacing="0">
+            <TableView fx:id="txTable" styleClass="data-table"
+                       VBox.vgrow="ALWAYS" tableMenuButtonVisible="false">
+                <columns>
+                    <TableColumn fx:id="colType" text="Type" prefWidth="140"/>
+                    <TableColumn fx:id="colAsset" text="Asset" prefWidth="170"/>
+                    <TableColumn fx:id="colQty" text="Quantity" prefWidth="120"/>
+                    <TableColumn fx:id="colTotal" text="Total (USD)" prefWidth="130"/>
+                    <TableColumn fx:id="colWallet" text="Wallet" prefWidth="150"/>
+                    <TableColumn fx:id="colStatus" text="Status" prefWidth="110"/>
+                    <TableColumn fx:id="colDate" text="Date" prefWidth="170"/>
+                </columns>
+            </TableView>
+            <HBox fx:id="pagerBar" spacing="10" alignment="CENTER_RIGHT" styleClass="pager-bar">
+                <Button fx:id="prevBtn" text="← Previous" styleClass="btn-secondary" onAction="#onPrevPage"/>
+                <Label fx:id="pageLabel" styleClass="pager-label"/>
+                <Button fx:id="nextBtn" text="Next →" styleClass="btn-secondary" onAction="#onNextPage"/>
+            </HBox>
+        </VBox>
+    </center>
+</BorderPane>

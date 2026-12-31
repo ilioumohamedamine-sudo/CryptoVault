@@ -15,6 +15,22 @@ public interface TransactionDAO {
 
     long countByUser(long userId);
 
+    /**
+     * Filtered page of one user's transactions, newest first.
+     * {@code type} null/blank = all types; {@code from} inclusive lower bound,
+     * {@code toExclusive} exclusive upper bound on created_at (either may be
+     * null); {@code walletId} null = all wallets. {@code offset}/{@code limit}
+     * drive pagination.
+     */
+    List<Transaction> search(long userId, String type,
+                             java.time.LocalDateTime from, java.time.LocalDateTime toExclusive,
+                             Long walletId, int offset, int limit);
+
+    /** Total rows matching {@link #search} filters (for pagination). */
+    long countSearch(long userId, String type,
+                     java.time.LocalDateTime from, java.time.LocalDateTime toExclusive,
+                     Long walletId);
+
     /** Insert inside a caller-managed transaction. */
     void insert(Connection conn, Transaction t);
 

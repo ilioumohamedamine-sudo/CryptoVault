@@ -20,10 +20,12 @@ public class TransactionDAOImpl implements TransactionDAO {
             "t.id, t.transaction_uuid, t.user_id, t.wallet_id, t.crypto_id, t.type, " +
             "t.counter_crypto_id, t.quantity, t.price_per_unit, t.total_amount, " +
             "t.fee_amount, t.fee_currency, t.status, t.is_demo, t.description, " +
-            "t.metadata_json, t.created_at, c.symbol AS crypto_symbol, c.name AS crypto_name";
+            "t.metadata_json, t.created_at, c.symbol AS crypto_symbol, c.name AS crypto_name, " +
+            "w.name AS wallet_name";
 
     private static final String BASE_FROM =
-            "FROM transactions t JOIN cryptocurrencies c ON t.crypto_id = c.id ";
+            "FROM transactions t JOIN cryptocurrencies c ON t.crypto_id = c.id " +
+            "LEFT JOIN wallets w ON t.wallet_id = w.id ";
 
     @Override
     public List<Transaction> findByUser(long userId, int limit) {
@@ -59,6 +61,66 @@ public class TransactionDAOImpl implements TransactionDAO {
             throw new IllegalStateException("Failed to load wallet transactions", e);
         }
         return out;
+    }
+
+    @Override
+    public List<Transaction> search(long userId, String type,
+                                    LocalDateTime from, LocalDateTime toExclusive,
+                                    Long walletId, int offset, int limit) {
+        List<Transaction> out = new ArrayList<>();
+        StringBuilder sql = new StringBuilder("SELECT ").append(COLUMNS).append(' ').append(BASE_FROM)
+                .append(filterClause(type, from, toExclusive, walletId))
+                .append(" ORDER BY t.created_at DESC, t.id DESC LIMIT ? OFFSET ?");
+        try (Connection conn = DatabaseManager.getConnection();
+             PreparedStatement ps = conn.prepareStatement(sql.toString())) {
+            int i = bindFilters(ps, userId, type, from, toExclusive, walletId);
+            ps.setInt(i++, Math.max(limit, 0));
+            ps.setInt(i, Math.max(offset, 0));
+            try (ResultSet rs = ps.executeQuery()) {
+                while (rs.next()) out.add(map(rs));
+            }
+        } catch (SQLException e) {
+            throw new IllegalStateException("Failed to search transactions", e);
+        }
+        return out;
+    }
+
+    @Override
+    public long countSearch(long userId, String type,
+                            LocalDateTime from, LocalDateTime toExclusive, Long walletId) {
+        StringBuilder sql = new StringBuilder("SELECT COUNT(*) ").append(BASE_FROM)
+                .append(filterClause(type, from, toExclusive, walletId));
+        try (Connection conn = DatabaseManager.getConnection();
+             PreparedStatement ps = conn.prepareStatement(sql.toString())) {
+            bindFilters(ps, userId, type, from, toExclusive, walletId);
+            try (ResultSet rs = ps.executeQuery()) {
+                return rs.next() ? rs.getLong(1) : 0;
+            }
+        } catch (SQLException e) {
+            throw new IllegalStateException("Failed to count transactions", e);
+        }
+    }
+
+    private static String filterClause(String type, LocalDateTime from,
+                                       LocalDateTime toExclusive, Long walletId) {
+        StringBuilder where = new StringBuilder("WHERE t.user_id = ?");
+        if (type != null && !type.isBlank()) where.append(" AND t.type = ?");
+        if (from != null) where.append(" AND t.created_at >= ?");
+        if (toExclusive != null) where.append(" AND t.created_at < ?");
+        if (walletId != null) where.append(" AND t.wallet_id = ?");
+        return where.toString();
+    }
+
+    private static int bindFilters(PreparedStatement ps, long userId, String type,
+                                   LocalDateTime from, LocalDateTime toExclusive, Long walletId)
+            throws SQLException {
+        int i = 1;
+        ps.setLong(i++, userId);
+        if (type != null && !type.isBlank()) ps.setString(i++, type.trim().toUpperCase());
+        if (from != null) ps.setTimestamp(i++, Timestamp.valueOf(from));
+        if (toExclusive != null) ps.setTimestamp(i++, Timestamp.valueOf(toExclusive));
+        if (walletId != null) ps.setLong(i++, walletId);
+        return i;
     }
 
     @Override
@@ -189,6 +251,7 @@ public class TransactionDAOImpl implements TransactionDAO {
         t.setCreatedAt(ts != null ? ts.toLocalDateTime() : null);
         t.setCryptoSymbol(rs.getString("crypto_symbol"));
         t.setCryptoName(rs.getString("crypto_name"));
+        t.setWalletName(rs.getString("wallet_name"));
         return t;
     }
 }

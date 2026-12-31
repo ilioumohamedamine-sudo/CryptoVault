@@ -200,6 +200,12 @@ class AuthServiceImplTest {
             @Override public BigDecimal sumFeesUsdByUser(long userId) { return BigDecimal.ZERO; }
             @Override public BigDecimal realizedPlByUser(long userId) { return BigDecimal.ZERO; }
             @Override public Map<Long, String> typesByIds(Collection<Long> ids) { return Map.of(); }
+            @Override public List<Transaction> search(long userId, String type,
+                    java.time.LocalDateTime from, java.time.LocalDateTime toExclusive,
+                    Long walletId, int offset, int limit) { return List.of(); }
+            @Override public long countSearch(long userId, String type,
+                    java.time.LocalDateTime from, java.time.LocalDateTime toExclusive,
+                    Long walletId) { return 0; }
         };
         AuthServiceImpl svc = new AuthServiceImpl(new UserDAOImpl(), new WalletDAOImpl(),
                 new AuditDAOImpl(), new CryptoDAOImpl(), new WalletAssetDAOImpl(), failingTx);

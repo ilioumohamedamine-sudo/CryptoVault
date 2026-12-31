@@ -33,7 +33,7 @@ public class NavigationService {
         TRADING("trading", "Trading Simulator", "Trade", "⇄", Role.USER,
                 false, null, null, null),
         TRANSACTIONS("transactions", "Transactions", "History", "≡", Role.USER,
-                true, "Transaction history", "Every simulated operation is recorded here with filters and CSV export.", "Phase 7"),
+                false, null, null, null),
         WATCHLIST("watchlist", "Watchlist", "Markets", "☆", Role.USER,
                 false, null, null, null),
         NOTIFICATIONS("notifications", "Notifications", "Inbox", "◉", Role.USER,

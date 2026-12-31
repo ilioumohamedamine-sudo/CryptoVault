@@ -19,7 +19,7 @@
 
             <!-- ======= DEMO disclaimer banner ======= -->
             <HBox styleClass="card card-pad" spacing="10" alignment="CENTER_LEFT">
-                <Label text="⚠" style="-fx-font-size:16px;"/>
+                <Label text="⚠" style="-fx-font-size:16px; -fx-text-fill:#F59E0B;"/>
                 <Label text="Trading Simulator — all trades use DEMO funds. No real assets move and simulation fees are not real exchange fees."
                        styleClass="page-subtitle" wrapText="true"/>
             </HBox>
