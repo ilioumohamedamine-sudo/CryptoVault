@@ -418,12 +418,15 @@ class NotificationServiceImplTest {
     void failedTradeProducesNoNotification() {
         registerAndLogin("tradefail");
         long w = mainWalletId();
-        // no USD seeded → quote or execute must fail before any commit
+        // New users hold only the $10,000 starting USD — an oversized buy
+        // must fail before any commit (one service instance: quotes are
+        // in-memory per instance).
         long before = service.count(null, null, null);
+        TradingServiceImpl trading = tradingService();
         assertThrows(Exception.class, () -> {
-            TradeQuote q = tradingService().createQuote(newOrder(TradeOrder.Type.BUY, w,
-                    null, "BTC", "500", TradeOrder.AmountMode.USD));
-            tradingService().executeQuote(q.getQuoteId());
+            TradeQuote q = trading.createQuote(newOrder(TradeOrder.Type.BUY, w,
+                    null, "BTC", "20000", TradeOrder.AmountMode.USD));
+            trading.executeQuote(q.getQuoteId());
         });
         assertEquals(before, service.count(null, null, null));
     }

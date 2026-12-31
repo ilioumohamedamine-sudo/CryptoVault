@@ -107,6 +107,7 @@
                 <configuration>
                     <mainClass>com.cryptovault.MainApp</mainClass>
                     <options>
+                        <option>-Dcryptovault.dev=${cryptovault.dev}</option>
                         <option>-Dfile.encoding=UTF-8</option>
                         <option>-Dcryptovault.screen=${cryptovault.screen}</option>
                         <option>-Dcryptovault.devlogin=${cryptovault.devlogin}</option>
