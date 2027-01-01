@@ -26,6 +26,10 @@ public class AuditLogsController {
     @FXML private TableColumn<AuditLog, String> colDetails;
     @FXML private TableColumn<AuditLog, String> colIp;
     @FXML private TextField searchField;
+    @FXML private javafx.scene.control.ComboBox<String> actionBox;
+    @FXML private javafx.scene.control.ComboBox<String> actorBox;
+    @FXML private javafx.scene.control.DatePicker fromDate;
+    @FXML private javafx.scene.control.DatePicker toDate;
 
     private final AdminService adminService = new AdminServiceImpl();
     private ObservableList<AuditLog> all;
@@ -54,15 +58,36 @@ public class AuditLogsController {
         auditTable.setColumnResizePolicy(TableView.UNCONSTRAINED_RESIZE_POLICY);
 
         searchField.textProperty().addListener((o, a, b) -> applyFilter());
+        actionBox.setOnAction(e -> applyFilter());
+        actorBox.setOnAction(e -> applyFilter());
+        fromDate.valueProperty().addListener((o, a, b) -> applyFilter());
+        toDate.valueProperty().addListener((o, a, b) -> applyFilter());
         reload();
     }
 
     private void reload() {
         List<AuditLog> rows = adminService.recentAuditLogs(300);
         all = FXCollections.observableArrayList(rows);
+        populateFilterOptions(rows);
         filtered = new FilteredList<>(all, l -> true);
         auditTable.setItems(filtered);
         applyFilter();
+    }
+
+    /** Fill action/actor dropdowns from the loaded rows ("All" first). */
+    private void populateFilterOptions(List<AuditLog> rows) {
+        if (actionBox.getItems().isEmpty()) {
+            actionBox.getItems().add("All");
+            rows.stream().map(AuditLog::getAction).filter(a -> a != null)
+                    .distinct().sorted().forEach(actionBox.getItems()::add);
+            actionBox.getSelectionModel().select("All");
+        }
+        if (actorBox.getItems().isEmpty()) {
+            actorBox.getItems().add("All");
+            rows.stream().map(AuditLog::getActorUsername).filter(a -> a != null)
+                    .distinct().sorted().forEach(actorBox.getItems()::add);
+            actorBox.getSelectionModel().select("All");
+        }
     }
 
     /** Render details_json as readable "key: value" pairs instead of raw JSON. */
@@ -84,10 +109,31 @@ public class AuditLogsController {
 
     private void applyFilter() {
         String q = searchField.getText() == null ? "" : searchField.getText().trim().toLowerCase();
-        filtered.setPredicate(l -> q.isEmpty()
-                || (l.getAction() + " " + (l.getActorUsername() != null ? l.getActorUsername() : "")
-                        + " " + (l.getEntityType() != null ? l.getEntityType() : ""))
-                        .toLowerCase().contains(q));
+        String action = actionBox.getValue();
+        String actor = actorBox.getValue();
+        java.time.LocalDate from = fromDate.getValue();
+        java.time.LocalDate to = toDate.getValue();
+        filtered.setPredicate(l -> {
+            if (q.isEmpty() == false
+                    && !(l.getAction() + " " + (l.getActorUsername() != null ? l.getActorUsername() : "")
+                            + " " + (l.getEntityType() != null ? l.getEntityType() : ""))
+                            .toLowerCase().contains(q)) {
+                return false;
+            }
+            if (action != null && !"All".equals(action) && !action.equals(l.getAction())) {
+                return false;
+            }
+            if (actor != null && !"All".equals(actor)
+                    && !actor.equals(l.getActorUsername())) {
+                return false;
+            }
+            if (l.getCreatedAt() != null) {
+                java.time.LocalDate d = l.getCreatedAt().toLocalDate();
+                if (from != null && d.isBefore(from)) return false;
+                if (to != null && d.isAfter(to)) return false;
+            }
+            return true;
+        });
     }
 
     @FXML
@@ -121,7 +167,7 @@ public class AuditLogsController {
                         + csv(l.getIpAddress()));
             }
         } catch (java.io.IOException ex) {
-            javafx.scene.control.Alert a = new javafx.scene.control.Alert(
+            javafx.scene.control.Alert a = com.cryptovault.utils.DarkDialogs.alert(
                     javafx.scene.control.Alert.AlertType.ERROR);
             a.setTitle("Export failed");
             a.setHeaderText(null);

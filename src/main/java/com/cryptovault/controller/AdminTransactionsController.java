@@ -215,4 +215,74 @@ public class AdminTransactionsController {
                 ? String.format(Locale.US, "%.8f", v)
                 : QTY.format(v);
     }
+
+    /** Export all transactions matching the current type/user filters to CSV. */
+    @FXML
+    private void onExport() {
+        java.io.File file = pickCsvFile("cryptovault-transactions-");
+        if (file == null) return;
+        try {
+            String type = TYPE_FILTERS.get(typeBox.getValue());
+            User u = userBox.getValue();
+            Long userId = u != null ? u.getId() : null;
+            // Page through the result set in 10k chunks to avoid one giant query.
+            try (java.io.PrintWriter w = new java.io.PrintWriter(
+                    new java.io.OutputStreamWriter(new java.io.FileOutputStream(file),
+                            java.nio.charset.StandardCharsets.UTF_8))) {
+                w.println("timestamp,uuid,user,type,asset,symbol,quantity,"
+                        + "price,total,fee,wallet,status,reference");
+                int offset = 0;
+                List<Transaction> chunk;
+                do {
+                    chunk = adminService.listTransactions(type, userId, offset, 10000);
+                    for (Transaction t : chunk) {
+                        w.println(csv(t.getCreatedAt() != null
+                                        ? t.getCreatedAt().format(DATE_FMT) : "") + ","
+                                + csv(t.getTransactionUuid()) + ","
+                                + csv(t.getUsername()) + ","
+                                + csv(TransactionLabels.typeLabel(t)) + ","
+                                + csv(t.getCryptoName()) + ","
+                                + csv(t.getCryptoSymbol()) + ","
+                                + csv(fmtQty(t.getQuantity())) + ","
+                                + csv(t.getPricePerUnit() != null
+                                        ? t.getPricePerUnit().toPlainString() : "") + ","
+                                + csv(t.getTotalAmount() != null
+                                        ? t.getTotalAmount().toPlainString() : "") + ","
+                                + csv(t.getFeeAmount() != null
+                                        ? t.getFeeAmount().toPlainString() : "") + ","
+                                + csv(t.getWalletName()) + ","
+                                + csv(statusLabel(t.getStatus())) + ","
+                                + csv(t.getDescription()));
+                    }
+                    offset += chunk.size();
+                } while (chunk.size() == 10000);
+            }
+        } catch (java.io.IOException ex) {
+            showError("Export failed", ex.getMessage());
+        } catch (RuntimeException ex) {
+            showError("Export failed", ex.getMessage());
+        }
+    }
+
+    private java.io.File pickCsvFile(String prefix) {
+        javafx.stage.FileChooser fc = new javafx.stage.FileChooser();
+        fc.setTitle("Export CSV");
+        fc.setInitialFileName(prefix + java.time.LocalDate.now() + ".csv");
+        fc.getExtensionFilters().add(
+                new javafx.stage.FileChooser.ExtensionFilter("CSV files", "*.csv"));
+        return fc.showSaveDialog(txTable.getScene().getWindow());
+    }
+
+    private static String csv(String v) {
+        return v == null ? "" : "\"" + v.replace("\"", "\"\"") + "\"";
+    }
+
+    private static void showError(String title, String msg) {
+        javafx.scene.control.Alert a = com.cryptovault.utils.DarkDialogs.alert(
+                javafx.scene.control.Alert.AlertType.ERROR);
+        a.setTitle(title);
+        a.setHeaderText(null);
+        a.setContentText(msg);
+        a.showAndWait();
+    }
 }

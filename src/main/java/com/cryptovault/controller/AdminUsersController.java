@@ -153,11 +153,9 @@ public class AdminUsersController {
     }
 
     private void editName(User user) {
-        javafx.scene.control.TextInputDialog dlg = new javafx.scene.control.TextInputDialog(
+        javafx.scene.control.TextInputDialog dlg = com.cryptovault.utils.DarkDialogs.input(
+                "Edit user", "Display name for " + user.getUsername() + " — Full name:",
                 user.getFullName());
-        dlg.setTitle("Edit user");
-        dlg.setHeaderText("Display name for " + user.getUsername());
-        dlg.setContentText("Full name:");
         dlg.showAndWait().ifPresent(name -> {
             try {
                 adminService.updateUserFullName(user.getId(), name);
@@ -169,7 +167,7 @@ public class AdminUsersController {
     }
 
     private void resetPassword(User user) {
-        javafx.scene.control.Alert confirm = new javafx.scene.control.Alert(
+        javafx.scene.control.Alert confirm = com.cryptovault.utils.DarkDialogs.alert(
                 javafx.scene.control.Alert.AlertType.CONFIRMATION);
         confirm.setTitle("Reset password");
         confirm.setHeaderText("Reset password for " + user.getUsername() + "?");
@@ -179,7 +177,7 @@ public class AdminUsersController {
                 .ifPresent(r -> {
                     try {
                         String temp = adminService.resetUserPassword(user.getId());
-                        javafx.scene.control.Alert info = new javafx.scene.control.Alert(
+                        javafx.scene.control.Alert info = com.cryptovault.utils.DarkDialogs.alert(
                                 javafx.scene.control.Alert.AlertType.INFORMATION);
                         info.setTitle("Temporary password");
                         info.setHeaderText("Share this with " + user.getUsername());
@@ -193,7 +191,7 @@ public class AdminUsersController {
     }
 
     private static void showAlert(String title, String msg) {
-        javafx.scene.control.Alert a = new javafx.scene.control.Alert(
+        javafx.scene.control.Alert a = com.cryptovault.utils.DarkDialogs.alert(
                 javafx.scene.control.Alert.AlertType.ERROR);
         a.setTitle(title);
         a.setHeaderText(null);
@@ -213,5 +211,40 @@ public class AdminUsersController {
     @FXML
     private void onRefresh() {
         reload();
+    }
+
+    /** Export the currently filtered user list to CSV. */
+    @FXML
+    private void onExport() {
+        javafx.stage.FileChooser fc = new javafx.stage.FileChooser();
+        fc.setTitle("Export users");
+        fc.setInitialFileName("cryptovault-users-" + java.time.LocalDate.now() + ".csv");
+        fc.getExtensionFilters().add(
+                new javafx.stage.FileChooser.ExtensionFilter("CSV files", "*.csv"));
+        java.io.File file = fc.showSaveDialog(usersTable.getScene().getWindow());
+        if (file == null) return;
+        try (java.io.PrintWriter w = new java.io.PrintWriter(
+                new java.io.OutputStreamWriter(new java.io.FileOutputStream(file),
+                        java.nio.charset.StandardCharsets.UTF_8))) {
+            w.println("id,username,full_name,email,role,status,last_login");
+            java.time.format.DateTimeFormatter fmt =
+                    java.time.format.DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss");
+            for (User u : usersTable.getItems()) {
+                w.println(csv(String.valueOf(u.getId())) + ","
+                        + csv(u.getUsername()) + ","
+                        + csv(u.getFullName()) + ","
+                        + csv(u.getEmail()) + ","
+                        + csv(u.getRole() != null ? u.getRole().name() : "") + ","
+                        + csv(u.getStatus() != null ? u.getStatus().name() : "") + ","
+                        + csv(u.getLastLoginAt() != null
+                                ? u.getLastLoginAt().format(fmt) : ""));
+            }
+        } catch (java.io.IOException ex) {
+            showAlert("Export failed", ex.getMessage());
+        }
+    }
+
+    private static String csv(String v) {
+        return v == null ? "" : "\"" + v.replace("\"", "\"\"") + "\"";
     }
 }

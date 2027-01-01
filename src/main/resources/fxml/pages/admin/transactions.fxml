@@ -23,6 +23,7 @@
             <HBox spacing="10" alignment="CENTER_LEFT">
                 <ComboBox fx:id="typeBox" prefWidth="160"/>
                 <ComboBox fx:id="userBox" prefWidth="200"/>
+                <Button fx:id="exportBtn" text="⭳ Export CSV" styleClass="btn-secondary" onAction="#onExport"/>
                 <Region HBox.hgrow="ALWAYS"/>
                 <Label fx:id="totalLabel" styleClass="pager-label"/>
             </HBox>

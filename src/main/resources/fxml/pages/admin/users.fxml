@@ -14,6 +14,7 @@
             <Label text="User Management" styleClass="page-title"/>
             <Region HBox.hgrow="ALWAYS"/>
             <TextField fx:id="searchField" styleClass="header-search" promptText="Filter by name, email, username…"/>
+            <Button fx:id="exportBtn" text="⭳ Export CSV" styleClass="btn-secondary" onAction="#onExport"/>
             <Button fx:id="refreshBtn" text="↻ Refresh" styleClass="btn-secondary" onAction="#onRefresh"/>
         </HBox>
     </top>
