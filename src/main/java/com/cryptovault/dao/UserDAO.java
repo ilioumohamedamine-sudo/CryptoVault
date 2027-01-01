@@ -34,6 +34,9 @@ public interface UserDAO {
     /** Update the user's display name. */
     void updateFullName(long userId, String fullName);
 
+    /** Update the user's avatar reference (emoji glyph or image URL). */
+    void updateAvatar(long userId, String avatarUrl);
+
     void updateStatus(long userId, UserStatus status);
 
     /** Status update inside an existing transaction (no commit). */

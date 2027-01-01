@@ -12,6 +12,7 @@ public class User {
     private String username;
     private String email;
     private String fullName;
+    private String avatarUrl;
     private Role role;
     private UserStatus status;
     private int failedLoginAttempts;
@@ -36,6 +37,10 @@ public class User {
 
     public String getFullName() { return fullName; }
     public void setFullName(String fullName) { this.fullName = fullName; }
+
+    /** Avatar reference — an emoji glyph or image URL; null = initials. */
+    public String getAvatarUrl() { return avatarUrl; }
+    public void setAvatarUrl(String avatarUrl) { this.avatarUrl = avatarUrl; }
 
     public Role getRole() { return role; }
     public void setRole(Role role) { this.role = role; }
@@ -65,6 +70,7 @@ public class User {
         copy.username = this.username;
         copy.email = this.email;
         copy.fullName = this.fullName;
+        copy.avatarUrl = this.avatarUrl;
         copy.role = this.role;
         copy.status = this.status;
         copy.failedLoginAttempts = this.failedLoginAttempts;

@@ -21,7 +21,7 @@ public class UserDAOImpl implements UserDAO {
 
     private static final String COLUMNS =
             "id, username, email, password_hash, full_name, role, status, " +
-            "failed_login_attempts, locked_until, last_login_at, created_at";
+            "failed_login_attempts, locked_until, last_login_at, created_at, avatar_url";
 
     @Override
     public Optional<User> findByEmail(String email) {
@@ -130,6 +130,11 @@ public class UserDAOImpl implements UserDAO {
     }
 
     @Override
+    public void updateAvatar(long userId, String avatarUrl) {
+        execute("UPDATE users SET avatar_url = ? WHERE id = ?", avatarUrl, userId);
+    }
+
+    @Override
     public void updateStatus(long userId, UserStatus status) {
         execute("UPDATE users SET status = ? WHERE id = ?", status.name(), userId);
     }
@@ -219,6 +224,7 @@ public class UserDAOImpl implements UserDAO {
         u.setEmail(rs.getString("email"));
         u.setPasswordHash(rs.getString("password_hash"));
         u.setFullName(rs.getString("full_name"));
+        u.setAvatarUrl(rs.getString("avatar_url"));
         u.setRole(Role.fromString(rs.getString("role")));
         u.setStatus(UserStatus.valueOf(rs.getString("status")));
         u.setFailedLoginAttempts(rs.getInt("failed_login_attempts"));

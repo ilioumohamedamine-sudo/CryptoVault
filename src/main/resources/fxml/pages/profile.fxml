@@ -44,6 +44,9 @@
                     <Label text="Your display name is visible to administrators and in your session header."
                            style="-fx-font-size: 12px; -fx-text-fill: #8B8577;" wrapText="true"/>
 
+                    <Label text="AVATAR" styleClass="field-label"/>
+                    <HBox fx:id="avatarPicker" spacing="8"/>
+
                     <Label text="FULL NAME" styleClass="field-label"/>
                     <TextField fx:id="nameField" promptText="Your display name"/>
 

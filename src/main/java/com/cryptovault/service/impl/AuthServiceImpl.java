@@ -233,6 +233,22 @@ public class AuthServiceImpl implements AuthService {
     }
 
     @Override
+    public void updateAvatar(String avatarUrl) {
+        Authorization.requireAuthenticated();
+        if (avatarUrl != null && avatarUrl.length() > 500) {
+            throw new ValidationException("Avatar reference too long (max 500 characters)");
+        }
+        long userId = SessionManager.currentUser().getId();
+        userDAO.updateAvatar(userId, avatarUrl);
+        userDAO.findById(userId).ifPresent(u -> {
+            SessionManager.refresh(u);
+            auditDAO.log(userId, u.getUsername(),
+                    "PROFILE_UPDATE", "USER", userId,
+                    "{\"field\":\"avatar\"}", AuditMeta.LOCAL_IP);
+        });
+    }
+
+    @Override
     public Optional<User> validateSession() {
         if (!SessionManager.isAuthenticated()) {
             return Optional.empty();

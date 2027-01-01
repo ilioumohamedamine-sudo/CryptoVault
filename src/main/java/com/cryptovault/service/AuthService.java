@@ -4,6 +4,11 @@ import com.cryptovault.model.User;
 
 import java.util.Optional;
 
+/**
+ * Authentication and account lifecycle: registration, login/logout, password
+ * change, profile updates and session management. Login failures are tracked
+ * and accounts lock after repeated failures.
+ */
 public interface AuthService {
 
     /**
@@ -28,6 +33,12 @@ public interface AuthService {
      * so the new name shows immediately in the header.
      */
     void updateProfile(String fullName);
+
+    /**
+     * Update the authenticated user's avatar (emoji glyph or image URL,
+     * max 500 chars). Refreshes the session and logs PROFILE_UPDATE.
+     */
+    void updateAvatar(String avatarUrl);
 
     /** Returns the authenticated user if the session is still valid. */
     Optional<User> validateSession();

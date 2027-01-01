@@ -35,6 +35,12 @@ public class ProfileController {
     @FXML private Label nameError;
     @FXML private Label nameSuccess;
     @FXML private javafx.scene.control.Button saveNameBtn;
+    @FXML private javafx.scene.layout.HBox avatarPicker;
+
+    /** Preset avatar glyphs stored in users.avatar_url (emoji or null=initials). */
+    private static final String[] AVATARS = {
+            "🐉", "🦊", "🐺", "🦁", "🐯", "🐻", "🦄", "🐬", "⚡", "💎", "🚀", "🌙"};
+    private String selectedAvatar;
 
     private static final DateTimeFormatter FMT =
             DateTimeFormatter.ofPattern("MMM d, yyyy", java.util.Locale.US);
@@ -53,6 +59,38 @@ public class ProfileController {
         memberSince.setText(u.getCreatedAt() != null ? u.getCreatedAt().format(FMT) : "—");
         lastLogin.setText(u.getLastLoginAt() != null ? u.getLastLoginAt().format(FMT) : "—");
         nameField.setText(u.getFullName());
+        selectedAvatar = u.getAvatarUrl();
+        renderAvatar(u);
+        buildAvatarPicker(u.getAvatarUrl());
+    }
+
+    private void renderAvatar(User u) {
+        String av = u.getAvatarUrl();
+        boolean emoji = av != null && av.codePoints().anyMatch(cp -> cp > 0x2000);
+        avatar.setText(emoji ? av : initials(u.getFullName()));
+    }
+
+    private void buildAvatarPicker(String current) {
+        avatarPicker.getChildren().clear();
+        // "None" option first — falls back to initials.
+        avatarPicker.getChildren().add(avatarOption("Aa", current == null || current.isBlank()));
+        for (String glyph : AVATARS) {
+            avatarPicker.getChildren().add(avatarOption(glyph, glyph.equals(current)));
+        }
+    }
+
+    private javafx.scene.control.Button avatarOption(String glyph, boolean selected) {
+        javafx.scene.control.Button b = new javafx.scene.control.Button(glyph);
+        b.setStyle("-fx-font-size: 18px; -fx-background-radius: 10; -fx-padding: 6 9; "
+                + "-fx-cursor: hand; -fx-border-width: 1; -fx-border-radius: 10; "
+                + (selected
+                    ? "-fx-background-color: #38301F; -fx-border-color: #D4AF6A;"
+                    : "-fx-background-color: #1B1A17; -fx-border-color: #2C2A26;"));
+        b.setOnAction(e -> {
+            selectedAvatar = "Aa".equals(glyph) ? null : glyph;
+            buildAvatarPicker(selectedAvatar);
+        });
+        return b;
     }
 
     @FXML
@@ -65,6 +103,7 @@ public class ProfileController {
             @Override
             protected Void call() {
                 authService.updateProfile(nameField.getText());
+                authService.updateAvatar(selectedAvatar);
                 return null;
             }
         };
@@ -73,7 +112,7 @@ public class ProfileController {
             saveNameBtn.setText("Save changes");
             User u = SessionManager.currentUser();
             fullName.setText(u.getFullName());
-            avatar.setText(initials(u.getFullName()));
+            renderAvatar(u);
             nameSuccess.setText("Profile updated.");
             nameSuccess.setVisible(true);
             nameSuccess.setManaged(true);
