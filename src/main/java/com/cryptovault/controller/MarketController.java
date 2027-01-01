@@ -455,8 +455,9 @@ public class MarketController implements Navigable {
         int to = Math.min(from + PAGE_SIZE, visibleCoins.size());
         marketTable.setItems(FXCollections.observableArrayList(visibleCoins.subList(from, to)));
 
-        pageLabel.setText(String.format(Locale.US, "Page %d of %d · %d assets",
-                currentPage + 1, pages, visibleCoins.size()));
+        pageLabel.setText(String.format(Locale.US, "Page %d of %d · %d %s",
+                currentPage + 1, pages, visibleCoins.size(),
+                visibleCoins.size() == 1 ? "asset" : "assets"));
         prevPageBtn.setDisable(currentPage == 0);
         nextPageBtn.setDisable(currentPage >= pages - 1);
         marketEmpty.setVisible(visibleCoins.isEmpty());

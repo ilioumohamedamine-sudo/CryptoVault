@@ -21,11 +21,12 @@ public class TransactionDAOImpl implements TransactionDAO {
             "t.counter_crypto_id, t.quantity, t.price_per_unit, t.total_amount, " +
             "t.fee_amount, t.fee_currency, t.status, t.is_demo, t.description, " +
             "t.metadata_json, t.created_at, c.symbol AS crypto_symbol, c.name AS crypto_name, " +
-            "w.name AS wallet_name";
+            "w.name AS wallet_name, u.username AS username";
 
     private static final String BASE_FROM =
             "FROM transactions t JOIN cryptocurrencies c ON t.crypto_id = c.id " +
-            "LEFT JOIN wallets w ON t.wallet_id = w.id ";
+            "LEFT JOIN wallets w ON t.wallet_id = w.id " +
+            "LEFT JOIN users u ON t.user_id = u.id ";
 
     @Override
     public List<Transaction> findByUser(long userId, int limit) {
@@ -99,6 +100,56 @@ public class TransactionDAOImpl implements TransactionDAO {
         } catch (SQLException e) {
             throw new IllegalStateException("Failed to count transactions", e);
         }
+    }
+
+    @Override
+    public List<Transaction> searchAllAdmin(String type, Long userId, int offset, int limit) {
+        List<Transaction> out = new ArrayList<>();
+        StringBuilder sql = new StringBuilder("SELECT ").append(COLUMNS).append(' ').append(BASE_FROM)
+                .append(adminFilterClause(type, userId))
+                .append(" ORDER BY t.created_at DESC, t.id DESC LIMIT ? OFFSET ?");
+        try (Connection conn = DatabaseManager.getConnection();
+             PreparedStatement ps = conn.prepareStatement(sql.toString())) {
+            int i = bindAdminFilters(ps, type, userId);
+            ps.setInt(i++, Math.max(limit, 0));
+            ps.setInt(i, Math.max(offset, 0));
+            try (ResultSet rs = ps.executeQuery()) {
+                while (rs.next()) out.add(map(rs));
+            }
+        } catch (SQLException e) {
+            throw new IllegalStateException("Failed to search all transactions", e);
+        }
+        return out;
+    }
+
+    @Override
+    public long countAllAdmin(String type, Long userId) {
+        StringBuilder sql = new StringBuilder("SELECT COUNT(*) ").append(BASE_FROM)
+                .append(adminFilterClause(type, userId));
+        try (Connection conn = DatabaseManager.getConnection();
+             PreparedStatement ps = conn.prepareStatement(sql.toString())) {
+            bindAdminFilters(ps, type, userId);
+            try (ResultSet rs = ps.executeQuery()) {
+                return rs.next() ? rs.getLong(1) : 0;
+            }
+        } catch (SQLException e) {
+            throw new IllegalStateException("Failed to count all transactions", e);
+        }
+    }
+
+    private static String adminFilterClause(String type, Long userId) {
+        StringBuilder where = new StringBuilder("WHERE 1=1");
+        if (type != null && !type.isBlank()) where.append(" AND t.type = ?");
+        if (userId != null) where.append(" AND t.user_id = ?");
+        return where.toString();
+    }
+
+    private static int bindAdminFilters(PreparedStatement ps, String type, Long userId)
+            throws SQLException {
+        int i = 1;
+        if (type != null && !type.isBlank()) ps.setString(i++, type.trim().toUpperCase());
+        if (userId != null) ps.setLong(i++, userId);
+        return i;
     }
 
     private static String filterClause(String type, LocalDateTime from,
@@ -252,6 +303,7 @@ public class TransactionDAOImpl implements TransactionDAO {
         t.setCryptoSymbol(rs.getString("crypto_symbol"));
         t.setCryptoName(rs.getString("crypto_name"));
         t.setWalletName(rs.getString("wallet_name"));
+        t.setUsername(rs.getString("username"));
         return t;
     }
 }

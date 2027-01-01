@@ -23,6 +23,17 @@ public interface AdminService {
     AdminStats dashboardStats();
 
     /**
+     * Platform-wide transaction monitor (admin only). {@code type}
+     * null/blank = all types; {@code userId} null = all users.
+     * Newest first, paginated.
+     */
+    java.util.List<com.cryptovault.model.Transaction> listTransactions(
+            String type, Long userId, int offset, int limit);
+
+    /** Total rows matching {@link #listTransactions} filters. */
+    long countTransactions(String type, Long userId);
+
+    /**
      * Suspend or activate a user. Status change and audit entry commit in a
      * single transaction — an audit failure rolls back the status change.
      * Admin accounts and the actor's own account cannot be modified here.

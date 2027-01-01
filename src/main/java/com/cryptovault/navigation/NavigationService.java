@@ -51,7 +51,7 @@ public class NavigationService {
         ADMIN_CRYPTOS("admin/cryptos", "Cryptocurrency Management", "Administration", "◈", Role.ADMIN,
                 false, null, null, null),
         ADMIN_TRANSACTIONS("admin/transactions", "Transaction Monitor", "Administration", "≡", Role.ADMIN,
-                true, "Transaction monitoring", "Platform-wide transaction review and audit tooling.", "Phase 8"),
+                false, null, null, null),
         ADMIN_AUDIT("admin/audit", "Audit Logs", "Administration", "≣", Role.ADMIN,
                 false, null, null, null);
 

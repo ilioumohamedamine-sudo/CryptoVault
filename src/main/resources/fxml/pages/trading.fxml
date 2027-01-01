@@ -27,7 +27,7 @@
             <HBox spacing="16" VBox.vgrow="ALWAYS">
 
                 <!-- ======= LEFT: order ticket ======= -->
-                <VBox spacing="14" styleClass="card card-pad" prefWidth="400" maxWidth="400">
+                <VBox spacing="14" styleClass="card card-pad" prefWidth="400" minWidth="340" maxWidth="400">
                     <Label text="New order" styleClass="section-title"/>
 
                     <!-- Type tabs -->
@@ -115,7 +115,7 @@
                         <Label text="Recent trades" styleClass="section-title"/>
                         <TableView fx:id="tradesTable" VBox.vgrow="ALWAYS" styleClass="data-table">
                             <columns>
-                                <TableColumn fx:id="colType" text="Type" prefWidth="90"/>
+                                <TableColumn fx:id="colType" text="Type" prefWidth="115"/>
                                 <TableColumn fx:id="colPair" text="Asset / pair" prefWidth="160"/>
                                 <TableColumn fx:id="colQty" text="Quantity" prefWidth="120"/>
                                 <TableColumn fx:id="colExec" text="Exec price" prefWidth="110"/>

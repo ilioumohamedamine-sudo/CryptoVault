@@ -3,10 +3,12 @@ package com.cryptovault.service.impl;
 import com.cryptovault.dao.AuditDAO;
 import com.cryptovault.dao.CryptoDAO;
 import com.cryptovault.dao.StatsDAO;
+import com.cryptovault.dao.TransactionDAO;
 import com.cryptovault.dao.UserDAO;
 import com.cryptovault.dao.impl.AuditDAOImpl;
 import com.cryptovault.dao.impl.CryptoDAOImpl;
 import com.cryptovault.dao.impl.StatsDAOImpl;
+import com.cryptovault.dao.impl.TransactionDAOImpl;
 import com.cryptovault.dao.impl.UserDAOImpl;
 import com.cryptovault.database.DatabaseManager;
 import com.cryptovault.model.AdminStats;
@@ -35,21 +37,30 @@ public class AdminServiceImpl implements AdminService {
     private final CryptoDAO cryptoDAO;
     private final StatsDAO statsDAO;
     private final AuditDAO auditDAO;
+    private final TransactionDAO transactionDAO;
 
     /** Optional notifier for the affected user. Null unless wired. */
     private com.cryptovault.service.NotificationService notificationService;
 
     public AdminServiceImpl() {
-        this(new UserDAOImpl(), new CryptoDAOImpl(), new StatsDAOImpl(), new AuditDAOImpl());
+        this(new UserDAOImpl(), new CryptoDAOImpl(), new StatsDAOImpl(), new AuditDAOImpl(),
+                new TransactionDAOImpl());
         this.notificationService = new com.cryptovault.service.impl.NotificationServiceImpl();
     }
 
     public AdminServiceImpl(UserDAO userDAO, CryptoDAO cryptoDAO,
                             StatsDAO statsDAO, AuditDAO auditDAO) {
+        this(userDAO, cryptoDAO, statsDAO, auditDAO, new TransactionDAOImpl());
+    }
+
+    public AdminServiceImpl(UserDAO userDAO, CryptoDAO cryptoDAO,
+                            StatsDAO statsDAO, AuditDAO auditDAO,
+                            TransactionDAO transactionDAO) {
         this.userDAO = userDAO;
         this.cryptoDAO = cryptoDAO;
         this.statsDAO = statsDAO;
         this.auditDAO = auditDAO;
+        this.transactionDAO = transactionDAO;
     }
 
     /** Wire the notification producer (tests may inject a fake). */
@@ -80,6 +91,19 @@ public class AdminServiceImpl implements AdminService {
         Authorization.requireAdmin();
         return new AdminStats(statsDAO.countUsers(), statsDAO.countWallets(),
                 statsDAO.countTransactions(), statsDAO.countCryptocurrencies());
+    }
+
+    @Override
+    public List<com.cryptovault.model.Transaction> listTransactions(
+            String type, Long userId, int offset, int limit) {
+        Authorization.requireAdmin();
+        return transactionDAO.searchAllAdmin(type, userId, offset, limit);
+    }
+
+    @Override
+    public long countTransactions(String type, Long userId) {
+        Authorization.requireAdmin();
+        return transactionDAO.countAllAdmin(type, userId);
     }
 
     @Override

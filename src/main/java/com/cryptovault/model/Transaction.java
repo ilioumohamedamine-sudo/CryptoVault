@@ -27,6 +27,7 @@ public class Transaction {
     private String cryptoSymbol;
     private String cryptoName;
     private String walletName;
+    private String username;
 
     public long getId() { return id; }
     public void setId(long id) { this.id = id; }
@@ -87,4 +88,7 @@ public class Transaction {
 
     public String getWalletName() { return walletName; }
     public void setWalletName(String v) { this.walletName = v; }
+
+    public String getUsername() { return username; }
+    public void setUsername(String v) { this.username = v; }
 }

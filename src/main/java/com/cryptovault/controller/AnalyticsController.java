@@ -276,7 +276,7 @@ public class AnalyticsController implements Navigable {
         kpiTotalSub.setText("realized + unrealized");
 
         kpiReturn.setText(a.getReturnPct() != null ? a.getReturnPct().toPlainString() + "%" : "N/A");
-        kpiReturnSub.setText("Return on starting capital — total P/L ÷ beginning capital");
+        kpiReturnSub.setText("Total P/L ÷ invested cost basis × 100 (fees included)");
 
         kpiFees.setText(usd(a.getTotalFeesUsd()));
         kpiFeesSub.setText("simulated trading fees");
@@ -344,7 +344,8 @@ public class AnalyticsController implements Navigable {
                 ? a.getDiversificationScore().toPlainString() + " / 100" : "N/A");
         riskVolatility.setText(a.getAvgVolatilityPct() != null
                 ? "±" + a.getAvgVolatilityPct().toPlainString() + "%"
-                        + " (" + a.getVolatilityAssetCount() + " assets)" : "N/A");
+                        + " (" + a.getVolatilityAssetCount()
+                        + (a.getVolatilityAssetCount() == 1 ? " asset" : " assets") + ")" : "N/A");
         riskNote.setText("Diversification = normalized Herfindahl index inverse (100 = perfectly "
                 + "balanced). Volatility = stdev of period returns over 30d price history; N/A when "
                 + "history is insufficient. Indicators describe past data only — no price prediction.");
@@ -377,7 +378,9 @@ public class AnalyticsController implements Navigable {
         allocNote.setText(switch (priceStatus(analytics)) {
             case ALL -> "All held assets priced live. Percentages use current market value; "
                     + "USD cash counts as Cash, not a crypto investment.";
-            case SOME -> "⚠ " + analytics.getUnpricedAssetCount() + " asset(s) have no market "
+            case SOME -> "⚠ " + analytics.getUnpricedAssetCount()
+                    + (analytics.getUnpricedAssetCount() == 1 ? " asset has" : " assets have")
+                    + " no market "
                     + "price — valued at cost basis " + usd(excluded)
                     + " and excluded from percentages.";
             case NONE -> "⚠ No market prices available — all holdings valued at cost basis; "
@@ -635,7 +638,8 @@ public class AnalyticsController implements Navigable {
         return switch (priceStatus(a)) {
             case ALL -> "all prices live";
             case SOME -> "⚠ " + a.getUnpricedAssetCount()
-                    + " asset(s) unpriced — valued at cost";
+                    + (a.getUnpricedAssetCount() == 1 ? " asset" : " assets")
+                    + " unpriced — valued at cost";
             case NONE -> "⚠ no market prices — all holdings at cost";
         };
     }

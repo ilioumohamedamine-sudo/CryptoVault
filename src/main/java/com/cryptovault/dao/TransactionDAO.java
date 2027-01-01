@@ -31,6 +31,16 @@ public interface TransactionDAO {
                      java.time.LocalDateTime from, java.time.LocalDateTime toExclusive,
                      Long walletId);
 
+    /**
+     * ADMIN ONLY — platform-wide transaction search across all users,
+     * newest first. {@code type} null/blank = all types; {@code userId}
+     * null = all users. Callers must enforce admin authorization.
+     */
+    List<Transaction> searchAllAdmin(String type, Long userId, int offset, int limit);
+
+    /** Total rows matching {@link #searchAllAdmin} filters. */
+    long countAllAdmin(String type, Long userId);
+
     /** Insert inside a caller-managed transaction. */
     void insert(Connection conn, Transaction t);
 

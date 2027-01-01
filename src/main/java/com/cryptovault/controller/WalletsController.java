@@ -246,7 +246,7 @@ public class WalletsController implements Navigable {
         StatCard value = new StatCard("Total portfolio value");
         value.setValue(wallets.isEmpty() ? "—" : usd(totalValue));
         if (totalUnpriced > 0) {
-            value.setNote(totalUnpriced + " asset(s) unpriced — valued at cost");
+            value.setNote(totalUnpriced + (totalUnpriced == 1 ? " asset" : " assets") + " unpriced — valued at cost");
         }
         overviewStatsRow.getChildren().add(value);
 
@@ -261,7 +261,7 @@ public class WalletsController implements Navigable {
 
         overviewStatsRow.getChildren().forEach(c -> HBox.setHgrow(c, Priority.ALWAYS));
         overviewSubtitle.setText(wallets.size() + (wallets.size() == 1 ? " wallet" : " wallets")
-                + " · " + totalAssets + " assets");
+                + " · " + totalAssets + (totalAssets == 1 ? " asset" : " assets"));
 
         walletsEmpty.setVisible(wallets.isEmpty());
         walletsEmpty.setManaged(wallets.isEmpty());
@@ -366,7 +366,7 @@ public class WalletsController implements Navigable {
         defaultBadge.setManaged(w.isDefault());
         long unpriced = d.getHoldings().stream().filter(h -> !h.isPriceAvailable()).count();
         detailMeta.setText("Wallet #" + w.getId() + " · " + w.getType()
-                + (unpriced > 0 ? " · " + unpriced + " holding(s) at cost" : "")
+                + (unpriced > 0 ? " · " + unpriced + (unpriced == 1 ? " holding" : " holdings") + " at cost" : "")
                 + (w.getCreatedAt() != null
                         ? " · created " + w.getCreatedAt().format(
                                 DateTimeFormatter.ofPattern("MMM d, yyyy", Locale.US))

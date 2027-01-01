@@ -206,6 +206,9 @@ class AuthServiceImplTest {
             @Override public long countSearch(long userId, String type,
                     java.time.LocalDateTime from, java.time.LocalDateTime toExclusive,
                     Long walletId) { return 0; }
+            @Override public List<Transaction> searchAllAdmin(String type, Long userId,
+                    int offset, int limit) { return List.of(); }
+            @Override public long countAllAdmin(String type, Long userId) { return 0; }
         };
         AuthServiceImpl svc = new AuthServiceImpl(new UserDAOImpl(), new WalletDAOImpl(),
                 new AuditDAOImpl(), new CryptoDAOImpl(), new WalletAssetDAOImpl(), failingTx);

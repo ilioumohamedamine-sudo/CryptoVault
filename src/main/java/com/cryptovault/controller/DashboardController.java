@@ -280,7 +280,7 @@ public class DashboardController implements Navigable {
         long unpriced = s.getHoldings().stream().filter(h -> !h.isPriceAvailable()).count();
         value.setValue(s.getHoldings().isEmpty() ? "—" : usd(s.getTotalValueUsd()));
         if (unpriced > 0) {
-            value.setNote(unpriced + " asset(s) unpriced — valued at cost");
+            value.setNote(unpriced + (unpriced == 1 ? " asset" : " assets") + " unpriced — valued at cost");
         }
         value.setAccent("#F8FAFC");
         statsRow.getChildren().add(value);

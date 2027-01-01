@@ -156,6 +156,43 @@ class AdminServiceImplTest {
     }
 
     @Test
+    void transactionsMonitorRequiresAdmin() {
+        SessionManager.logout();
+        assertThrows(NotAuthenticatedException.class,
+                () -> adminService.listTransactions(null, null, 0, 10));
+        assertThrows(NotAuthenticatedException.class,
+                () -> adminService.countTransactions(null, null));
+
+        User u = newUser("USER");
+        loginAs(u);
+        assertThrows(AccessDeniedException.class,
+                () -> adminService.listTransactions(null, null, 0, 10));
+        assertThrows(AccessDeniedException.class,
+                () -> adminService.countTransactions(null, null));
+    }
+
+    @Test
+    void adminSeesAllUsersTransactionsFilteredByUser() {
+        User admin = newUser("ADMIN");
+        User target = newUser("USER"); // registration writes one DEPOSIT
+        loginAs(admin);
+
+        long allCount = adminService.countTransactions(null, null);
+        assertTrue(allCount >= 1);
+
+        var rows = adminService.listTransactions(null, target.getId(), 0, 50);
+        assertFalse(rows.isEmpty());
+        assertTrue(rows.stream().allMatch(t -> t.getUserId() == target.getId()));
+        assertTrue(rows.stream().anyMatch(t -> "DEPOSIT".equals(t.getType())));
+
+        assertEquals(rows.size(),
+                adminService.countTransactions(null, target.getId()));
+
+        // Unknown user → empty result, not an error.
+        assertTrue(adminService.listTransactions(null, 999999999L, 0, 10).isEmpty());
+    }
+
+    @Test
     void noOpStatusChangeWritesNoAudit() {
         User admin = newUser("ADMIN");
         User target = newUser("USER"); // already ACTIVE
