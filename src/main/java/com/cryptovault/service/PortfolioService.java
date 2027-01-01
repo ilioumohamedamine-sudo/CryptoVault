@@ -23,9 +23,9 @@ public interface PortfolioService {
     boolean isMarketDataStale();
 
     /**
-     * Portfolio value series over the last N days, computed from real
-     * CoinGecko historical prices × current holdings.
-     * Empty list when data is unavailable — never fabricated.
+     * Portfolio value series over the last N days, built from recorded
+     * portfolio snapshots (same source as Portfolio Analytics).
+     * Empty list when fewer than two snapshots exist — never fabricated.
      */
     List<PricePoint> performanceSeries(int days);
 }

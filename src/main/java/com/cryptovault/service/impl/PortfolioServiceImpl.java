@@ -1,14 +1,16 @@
 package com.cryptovault.service.impl;
 
-import com.cryptovault.api.MarketDataException;
+import com.cryptovault.dao.AnalyticsDAO;
 import com.cryptovault.dao.TransactionDAO;
 import com.cryptovault.dao.WalletAssetDAO;
 import com.cryptovault.dao.WalletDAO;
+import com.cryptovault.dao.impl.AnalyticsDAOImpl;
 import com.cryptovault.dao.impl.TransactionDAOImpl;
 import com.cryptovault.dao.impl.WalletAssetDAOImpl;
 import com.cryptovault.dao.impl.WalletDAOImpl;
 import com.cryptovault.model.AssetHolding;
 import com.cryptovault.model.CoinPrice;
+import com.cryptovault.model.PortfolioSnapshot;
 import com.cryptovault.model.PortfolioSummary;
 import com.cryptovault.model.PricePoint;
 import com.cryptovault.model.Transaction;
@@ -19,9 +21,8 @@ import com.cryptovault.service.PortfolioCalculator;
 import com.cryptovault.service.PortfolioService;
 
 import java.math.BigDecimal;
-import java.time.Instant;
+import java.time.LocalDateTime;
 import java.util.ArrayList;
-import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
@@ -35,18 +36,27 @@ public class PortfolioServiceImpl implements PortfolioService {
     private final WalletDAO walletDAO;
     private final TransactionDAO txDAO;
     private final MarketService marketService;
+    private final AnalyticsDAO analyticsDAO;
 
     public PortfolioServiceImpl() {
         this(new WalletAssetDAOImpl(), new WalletDAOImpl(),
-                new TransactionDAOImpl(), new MarketServiceImpl());
+                new TransactionDAOImpl(), new MarketServiceImpl(),
+                new AnalyticsDAOImpl());
     }
 
     public PortfolioServiceImpl(WalletAssetDAO assetDAO, WalletDAO walletDAO,
                                 TransactionDAO txDAO, MarketService marketService) {
+        this(assetDAO, walletDAO, txDAO, marketService, new AnalyticsDAOImpl());
+    }
+
+    public PortfolioServiceImpl(WalletAssetDAO assetDAO, WalletDAO walletDAO,
+                                TransactionDAO txDAO, MarketService marketService,
+                                AnalyticsDAO analyticsDAO) {
         this.assetDAO = assetDAO;
         this.walletDAO = walletDAO;
         this.txDAO = txDAO;
         this.marketService = marketService;
+        this.analyticsDAO = analyticsDAO;
     }
 
     private long currentUserId() {
@@ -97,63 +107,26 @@ public class PortfolioServiceImpl implements PortfolioService {
         return marketService.isStale();
     }
 
+    /**
+     * Portfolio performance over the last {@code days} days, built from
+     * recorded {@code portfolio_snapshots} — the same genuine history the
+     * Portfolio Analytics page charts. Returns an empty list when fewer
+     * than two snapshots exist in the window.
+     */
     @Override
     public List<PricePoint> performanceSeries(int days) {
         long userId = currentUserId();
-        List<AssetHolding> holdings = assetDAO.findHoldingsByUser(userId);
-        List<AssetHolding> priced = holdings.stream()
-                .filter(h -> h.getGeckoId() != null && !h.getGeckoId().isBlank())
-                .toList();
-        if (priced.isEmpty()) return List.of();
-
-        // Fetch each coin's historical series; align on timestamps by
-        // summing value = qty × historical price for current holdings.
-        Map<Long, List<double[]>> series = new HashMap<>();
-        for (AssetHolding h : priced) {
-            try {
-                series.put(h.getCryptoId(), marketService.getMarketChart(h.getGeckoId(), days));
-            } catch (MarketDataException e) {
-                // Skip coins with unavailable history rather than fabricate.
+        List<PortfolioSnapshot> snaps = analyticsDAO.findSnapshotsSince(
+                userId, LocalDateTime.now().minusDays(days));
+        List<PricePoint> points = new ArrayList<>(snaps.size());
+        for (PortfolioSnapshot s : snaps) {
+            if (s.getRecordedAt() != null && s.getTotalValueUsd() != null) {
+                points.add(new PricePoint(
+                        s.getRecordedAt()
+                                .atZone(java.time.ZoneId.systemDefault()).toInstant(),
+                        s.getTotalValueUsd()));
             }
-        }
-        if (series.isEmpty()) return List.of();
-
-        // Time axis = timestamps of the longest series, downsampled to <=90 pts.
-        List<double[]> axis = series.values().stream()
-                .max((a, b) -> Integer.compare(a.size(), b.size()))
-                .orElse(List.of());
-        if (axis.isEmpty()) return List.of();
-
-        int step = Math.max(1, axis.size() / 90);
-        List<PricePoint> points = new ArrayList<>();
-        for (int i = 0; i < axis.size(); i += step) {
-            double[] t = axis.get(i);
-            long ts = (long) t[0];
-            BigDecimal total = BigDecimal.ZERO;
-            for (AssetHolding h : priced) {
-                List<double[]> s = series.get(h.getCryptoId());
-                if (s == null || s.isEmpty()) continue;
-                double[] nearest = nearestByTimestamp(s, ts);
-                total = total.add(h.getQuantity().multiply(BigDecimal.valueOf(nearest[1])));
-            }
-            points.add(new PricePoint(Instant.ofEpochMilli(ts),
-                    total.setScale(2, java.math.RoundingMode.HALF_UP)));
         }
         return points;
-    }
-
-    /** Binary-search nearest point by millisecond timestamp. */
-    private static double[] nearestByTimestamp(List<double[]> series, long ts) {
-        int lo = 0, hi = series.size() - 1;
-        while (lo < hi) {
-            int mid = (lo + hi) >>> 1;
-            if ((long) series.get(mid)[0] < ts) lo = mid + 1; else hi = mid;
-        }
-        if (lo > 0) {
-            long dPrev = Math.abs((long) series.get(lo - 1)[0] - ts);
-            long dNext = Math.abs((long) series.get(lo)[0] - ts);
-            if (dPrev <= dNext) return series.get(lo - 1);
-        }
-        return series.get(lo);
     }
 }

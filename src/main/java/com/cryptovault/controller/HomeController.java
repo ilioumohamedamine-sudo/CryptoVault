@@ -348,6 +348,8 @@ public class HomeController implements Navigable {
             x.setAutoRanging(false); y.setAutoRanging(false);
             x.setLowerBound(tMin); x.setUpperBound(tMax);
             y.setLowerBound(min - pad); y.setUpperBound(max + pad);
+            x.setTickUnit(Math.max(1, (tMax - tMin) / 5));
+            y.setTickUnit(Math.max(1, (max - min) / 4));
             x.setTickLabelsVisible(false); y.setTickLabelsVisible(false);
             x.setTickMarkVisible(false); y.setTickMarkVisible(false);
             s.nodeProperty().addListener((o, a, n) -> {

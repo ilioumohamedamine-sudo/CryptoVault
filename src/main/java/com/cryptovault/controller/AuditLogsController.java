@@ -63,6 +63,16 @@ public class AuditLogsController {
         fromDate.valueProperty().addListener((o, a, b) -> applyFilter());
         toDate.valueProperty().addListener((o, a, b) -> applyFilter());
         reload();
+
+        // Dev hook: -Dcryptovault.audit.action=TRADE_BUY preselects the
+        // action filter (requires -Dcryptovault.dev=true).
+        if (com.cryptovault.utils.DevMode.isEnabled()) {
+            String preset = System.getProperty("cryptovault.audit.action");
+            if (preset != null && actionBox.getItems().contains(preset)) {
+                actionBox.getSelectionModel().select(preset);
+                applyFilter();
+            }
+        }
     }
 
     private void reload() {

@@ -227,6 +227,25 @@ mvn -q compile exec:java `
 The account is created/updated with role `ADMIN`, status `ACTIVE`, and a
 fresh BCrypt hash.
 
+### Demo reset
+
+To wipe the development database and rebuild a clean, credible demo state
+(1 admin + 1 demo user + 4 extra users, 11 listed cryptos, ~250
+transactions, 91 portfolio snapshots, BTC/ETH/SOL price history, ~50
+audit entries, 5 notifications):
+
+```powershell
+mvn -q compile exec:java `
+    -Dexec.mainClass="com.cryptovault.utils.DemoResetSeeder" `
+    "-Dexec.args=--clean-demo"
+```
+
+**This is destructive** — it deletes every row in every table before
+reseeding. It requires the explicit `--clean-demo` argument and refuses
+to run against the `cryptovault_test` schema. Demo credentials after a
+reset: `admin@cryptovault.local` / `AdminPass123!` and
+`demo@cryptovault.local` / `DemoPass123!`.
+
 ---
 
 ## Configuration
@@ -314,7 +333,7 @@ creates/migrates that schema automatically.
 mvn clean test
 ```
 
-Latest verified result: **269 tests — 0 failures, 0 errors, 0 skipped.**
+Latest verified result: **288 tests — 0 failures, 0 errors, 0 skipped.**
 
 Coverage includes authentication/lockout, wallet operations and transfers,
 trading (BUY/SELL/SWAP, fees, quote expiry, rollback), market query/sort

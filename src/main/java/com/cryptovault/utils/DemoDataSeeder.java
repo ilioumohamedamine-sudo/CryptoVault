@@ -68,6 +68,11 @@ public final class DemoDataSeeder {
             return;
         }
         User user = found.get();
+        if (demoResetMarkerPresent()) {
+            System.out.println("DemoDataSeeder: database was reset by DemoResetSeeder "
+                    + "(DEMO_RESET marker found) — skipping legacy seed for " + email);
+            return;
+        }
         Optional<Wallet> wallet = walletDAO.findDefaultForUser(user.getId());
         if (wallet.isEmpty()) {
             System.out.println("DemoDataSeeder: user '" + email + "' has no wallet — skipped.");
@@ -82,6 +87,23 @@ public final class DemoDataSeeder {
         seedAuditTrail(user);
         seedExtraUsers();
         System.out.println("DemoDataSeeder: done for " + email);
+    }
+
+    /**
+     * True when {@link DemoResetSeeder} has rebuilt this database — it
+     * writes a DEMO_RESET audit marker and produces a superset of this
+     * legacy seed, so auto-seeding must not add its extra users on top.
+     */
+    private static boolean demoResetMarkerPresent() {
+        try (Connection conn = DatabaseManager.getConnection();
+             PreparedStatement ps = conn.prepareStatement(
+                     "SELECT COUNT(*) FROM audit_logs WHERE action = 'DEMO_RESET'")) {
+            try (ResultSet rs = ps.executeQuery()) {
+                return rs.next() && rs.getLong(1) > 0;
+            }
+        } catch (SQLException ex) {
+            return false; // can't tell → keep legacy behaviour
+        }
     }
 
     // ------------------------------------------------------------------

@@ -122,7 +122,17 @@
                         <option>-Dcryptovault.confirm=${cryptovault.confirm}</option>
                         <option>-Dcryptovault.transfer=${cryptovault.transfer}</option>
                         <option>-Dcryptovault.walletdetail=${cryptovault.walletdetail}</option>
+                        <option>-Dcryptovault.audit.action=${cryptovault.audit.action}</option>
                     </options>
+                </configuration>
+            </plugin>
+            <plugin>
+                <groupId>org.codehaus.mojo</groupId>
+                <artifactId>exec-maven-plugin</artifactId>
+                <version>3.5.0</version>
+                <configuration>
+                    <!-- CLI utilities (AdminBootstrap, DemoResetSeeder) run
+                         against the dev database resolved by AppConfig. -->
                 </configuration>
             </plugin>
             <plugin>

@@ -85,7 +85,8 @@
                             <Label text="Invested" styleClass="page-subtitle" GridPane.rowIndex="1" GridPane.columnIndex="0"/>
                             <Label fx:id="pfInvested" styleClass="stat-card-value" style="-fx-font-size:17px; -fx-font-weight:bold;" GridPane.rowIndex="1" GridPane.columnIndex="1"/>
                             <Label text="Unrealized P/L" styleClass="page-subtitle" GridPane.rowIndex="2" GridPane.columnIndex="0"/>
-                            <Label fx:id="pfPl" styleClass="stat-card-value" style="-fx-font-size:17px; -fx-font-weight:bold;" GridPane.rowIndex="2" GridPane.columnIndex="1"/>
+                            <Label fx:id="pfPl" styleClass="stat-card-value" style="-fx-font-size:14px; -fx-font-weight:bold;"
+                                   wrapText="true" maxWidth="180" textAlignment="RIGHT" GridPane.rowIndex="2" GridPane.columnIndex="1"/>
                             <Label text="Holdings" styleClass="page-subtitle" GridPane.rowIndex="3" GridPane.columnIndex="0"/>
                             <Label fx:id="pfCounts" styleClass="page-subtitle" GridPane.rowIndex="3" GridPane.columnIndex="1"/>
                         </GridPane>
