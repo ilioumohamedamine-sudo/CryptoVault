@@ -48,7 +48,7 @@ import java.util.Locale;
  */
 public class HomeController implements Navigable {
 
-    private static final int PREVIEW_SIZE = 10;
+    private static final int PREVIEW_SIZE = 8;
     private static final int MOVER_COUNT = 3;
 
     @FXML private Label updatedLabel;
@@ -70,6 +70,7 @@ public class HomeController implements Navigable {
     @FXML private Label pfInvested;
     @FXML private Label pfPl;
     @FXML private Label pfCounts;
+    @FXML private javafx.scene.chart.LineChart<Number, Number> sparkChart;
 
     private final MarketService marketService = new MarketServiceImpl();
     private final PortfolioService portfolioService = new PortfolioServiceImpl();
@@ -126,6 +127,13 @@ public class HomeController implements Navigable {
                 boolean stale = d.overview().stale() || marketService.isStale();
                 staleBadge.setVisible(stale);
                 staleBadge.setManaged(stale);
+                if (stale) {
+                    staleBadge.setTooltip(new javafx.scene.control.Tooltip(
+                            "Using cached market data from "
+                                    + TIME_FMT.format(d.overview().fetchedAt())));
+                } else {
+                    staleBadge.setTooltip(null);
+                }
                 updatedLabel.setText("Updated " + TIME_FMT.format(d.overview().fetchedAt())
                         + (stale ? " · cached" : ""));
                 renderMovers(d.overview().coins());
@@ -302,6 +310,52 @@ public class HomeController implements Navigable {
                         ? p.getUnrealizedPlPct().toPlainString() + "%" : "—") + ")");
         pfPl.setStyle("-fx-text-fill:" + (p.getUnrealizedPlUsd().signum() >= 0 ? "#5FBF8F" : "#E5786D") + ";");
         pfCounts.setText(p.getCryptoCount() + " assets · " + p.getWalletCount() + " wallets");
+        loadSparkline();
+    }
+
+    /** Mini portfolio-value sparkline (last 30 days of snapshots). */
+    private void loadSparkline() {
+        if (sparkChart == null) return;
+        sparkChart.getData().clear();
+        Task<java.util.List<com.cryptovault.model.PricePoint>> task = new Task<>() {
+            @Override protected java.util.List<com.cryptovault.model.PricePoint> call() {
+                try {
+                    return new com.cryptovault.service.impl.PortfolioAnalyticsServiceImpl()
+                            .portfolioSeries(java.time.LocalDateTime.now()
+                                    .minusDays(30), java.time.LocalDateTime.now());
+                } catch (RuntimeException ex) {
+                    return java.util.List.of();
+                }
+            }
+        };
+        task.setOnSucceeded(e -> {
+            var pts = task.getValue();
+            if (pts.size() < 2) return;
+            javafx.scene.chart.XYChart.Series<Number, Number> s =
+                    new javafx.scene.chart.XYChart.Series<>();
+            double min = Double.MAX_VALUE, max = -Double.MAX_VALUE;
+            for (var pt : pts) {
+                double v = pt.portfolioValueUsd().doubleValue();
+                min = Math.min(min, v); max = Math.max(max, v);
+                s.getData().add(new javafx.scene.chart.XYChart.Data<>(
+                        pt.timestamp().toEpochMilli(), v));
+            }
+            double pad = Math.max((max - min) * 0.15, 1);
+            long tMin = pts.stream().mapToLong(p -> p.timestamp().toEpochMilli()).min().orElse(0);
+            long tMax = pts.stream().mapToLong(p -> p.timestamp().toEpochMilli()).max().orElse(1);
+            javafx.scene.chart.NumberAxis x = (javafx.scene.chart.NumberAxis) sparkChart.getXAxis();
+            javafx.scene.chart.NumberAxis y = (javafx.scene.chart.NumberAxis) sparkChart.getYAxis();
+            x.setAutoRanging(false); y.setAutoRanging(false);
+            x.setLowerBound(tMin); x.setUpperBound(tMax);
+            y.setLowerBound(min - pad); y.setUpperBound(max + pad);
+            x.setTickLabelsVisible(false); y.setTickLabelsVisible(false);
+            x.setTickMarkVisible(false); y.setTickMarkVisible(false);
+            s.nodeProperty().addListener((o, a, n) -> {
+                if (n != null) n.setStyle("-fx-stroke: #D4AF6A;");
+            });
+            sparkChart.getData().add(s);
+        });
+        new Thread(task, "home-sparkline").start();
     }
 
     // ============================ NAV / FORMAT ==============================

@@ -454,7 +454,7 @@ public class WalletsController implements Navigable {
     @FXML private void onDeleteWallet() {
         if (currentDetail == null) return;
         Wallet w = currentDetail.getWallet();
-        Alert confirm = new Alert(Alert.AlertType.CONFIRMATION);
+        Alert confirm = com.cryptovault.utils.DarkDialogs.alert(Alert.AlertType.CONFIRMATION);
         confirm.setTitle("Delete wallet");
         confirm.setHeaderText("Delete '" + w.getName() + "'?");
         confirm.setContentText("This permanently removes the wallet.\n\n"
@@ -718,7 +718,7 @@ public class WalletsController implements Navigable {
     }
 
     private void showAlert(Alert.AlertType type, String title, String msg) {
-        Alert a = new Alert(type);
+        Alert a = com.cryptovault.utils.DarkDialogs.alert(type);
         a.setTitle(title);
         a.setHeaderText(null);
         a.setContentText(msg);

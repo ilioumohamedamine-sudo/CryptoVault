@@ -464,6 +464,12 @@ public class TradingController implements Navigable {
             currentQuote = task.getValue();
             renderQuote(currentQuote);
             startExpiryTicker(currentQuote);
+            // Dev hook: -Dcryptovault.confirm=1 opens the confirmation dialog
+            // right after the quote renders (for screenshots / QA).
+            if (com.cryptovault.utils.DevMode.isEnabled()
+                    && System.getProperty("cryptovault.confirm") != null) {
+                javafx.application.Platform.runLater(this::onConfirm);
+            }
         });
         task.setOnFailed(e -> {
             quoteBtn.setDisable(false);
@@ -565,7 +571,7 @@ public class TradingController implements Navigable {
         TradeQuote q = currentQuote;
 
         // Confirmation dialog with full breakdown.
-        Alert confirm = new Alert(Alert.AlertType.CONFIRMATION);
+        Alert confirm = com.cryptovault.utils.DarkDialogs.alert(Alert.AlertType.CONFIRMATION);
         confirm.setTitle("Confirm trade");
         confirm.setHeaderText(q.getOrder().getType() + " — simulated trade");
         confirm.setContentText(switch (q.getOrder().getType()) {
@@ -626,7 +632,7 @@ public class TradingController implements Navigable {
     }
 
     private void showAlert(Alert.AlertType type, String title, String msg) {
-        Alert a = new Alert(type);
+        Alert a = com.cryptovault.utils.DarkDialogs.alert(type);
         a.setTitle(title);
         a.setHeaderText(null);
         a.setContentText(msg);

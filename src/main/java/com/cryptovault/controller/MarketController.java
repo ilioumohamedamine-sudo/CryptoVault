@@ -371,6 +371,13 @@ public class MarketController implements Navigable {
             renderGlobalStats(d.overview().global());
             staleBadge.setVisible(d.overview().stale());
             staleBadge.setManaged(d.overview().stale());
+            if (d.overview().stale()) {
+                staleBadge.setTooltip(new javafx.scene.control.Tooltip(
+                        "Using cached market data from "
+                                + TIME_FMT.format(d.overview().fetchedAt())));
+            } else {
+                staleBadge.setTooltip(null);
+            }
             updatedLabel.setText("Updated " + TIME_FMT.format(d.overview().fetchedAt())
                     + (d.overview().stale() ? " · cached" : ""));
 

@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 
 <?import javafx.geometry.*?>
+<?import javafx.scene.chart.*?>
 <?import javafx.scene.control.*?>
 <?import javafx.scene.layout.*?>
 
@@ -88,6 +89,12 @@
                             <Label text="Holdings" styleClass="page-subtitle" GridPane.rowIndex="3" GridPane.columnIndex="0"/>
                             <Label fx:id="pfCounts" styleClass="page-subtitle" GridPane.rowIndex="3" GridPane.columnIndex="1"/>
                         </GridPane>
+                        <LineChart fx:id="sparkChart" prefHeight="64" legendVisible="false"
+                                   animated="false" createSymbols="false">
+                            <xAxis><NumberAxis visible="false" autoRanging="false"/>
+                            </xAxis>
+                            <yAxis><NumberAxis visible="false" autoRanging="false"/></yAxis>
+                        </LineChart>
                         <Separator/>
                         <Button text="Open portfolio" styleClass="btn-secondary" maxWidth="Infinity" onAction="#goPortfolio"/>
                         <Button text="⇄  Trade crypto" styleClass="btn-secondary" maxWidth="Infinity" onAction="#goTrading"/>
