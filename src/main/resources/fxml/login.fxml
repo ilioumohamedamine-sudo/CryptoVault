@@ -66,6 +66,17 @@
                 </HBox>
 
                 <Region prefHeight="10"/>
+                <VBox styleClass="demo-credentials" spacing="6">
+                    <Label text="DEMO ACCESS" styleClass="demo-credentials-title"/>
+                    <Label text="demo@cryptovault.local · DemoPass123!" styleClass="demo-credentials-line"/>
+                    <Label text="admin@cryptovault.local · AdminPass123!" styleClass="demo-credentials-line"/>
+                    <HBox spacing="8">
+                        <Button text="Fill demo user" styleClass="btn-link" onAction="#onFillDemo"/>
+                        <Button text="Fill admin" styleClass="btn-link" onAction="#onFillAdmin"/>
+                    </HBox>
+                </VBox>
+
+                <Region prefHeight="10"/>
                 <Label text="Protected by bcrypt hashing · Role-based access control"
                        styleClass="footer-note"/>
             </VBox>

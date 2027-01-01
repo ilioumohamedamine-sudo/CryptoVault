@@ -56,6 +56,7 @@ public class MainController {
     @FXML private HBox userChip;
     @FXML private Label userAvatar;
     @FXML private Label userName;
+    @FXML private HBox tickerBox;
     @FXML private Label userRole;
 
     private final AuthService authService = new AuthServiceImpl();
@@ -85,7 +86,7 @@ public class MainController {
         }
         currentUser = SessionManager.currentUser();
 
-        userAvatar.setText(initials(currentUser.getFullName()));
+        userAvatar.setText(displayAvatar(currentUser));
         userName.setText(currentUser.getFullName());
         userRole.setText(currentUser.getRole().name());
 
@@ -94,6 +95,7 @@ public class MainController {
 
         buildSidebar();
         wireHeader();
+        startTicker();
         refreshNotifBadge();
         badgeSubscription.register();
 
@@ -150,9 +152,184 @@ public class MainController {
     }
 
     private void onNavigated(NavigationService.Page page) {
+        currentPage = page;
         pageTitle.setText(page.title);
         pageBreadcrumb.setText(page.breadcrumb);
         navItems.forEach((p, item) -> item.setActive(p == page));
+    }
+
+    private boolean isAdmin() {
+        return currentUser != null
+                && currentUser.getRole() == com.cryptovault.model.Role.ADMIN;
+    }
+
+    // ======================== GLOBAL SEARCH (Ctrl+K) =====================
+
+    private NavigationService.Page currentPage;
+    private Popup searchPopup;
+    private List<com.cryptovault.search.GlobalSearch.Result> lastResults = List.of();
+    private javafx.animation.PauseTransition searchDebounce;
+
+    private void onGlobalKey(javafx.scene.input.KeyEvent e) {
+        boolean ctrl = e.isControlDown() || e.isMetaDown();
+        if (ctrl && e.getCode() == javafx.scene.input.KeyCode.K) {
+            e.consume();
+            globalSearch.requestFocus();
+            globalSearch.selectAll();
+        } else if (ctrl && e.getCode() == javafx.scene.input.KeyCode.R) {
+            e.consume();
+            if (currentPage != null) navigationService.navigate(currentPage);
+        } else if (e.getCode() == javafx.scene.input.KeyCode.ESCAPE) {
+            if (searchPopup != null && searchPopup.isShowing()) {
+                e.consume();
+                searchPopup.hide();
+            }
+        }
+    }
+
+    private void scheduleSearch() {
+        if (searchDebounce == null) {
+            searchDebounce = new javafx.animation.PauseTransition(
+                    javafx.util.Duration.millis(200));
+            searchDebounce.setOnFinished(ev -> runSearch());
+        }
+        searchDebounce.playFromStart();
+    }
+
+    private void runSearch() {
+        String q = globalSearch.getText();
+        if (q == null || q.isBlank()) {
+            hideSearchPopup();
+            return;
+        }
+        // Page matches are instant; asset/user lookups may hit the network
+        // or DB, so they run off the FX thread.
+        List<com.cryptovault.search.GlobalSearch.Result> pageResults =
+                com.cryptovault.search.GlobalSearch.matchPages(q, currentUser.getRole());
+        javafx.concurrent.Task<List<com.cryptovault.search.GlobalSearch.Result>> task =
+                new javafx.concurrent.Task<>() {
+                    @Override protected List<com.cryptovault.search.GlobalSearch.Result> call() {
+                        List<com.cryptovault.search.GlobalSearch.Result> out =
+                                new java.util.ArrayList<>(pageResults);
+                        out.addAll(com.cryptovault.search.GlobalSearch.matchCoins(q, marketCoins()));
+                        if (isAdmin()) {
+                            out.addAll(com.cryptovault.search.GlobalSearch.matchUsers(q, adminUsers()));
+                        }
+                        return out;
+                    }
+                };
+        task.setOnSucceeded(e -> {
+            // Ignore stale results if the query changed meanwhile.
+            if (!q.equals(globalSearch.getText())) return;
+            List<com.cryptovault.search.GlobalSearch.Result> results = task.getValue();
+            lastResults = results;
+            if (results.isEmpty()) {
+                showSearchPopup(List.of(new com.cryptovault.search.GlobalSearch.Result(
+                        com.cryptovault.search.GlobalSearch.Kind.PAGE, null, null, null,
+                        "No results for \"" + q.trim() + "\"", null)));
+                return;
+            }
+            showSearchPopup(results.subList(0, Math.min(results.size(), 15)));
+        });
+        new Thread(task, "global-search").start();
+    }
+
+    private List<com.cryptovault.model.CoinMarketData> marketCoinsCache;
+    private List<com.cryptovault.model.CoinMarketData> marketCoins() {
+        if (marketCoinsCache == null) {
+            try {
+                marketCoinsCache = new com.cryptovault.service.impl.MarketServiceImpl()
+                        .getMarketOverview().coins();
+            } catch (RuntimeException ex) {
+                marketCoinsCache = List.of();
+            }
+        }
+        return marketCoinsCache;
+    }
+
+    private List<User> adminUsersCache;
+    private List<User> adminUsers() {
+        if (adminUsersCache == null) {
+            try {
+                adminUsersCache = new com.cryptovault.service.impl.AdminServiceImpl()
+                        .listUsers();
+            } catch (RuntimeException ex) {
+                adminUsersCache = List.of();
+            }
+        }
+        return adminUsersCache;
+    }
+
+    private void showSearchPopup(List<com.cryptovault.search.GlobalSearch.Result> results) {
+        VBox box = new VBox(0);
+        box.setPrefWidth(380);
+        box.setMaxHeight(380);
+        box.setStyle("-fx-background-color: #141416; -fx-background-radius: 12; "
+                + "-fx-border-color: #2C2A26; -fx-border-radius: 12; -fx-border-width: 1; "
+                + "-fx-effect: dropshadow(gaussian, rgba(0,0,0,0.6), 24, 0, 0, 10);");
+        String lastSection = null;
+        for (var r : results) {
+            String section = switch (r.kind()) {
+                case PAGE -> "PAGES";
+                case COIN -> "ASSETS";
+                case USER -> "USERS";
+            };
+            if (!section.equals(lastSection)) {
+                Label h = new Label(section);
+                h.setStyle("-fx-text-fill: #B5AA8D; -fx-font-size: 9px; -fx-font-weight: bold; "
+                        + "-fx-padding: 10 14 4 14; -fx-letter-spacing: 1.2px;");
+                box.getChildren().add(h);
+                lastSection = section;
+            }
+            if (r.page() == null && r.symbolOrGeckoId() == null && r.user() == null) {
+                Label none = new Label(r.title());
+                none.setStyle("-fx-text-fill: #9C968B; -fx-font-size: 12px; -fx-padding: 8 14 10 14;");
+                box.getChildren().add(none);
+                continue;
+            }
+            Button row = new Button();
+            row.setMaxWidth(Double.MAX_VALUE);
+            row.setAlignment(Pos.CENTER_LEFT);
+            row.setStyle("-fx-background-color: transparent; -fx-background-radius: 6; "
+                    + "-fx-padding: 7 14; -fx-cursor: hand;");
+            row.setText(r.title() + (r.subtitle() != null && !r.subtitle().isBlank()
+                    ? "   ·   " + r.subtitle() : ""));
+            row.setStyle(row.getStyle() + " -fx-text-fill: #EFE9DD; -fx-font-size: 12px;");
+            row.setOnAction(ev -> { hideSearchPopup(); activateResult(r); });
+            row.setOnMouseEntered(ev -> row.setStyle(row.getStyle()
+                    .replace("transparent", "#201D19")));
+            row.setOnMouseExited(ev -> row.setStyle(row.getStyle()
+                    .replace("#201D19", "transparent")));
+            box.getChildren().add(row);
+        }
+
+        if (searchPopup != null && searchPopup.isShowing()) searchPopup.hide();
+        searchPopup = new Popup();
+        searchPopup.setAutoHide(true);
+        searchPopup.getContent().add(box);
+        searchPopup.show(globalSearch.getScene().getWindow(),
+                globalSearch.localToScreen(0, globalSearch.getHeight() + 6).getX(),
+                globalSearch.localToScreen(0, globalSearch.getHeight() + 6).getY());
+    }
+
+    private void hideSearchPopup() {
+        if (searchPopup != null && searchPopup.isShowing()) searchPopup.hide();
+    }
+
+    private void activateFirstResult() {
+        if (!lastResults.isEmpty()) {
+            hideSearchPopup();
+            activateResult(lastResults.get(0));
+        }
+    }
+
+    private void activateResult(com.cryptovault.search.GlobalSearch.Result r) {
+        globalSearch.clear();
+        switch (r.kind()) {
+            case PAGE -> navigationService.navigate(r.page());
+            case COIN -> navigationService.navigateToCoin(r.symbolOrGeckoId());
+            case USER -> navigationService.navigate(NavigationService.Page.ADMIN_USERS);
+        }
     }
 
     @FXML
@@ -176,9 +353,14 @@ public class MainController {
     // ============================ HEADER =================================
 
     private void wireHeader() {
-        globalSearch.setOnAction(e -> {
-            // Global search routes to the market page (Phase 5 adds real filtering).
-            navigationService.navigate(NavigationService.Page.MARKET);
+        globalSearch.setPromptText("Search pages, assets" + (isAdmin() ? ", users" : "") + "…  (Ctrl+K)");
+        globalSearch.textProperty().addListener((o, a, b) -> scheduleSearch());
+        globalSearch.setOnAction(e -> activateFirstResult());
+
+        // Keyboard shortcuts once the scene is available.
+        globalSearch.sceneProperty().addListener((o, a, scene) -> {
+            if (scene != null) scene.addEventFilter(javafx.scene.input.KeyEvent.KEY_PRESSED,
+                    this::onGlobalKey);
         });
 
         notifButton.setOnAction(e -> toggleNotificationPanel());
@@ -283,6 +465,70 @@ public class MainController {
         }
     }
 
+    // ============================ TICKER ==================================
+
+    private static final String[] TICKER_SYMBOLS = {"BTC", "ETH", "SOL", "BNB", "XRP"};
+    private final Map<String, Label> tickerPrices = new HashMap<>();
+    private final Map<String, Label> tickerChanges = new HashMap<>();
+    private final com.cryptovault.service.MarketService tickerService =
+            new com.cryptovault.service.impl.MarketServiceImpl();
+
+    private void startTicker() {
+        if (tickerBox == null) return;
+        for (String sym : TICKER_SYMBOLS) {
+            Label symL = new Label(sym);
+            symL.setStyle("-fx-text-fill: #B5AA8D; -fx-font-size: 10px; -fx-font-weight: bold;");
+            Label priceL = new Label("—");
+            priceL.setStyle("-fx-text-fill: #F4EFE6; -fx-font-size: 11px; -fx-font-weight: bold;");
+            Label chgL = new Label("—");
+            chgL.setStyle("-fx-font-size: 10px;");
+            tickerPrices.put(sym, priceL);
+            tickerChanges.put(sym, chgL);
+            HBox item = new HBox(6, symL, priceL, chgL);
+            item.setAlignment(Pos.CENTER_LEFT);
+            tickerBox.getChildren().add(item);
+        }
+        javafx.animation.Timeline timeline = new javafx.animation.Timeline(
+                new javafx.animation.KeyFrame(javafx.util.Duration.seconds(5), e -> refreshTicker()));
+        timeline.setCycleCount(javafx.animation.Timeline.INDEFINITE);
+        timeline.play();
+        refreshTicker();
+    }
+
+    private void refreshTicker() {
+        javafx.concurrent.Task<java.util.Map<String, com.cryptovault.model.CoinPrice>> task =
+                new javafx.concurrent.Task<>() {
+                    @Override protected java.util.Map<String, com.cryptovault.model.CoinPrice> call() {
+                        try {
+                            return tickerService.getPrices(List.of(TICKER_SYMBOLS));
+                        } catch (RuntimeException ex) {
+                            return java.util.Map.of();
+                        }
+                    }
+                };
+        task.setOnSucceeded(e -> {
+            var prices = task.getValue();
+            java.text.NumberFormat usd = java.text.NumberFormat.getCurrencyInstance(java.util.Locale.US);
+            for (String sym : TICKER_SYMBOLS) {
+                var p = prices.get(sym);
+                Label priceL = tickerPrices.get(sym);
+                Label chgL = tickerChanges.get(sym);
+                if (p == null || p.priceUsd() == null) {
+                    priceL.setText("—"); chgL.setText("—");
+                    continue;
+                }
+                priceL.setText(usd.format(p.priceUsd()));
+                if (p.change24hPct() != null) {
+                    double chg = p.change24hPct().doubleValue();
+                    chgL.setText(String.format(java.util.Locale.US, "%+.1f%%", chg));
+                    chgL.setStyle("-fx-font-size: 10px; -fx-text-fill: "
+                            + (chg >= 0 ? "#5FBF8F" : "#E5786D") + ";");
+                }
+            }
+        });
+        new Thread(task, "ticker-refresh").start();
+    }
+
     // ============================ USER MENU ===============================
 
     private Popup userMenuPopup;
@@ -362,6 +608,13 @@ public class MainController {
         } catch (IOException e) {
             throw new IllegalStateException("Cannot return to login screen", e);
         }
+    }
+
+    /** Emoji avatar when set, otherwise initials. */
+    private String displayAvatar(User u) {
+        String av = u.getAvatarUrl();
+        if (av != null && av.codePoints().anyMatch(cp -> cp > 0x2000)) return av;
+        return initials(u.getFullName());
     }
 
     private String initials(String name) {

@@ -36,6 +36,7 @@
 
     <!-- ============================= TOP ================================= -->
     <top>
+        <VBox spacing="0">
         <HBox styleClass="top-header" spacing="16" alignment="CENTER_LEFT">
             <VBox spacing="0">
                 <Label fx:id="pageTitle" text="Dashboard" styleClass="header-title"/>
@@ -62,6 +63,12 @@
                 </VBox>
             </HBox>
         </HBox>
+
+        <!-- Live market ticker (demo refresh) -->
+        <HBox fx:id="tickerBox" styleClass="ticker-bar" spacing="18" alignment="CENTER_LEFT">
+            <Label text="MARKET" styleClass="ticker-label"/>
+        </HBox>
+        </VBox>
     </top>
 
     <!-- ============================ CONTENT ============================ -->

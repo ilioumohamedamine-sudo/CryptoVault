@@ -102,7 +102,31 @@ public class LoginController {
 
     @FXML
     private void onForgotPassword() {
-        showInfo("Password reset is not available in this demo build. Contact your administrator.");
+        showInfo("Password reset is not available in this demo build. "
+                + "Contact your administrator or use the demo credentials below.");
+    }
+
+    @FXML
+    private void onFillDemo() {
+        emailField.setText("demo@cryptovault.local");
+        setPassword("DemoPass123!");
+        passwordField.requestFocus();
+    }
+
+    @FXML
+    private void onFillAdmin() {
+        emailField.setText("admin@cryptovault.local");
+        setPassword("AdminPass123!");
+        passwordField.requestFocus();
+    }
+
+    private void setPassword(String value) {
+        if (passwordVisible) {
+            plainPasswordField.setText(value);
+        } else {
+            passwordField.setText(value);
+        }
+        hideError();
     }
 
     private void togglePasswordVisibility() {

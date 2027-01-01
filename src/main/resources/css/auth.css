@@ -210,3 +210,24 @@
     -fx-font-size: 11px;
     -fx-text-fill: #716B5E;
 }
+
+/* Demo credentials quick-access box */
+.demo-credentials {
+    -fx-background-color: rgba(212,175,106,0.06);
+    -fx-background-radius: 10;
+    -fx-border-color: rgba(212,175,106,0.25);
+    -fx-border-radius: 10;
+    -fx-border-width: 1;
+    -fx-padding: 10 14;
+}
+.demo-credentials-title {
+    -fx-font-size: 9px;
+    -fx-font-weight: bold;
+    -fx-text-fill: #B5AA8D;
+    -fx-letter-spacing: 1.5px;
+}
+.demo-credentials-line {
+    -fx-font-size: 11px;
+    -fx-text-fill: #9C968B;
+    -fx-font-family: "Consolas", monospace;
+}
