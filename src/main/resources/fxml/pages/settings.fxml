@@ -30,7 +30,7 @@
                     <Separator/>
                     <HBox spacing="10">
                         <Button text="Sign out" styleClass="btn-danger" onAction="#onLogout"/>
-                        <Label text="Ends this session immediately." style="-fx-text-fill: #7A7367; -fx-font-size: 12px; -fx-alignment: center-left;"/>
+                        <Label text="Ends this session immediately." style="-fx-text-fill: #8B8577; -fx-font-size: 12px; -fx-alignment: center-left;"/>
                     </HBox>
                 </VBox>
 
@@ -40,7 +40,7 @@
                     <Label text="Display currency, theme and notification preferences will be configurable here."
                            style="-fx-text-fill: #9C968B; -fx-font-size: 13px; -fx-wrap-text: true;"/>
                     <Label text="Theme: CryptoVault Dark (locked for this release)"
-                           style="-fx-text-fill: #7A7367; -fx-font-size: 12px;"/>
+                           style="-fx-text-fill: #8B8577; -fx-font-size: 12px;"/>
                 </VBox>
 
                 <!-- Security card -->

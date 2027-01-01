@@ -301,7 +301,7 @@ public class MainController {
         Label header = new Label(currentUser.getFullName());
         header.setStyle("-fx-font-weight: bold; -fx-text-fill: #F4EFE6; -fx-font-size: 13px; -fx-padding: 8 14 2 14;");
         Label sub = new Label(currentUser.getEmail());
-        sub.setStyle("-fx-text-fill: #7A7367; -fx-font-size: 11px; -fx-padding: 0 14 8 14;");
+        sub.setStyle("-fx-text-fill: #8B8577; -fx-font-size: 11px; -fx-padding: 0 14 8 14;");
         menu.getChildren().addAll(header, sub, new Separator());
 
         menu.getChildren().add(menuItem("◉  Profile", () -> {

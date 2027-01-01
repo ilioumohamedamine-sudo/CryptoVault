@@ -5,6 +5,8 @@ import com.cryptovault.model.AnalyticsHoldingRow;
 import com.cryptovault.model.CoinPrice;
 import com.cryptovault.model.PortfolioSnapshot;
 import com.cryptovault.model.PricePoint;
+import com.cryptovault.model.StressScenario;
+import com.cryptovault.model.StressTestResult;
 
 import java.math.BigDecimal;
 import java.math.RoundingMode;
@@ -315,6 +317,37 @@ public final class PortfolioAnalyticsCalculator {
         }).average().orElse(0);
         return BigDecimal.valueOf(Math.sqrt(var) * 100)
                 .setScale(PCT, RoundingMode.HALF_UP);
+    }
+
+    // ============================ STRESS TEST =============================
+
+    /** Decline scenarios applied to crypto holdings (USD cash is untouched). */
+    private static final List<BigDecimal> STRESS_DROPS =
+            List.of(new BigDecimal("10"), new BigDecimal("30"), new BigDecimal("50"));
+
+    /**
+     * Hypothetical stress test — pure math, no I/O.
+     *
+     * <p>Formula per scenario with drop {@code s}:
+     * {@code V = cash + crypto × (1 − s/100)} and
+     * {@code loss = current − V = crypto × s/100}.
+     * USD cash is never shocked; unpriced/empty inputs degrade to zero.
+     */
+    public static StressTestResult stressTest(BigDecimal cashUsd, BigDecimal cryptoUsd) {
+        BigDecimal cash = nz(cashUsd).setScale(MONEY, RoundingMode.HALF_UP);
+        BigDecimal crypto = nz(cryptoUsd).setScale(MONEY, RoundingMode.HALF_UP);
+        BigDecimal current = cash.add(crypto);
+
+        List<StressScenario> scenarios = new ArrayList<>(STRESS_DROPS.size());
+        for (BigDecimal drop : STRESS_DROPS) {
+            BigDecimal shockedCrypto = crypto
+                    .multiply(BigDecimal.ONE.subtract(drop.movePointLeft(2)))
+                    .setScale(MONEY, RoundingMode.HALF_UP);
+            BigDecimal scenarioValue = cash.add(shockedCrypto);
+            scenarios.add(new StressScenario(drop, scenarioValue,
+                    current.subtract(scenarioValue).setScale(MONEY, RoundingMode.HALF_UP)));
+        }
+        return new StressTestResult(current, cash, crypto, List.copyOf(scenarios));
     }
 
     private static BigDecimal nz(BigDecimal v) {

@@ -3,6 +3,7 @@ package com.cryptovault.service;
 import com.cryptovault.model.PortfolioAnalytics;
 import com.cryptovault.model.PortfolioSnapshot;
 import com.cryptovault.model.PricePoint;
+import com.cryptovault.model.StressTestResult;
 
 import java.time.LocalDateTime;
 import java.util.List;
@@ -33,4 +34,11 @@ public interface PortfolioAnalyticsService {
 
     /** BTC price_history series for benchmark charting over the same window. */
     List<PricePoint> btcSeries(LocalDateTime from, LocalDateTime to);
+
+    /**
+     * Hypothetical -10%/-30%/-50% crypto crash scenarios. Read-only:
+     * performs no trades, writes no snapshots, transactions or
+     * notifications. USD cash is unchanged by every scenario.
+     */
+    StressTestResult stressTest();
 }

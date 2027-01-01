@@ -13,6 +13,7 @@ import com.cryptovault.model.CoinPrice;
 import com.cryptovault.model.PortfolioAnalytics;
 import com.cryptovault.model.PortfolioSnapshot;
 import com.cryptovault.model.PricePoint;
+import com.cryptovault.model.StressTestResult;
 import com.cryptovault.security.Authorization;
 import com.cryptovault.security.SessionManager;
 import com.cryptovault.service.MarketService;
@@ -353,6 +354,33 @@ public class PortfolioAnalyticsServiceImpl implements PortfolioAnalyticsService 
             return sampled;
         }
         return out;
+    }
+
+    @Override
+    public StressTestResult stressTest() {
+        long userId = currentUserId();
+        List<AnalyticsHoldingRow> rows = analyticsDAO.findHoldingRowsByUser(userId);
+        List<String> symbols = rows.stream().map(AnalyticsHoldingRow::getSymbol)
+                .filter(s -> s != null).distinct().toList();
+        Map<String, CoinPrice> prices = fetchPrices(symbols);
+
+        // Same valuation rule as recordSnapshot: live price when available,
+        // cost basis for unpriced holdings. USD cash is isolated so the
+        // scenarios can leave it unchanged.
+        BigDecimal cash = BigDecimal.ZERO;
+        BigDecimal crypto = BigDecimal.ZERO;
+        for (AnalyticsHoldingRow r : rows) {
+            CoinPrice p = prices.get(r.getSymbol() != null ? r.getSymbol().toUpperCase() : "");
+            BigDecimal value;
+            if (p != null && p.priceUsd() != null && p.priceUsd().signum() > 0) {
+                value = r.getQuantity().multiply(p.priceUsd());
+            } else {
+                value = r.getTotalInvested() != null ? r.getTotalInvested() : BigDecimal.ZERO;
+            }
+            if (PortfolioAnalyticsCalculator.isCash(r.getSymbol())) cash = cash.add(value);
+            else crypto = crypto.add(value);
+        }
+        return PortfolioAnalyticsCalculator.stressTest(cash, crypto);
     }
 
     // ============================ HELPERS ==================================

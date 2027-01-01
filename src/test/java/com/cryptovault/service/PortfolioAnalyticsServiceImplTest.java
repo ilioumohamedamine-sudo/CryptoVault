@@ -539,5 +539,59 @@ class PortfolioAnalyticsServiceImplTest {
                 () -> analytics.getAnalytics());
         assertThrows(com.cryptovault.security.NotAuthenticatedException.class,
                 () -> analytics.recordSnapshot());
+        assertThrows(com.cryptovault.security.NotAuthenticatedException.class,
+                () -> analytics.stressTest());
+    }
+
+    // ============================ STRESS TEST =============================
+
+    @Test
+    void stressTestShocksOnlyCryptoKeepsUsd() throws Exception {
+        freshMarket();
+        registerAndLogin("stress");
+        long w = mainWalletId();
+        seedAsset(w, "BTC", "0.1", "4000");  // 0.1 × 50000 = 5000 crypto value
+        // registration left ~6000 USD? No — starting $10,000 all in USD;
+        // seedAsset adds BTC on top, so cash stays 10000, crypto 5000.
+        var r = analytics.stressTest();
+
+        assertEquals(0, new BigDecimal("15000").compareTo(r.currentValueUsd()));
+        assertEquals(0, new BigDecimal("10000").compareTo(r.cashValueUsd()));
+        assertEquals(0, new BigDecimal("5000").compareTo(r.cryptoValueUsd()));
+        assertEquals(3, r.scenarios().size());
+        // -50%: crypto halves → 2500 loss, value 12500
+        var s50 = r.scenarios().get(2);
+        assertEquals(0, new BigDecimal("12500").compareTo(s50.scenarioValueUsd()));
+        assertEquals(0, new BigDecimal("2500").compareTo(s50.estimatedLossUsd()));
+    }
+
+    @Test
+    void stressTestCashOnlyPortfolioLossIsZero() {
+        freshMarket();
+        registerAndLogin("stresscash");
+        var r = analytics.stressTest();
+        assertEquals(0, new BigDecimal("10000").compareTo(r.cashValueUsd()));
+        assertEquals(0, BigDecimal.ZERO.compareTo(r.cryptoValueUsd()));
+        for (var s : r.scenarios()) {
+            assertEquals(0, new BigDecimal("10000").compareTo(s.scenarioValueUsd()));
+            assertEquals(0, BigDecimal.ZERO.compareTo(s.estimatedLossUsd()));
+        }
+    }
+
+    @Test
+    void stressTestIsReadOnly() throws Exception {
+        freshMarket();
+        registerAndLogin("stressro");
+        long w = mainWalletId();
+        seedAsset(w, "BTC", "0.1", "4000");
+
+        long snapshotsBefore = analytics.snapshotHistory().size();
+        long txBefore = txDAO.countByUser(SessionManager.currentUser().getId());
+
+        analytics.stressTest();
+        analytics.stressTest();
+
+        assertEquals(snapshotsBefore, analytics.snapshotHistory().size());
+        assertEquals(txBefore, txDAO.countByUser(SessionManager.currentUser().getId()));
     }
 }

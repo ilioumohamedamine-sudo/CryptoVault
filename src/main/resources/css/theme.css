@@ -42,7 +42,7 @@
 .sidebar-section-label {
     -fx-font-size: 10px;
     -fx-font-weight: bold;
-    -fx-text-fill: #7A7367;
+    -fx-text-fill: #8B8577;
     -fx-padding: 0 0 6 4;
 }
 
@@ -599,7 +599,7 @@
     -fx-border-radius: 10;
     -fx-border-width: 1;
     -fx-text-fill: #F4EFE6;
-    -fx-prompt-text-fill: #7A7367;
+    -fx-prompt-text-fill: #8B8577;
     -fx-font-size: 13px;
     -fx-padding: 8 12;
 }
@@ -616,7 +616,7 @@
 }
 .combo-box:disabled .text,
 .combo-box:disabled .text-input {
-    -fx-text-fill: #7A7367;
+    -fx-text-fill: #8B8577;
 }
 /* Non-editable ComboBoxes render the selected value through the button
    ListCell — without this it stays dark-on-dark. */
@@ -624,7 +624,7 @@
     -fx-text-fill: #F4EFE6;
 }
 .combo-box:disabled > .list-cell {
-    -fx-text-fill: #7A7367;
+    -fx-text-fill: #8B8577;
 }
 .combo-box .arrow-button .arrow {
     -fx-background-color: #9C968B;

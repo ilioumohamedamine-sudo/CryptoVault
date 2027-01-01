@@ -302,4 +302,66 @@ class PortfolioAnalyticsCalculatorTest {
         assertEquals(0, new BigDecimal("50000").compareTo(aligned[1][0].portfolioValueUsd()));
         assertEquals(0, new BigDecimal("60000").compareTo(aligned[1][1].portfolioValueUsd()));
     }
+
+    // ============================ STRESS TEST =============================
+
+    @Test
+    void stressTestMixedPortfolio() {
+        // $4,000 cash + $6,000 crypto = $10,000 current.
+        var r = PortfolioAnalyticsCalculator.stressTest(
+                new BigDecimal("4000"), new BigDecimal("6000"));
+
+        assertEquals(0, new BigDecimal("10000").compareTo(r.currentValueUsd()));
+        assertEquals(0, new BigDecimal("4000").compareTo(r.cashValueUsd()));
+        assertEquals(0, new BigDecimal("6000").compareTo(r.cryptoValueUsd()));
+        assertEquals(3, r.scenarios().size());
+
+        // -10%: crypto 6000 → 5400, value 9400, loss 600
+        assertEquals(0, new BigDecimal("10").compareTo(r.scenarios().get(0).dropPct()));
+        assertEquals(0, new BigDecimal("9400").compareTo(r.scenarios().get(0).scenarioValueUsd()));
+        assertEquals(0, new BigDecimal("600").compareTo(r.scenarios().get(0).estimatedLossUsd()));
+
+        // -30%: crypto 6000 → 4200, value 8200, loss 1800
+        assertEquals(0, new BigDecimal("8200").compareTo(r.scenarios().get(1).scenarioValueUsd()));
+        assertEquals(0, new BigDecimal("1800").compareTo(r.scenarios().get(1).estimatedLossUsd()));
+
+        // -50%: crypto 6000 → 3000, value 7000, loss 3000
+        assertEquals(0, new BigDecimal("7000").compareTo(r.scenarios().get(2).scenarioValueUsd()));
+        assertEquals(0, new BigDecimal("3000").compareTo(r.scenarios().get(2).estimatedLossUsd()));
+    }
+
+    @Test
+    void stressTestCashOnlyPortfolioIsUnchanged() {
+        var r = PortfolioAnalyticsCalculator.stressTest(
+                new BigDecimal("10000"), BigDecimal.ZERO);
+        for (var s : r.scenarios()) {
+            assertEquals(0, new BigDecimal("10000").compareTo(s.scenarioValueUsd()));
+            assertEquals(0, BigDecimal.ZERO.compareTo(s.estimatedLossUsd()));
+        }
+    }
+
+    @Test
+    void stressTestEmptyPortfolio() {
+        var r = PortfolioAnalyticsCalculator.stressTest(null, null);
+        assertEquals(0, BigDecimal.ZERO.compareTo(r.currentValueUsd()));
+        assertEquals(3, r.scenarios().size());
+        for (var s : r.scenarios()) {
+            assertEquals(0, BigDecimal.ZERO.compareTo(s.scenarioValueUsd()));
+            assertEquals(0, BigDecimal.ZERO.compareTo(s.estimatedLossUsd()));
+        }
+    }
+
+    @Test
+    void stressTestCryptoOnlyAndPrecision() {
+        // Odd amounts exercise HALF_UP rounding at scale 8.
+        var r = PortfolioAnalyticsCalculator.stressTest(
+                BigDecimal.ZERO, new BigDecimal("333.33333333"));
+        var s10 = r.scenarios().get(0);
+        // 333.33333333 × 0.9 = 299.999999997 → 300.00000000 (scale 8 HALF_UP)
+        assertEquals(0, new BigDecimal("300.00000000")
+                .compareTo(s10.scenarioValueUsd()));
+        // loss = 333.33333333 − 300 = 33.33333333
+        assertEquals(0, new BigDecimal("33.33333333")
+                .compareTo(s10.estimatedLossUsd()));
+    }
 }

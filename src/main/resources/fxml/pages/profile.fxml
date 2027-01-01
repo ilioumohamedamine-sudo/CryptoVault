@@ -41,7 +41,7 @@
                 <!-- Security card -->
                 <VBox spacing="14" styleClass="card card-padding" prefWidth="380">
                     <Label text="Change password" styleClass="section-title"/>
-                    <Label text="Use at least 8 characters with letters and digits." style="-fx-font-size: 12px; -fx-text-fill: #7A7367;"/>
+                    <Label text="Use at least 8 characters with letters and digits." style="-fx-font-size: 12px; -fx-text-fill: #8B8577;"/>
 
                     <Label text="CURRENT PASSWORD" styleClass="field-label"/>
                     <PasswordField fx:id="currentPw" promptText="••••••••"/>

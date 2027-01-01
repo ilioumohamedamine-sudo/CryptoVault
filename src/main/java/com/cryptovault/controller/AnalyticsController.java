@@ -5,6 +5,7 @@ import com.cryptovault.model.InvestmentGoal;
 import com.cryptovault.model.PortfolioAnalytics;
 import com.cryptovault.model.PortfolioSnapshot;
 import com.cryptovault.model.PricePoint;
+import com.cryptovault.model.StressScenario;
 import com.cryptovault.navigation.Navigable;
 import com.cryptovault.navigation.NavigationService;
 import com.cryptovault.service.InvestmentGoalService;
@@ -87,6 +88,12 @@ public class AnalyticsController implements Navigable {
     @FXML private Label riskConcentration, riskStable, riskCash;
     @FXML private Label riskDiversification, riskVolatility, riskNote;
 
+    // stress test (hypothetical, read-only)
+    @FXML private Label stressCurrent, stressCash, stressCrypto, stressNote;
+    @FXML private Label stressM10Value, stressM10Loss;
+    @FXML private Label stressM30Value, stressM30Loss;
+    @FXML private Label stressM50Value, stressM50Loss;
+
     // goals + snapshots
     @FXML private VBox goalsBox;
     @FXML private Label goalsEmpty;
@@ -104,6 +111,7 @@ public class AnalyticsController implements Navigable {
     private final InvestmentGoalService goalService = new InvestmentGoalServiceImpl();
     private NavigationService navigation;
     private PortfolioAnalytics analytics;
+    private com.cryptovault.model.StressTestResult stress;
 
     private static final NumberFormat USD_FMT = NumberFormat.getCurrencyInstance(Locale.US);
     private static final DateTimeFormatter DT =
@@ -200,6 +208,7 @@ public class AnalyticsController implements Navigable {
             @Override protected Void call() {
                 analyticsService.ensureRecentSnapshot();
                 analytics = analyticsService.getAnalytics();
+                stress = analyticsService.stressTest();
                 return null;
             }
         };
@@ -208,6 +217,7 @@ public class AnalyticsController implements Navigable {
             renderBenchmark();
             renderPl();
             renderRisk();
+            renderStress();
             renderAllocation();
             loadPerformance();
             loadSnapshots();
@@ -349,6 +359,28 @@ public class AnalyticsController implements Navigable {
         riskNote.setText("Diversification = normalized Herfindahl index inverse (100 = perfectly "
                 + "balanced). Volatility = stdev of period returns over 30d price history; N/A when "
                 + "history is insufficient. Indicators describe past data only — no price prediction.");
+    }
+
+    private void renderStress() {
+        if (stress == null) return;
+        stressCurrent.setText(usd(stress.currentValueUsd()));
+        stressCash.setText(usd(stress.cashValueUsd()));
+        stressCrypto.setText(usd(stress.cryptoValueUsd()));
+        List<StressScenario> s = stress.scenarios();
+        if (s.size() == 3) {
+            setStressRow(s.get(0), stressM10Value, stressM10Loss);
+            setStressRow(s.get(1), stressM30Value, stressM30Loss);
+            setStressRow(s.get(2), stressM50Value, stressM50Loss);
+        }
+        stressNote.setText("Hypothetical scenario only — applies a uniform drop to all "
+                + "crypto holdings at current prices. USD cash is unchanged. "
+                + "No trades, snapshots or notifications are created.");
+    }
+
+    private void setStressRow(StressScenario s, Label value, Label loss) {
+        value.setText(usd(s.scenarioValueUsd()));
+        loss.setText("−" + usd(s.estimatedLossUsd().abs()));
+        loss.setStyle("-fx-text-fill:#E5786D;");
     }
 
     private void renderAllocation() {

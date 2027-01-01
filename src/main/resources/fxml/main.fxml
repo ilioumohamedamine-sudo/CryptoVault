@@ -20,7 +20,7 @@
                     <Region HBox.hgrow="ALWAYS"/>
                     <Button fx:id="collapseBtn" text="«" styleClass="sidebar-collapse"/>
                 </HBox>
-                <Label fx:id="sidebarTagline" text="PREMIUM PORTFOLIO" style="-fx-font-size: 9px; -fx-font-weight: bold; -fx-text-fill: #5C574E; -fx-padding: 0 0 0 4;"/>
+                <Label fx:id="sidebarTagline" text="PREMIUM PORTFOLIO" style="-fx-font-size: 9px; -fx-font-weight: bold; -fx-text-fill: #716B5E; -fx-padding: 0 0 0 4;"/>
             </VBox>
 
             <ScrollPane fitToWidth="true" style="-fx-background: transparent; -fx-background-color: transparent;" VBox.vgrow="ALWAYS">
@@ -28,8 +28,8 @@
             </ScrollPane>
 
             <VBox styleClass="sidebar-footer">
-                <Label text="DEMO ENVIRONMENT" style="-fx-font-size: 9px; -fx-font-weight: bold; -fx-text-fill: #7A7367;"/>
-                <Label text="No real funds are held or transacted." style="-fx-font-size: 10px; -fx-text-fill: #5C574E; -fx-wrap-text: true;"/>
+                <Label text="DEMO ENVIRONMENT" style="-fx-font-size: 9px; -fx-font-weight: bold; -fx-text-fill: #8B8577;"/>
+                <Label text="No real funds are held or transacted." style="-fx-font-size: 10px; -fx-text-fill: #716B5E; -fx-wrap-text: true;"/>
             </VBox>
         </VBox>
     </left>
