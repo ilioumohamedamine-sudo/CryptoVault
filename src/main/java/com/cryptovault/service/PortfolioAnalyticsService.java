@@ -36,6 +36,13 @@ public interface PortfolioAnalyticsService {
     List<PricePoint> btcSeries(LocalDateTime from, LocalDateTime to);
 
     /**
+     * Benchmark series for the selected comparator over [from, to].
+     * {@code key} is "BTC" or "ETH" (real price_history) or "SP500"
+     * (deterministic simulated series — no external data in demo mode).
+     */
+    List<PricePoint> benchmarkSeries(String key, LocalDateTime from, LocalDateTime to);
+
+    /**
      * Hypothetical -10%/-30%/-50% crypto crash scenarios. Read-only:
      * performs no trades, writes no snapshots, transactions or
      * notifications. USD cash is unchanged by every scenario.

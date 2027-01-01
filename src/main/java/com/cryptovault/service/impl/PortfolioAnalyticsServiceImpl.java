@@ -337,7 +337,16 @@ public class PortfolioAnalyticsServiceImpl implements PortfolioAnalyticsService 
 
     @Override
     public List<PricePoint> btcSeries(LocalDateTime from, LocalDateTime to) {
-        List<double[]> raw = analyticsDAO.priceSeriesBySymbol("BTC", from, to);
+        return benchmarkSeries("BTC", from, to);
+    }
+
+    @Override
+    public List<PricePoint> benchmarkSeries(String key, LocalDateTime from, LocalDateTime to) {
+        if ("SP500".equalsIgnoreCase(key)) {
+            return sp500Series(from, to);
+        }
+        String symbol = key == null || key.isBlank() ? "BTC" : key.toUpperCase(java.util.Locale.ROOT);
+        List<double[]> raw = analyticsDAO.priceSeriesBySymbol(symbol, from, to);
         List<PricePoint> out = new ArrayList<>(raw.size());
         for (double[] p : raw) {
             out.add(new PricePoint(java.time.Instant.ofEpochMilli((long) p[0]),
@@ -352,6 +361,32 @@ public class PortfolioAnalyticsServiceImpl implements PortfolioAnalyticsService 
             }
             sampled.add(out.get(out.size() - 1));
             return sampled;
+        }
+        return out;
+    }
+
+    /**
+     * Deterministic simulated S&P 500 series — gentle upward drift with
+     * sinusoidal noise, seeded by the window so the same range always
+     * produces the same curve. Clearly a demo stand-in: the app has no
+     * equities data feed.
+     */
+    private List<PricePoint> sp500Series(LocalDateTime from, LocalDateTime to) {
+        long spanMillis = Math.max(1, java.time.Duration.between(from, to).toMillis());
+        int n = (int) Math.min(120, Math.max(2, spanMillis / java.time.Duration.ofHours(12).toMillis()));
+        List<PricePoint> out = new ArrayList<>(n);
+        double base = 5800.0;
+        for (int i = 0; i < n; i++) {
+            double frac = (double) i / (n - 1);
+            long ts = from.atZone(java.time.ZoneId.systemDefault()).toInstant().toEpochMilli()
+                    + (long) (frac * spanMillis);
+            // drift ~ +8%/yr equivalent over the window + smooth noise
+            double drift = frac * 0.08;
+            double noise = 0.035 * Math.sin(frac * Math.PI * 6.0 + 1.7)
+                    + 0.02 * Math.sin(frac * Math.PI * 17.0);
+            double price = base * (1.0 + drift + noise);
+            out.add(new PricePoint(java.time.Instant.ofEpochMilli(ts),
+                    BigDecimal.valueOf(price).setScale(2, java.math.RoundingMode.HALF_UP)));
         }
         return out;
     }

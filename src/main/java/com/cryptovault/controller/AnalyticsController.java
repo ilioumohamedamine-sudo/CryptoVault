@@ -71,6 +71,9 @@ public class AnalyticsController implements Navigable {
 
     // benchmark
     @FXML private Label bmPf, bmBtc, bmDiff, bmWindow, bmNote;
+    @FXML private ComboBox<String> benchmarkBox;
+    @FXML private Label bmBtcLabel;
+    @FXML private Button exportSnapBtn;
 
     // allocation
     @FXML private ComboBox<String> allocModeBox;
@@ -136,6 +139,13 @@ public class AnalyticsController implements Navigable {
         allocModeBox.getSelectionModel().select("Crypto");
         allocModeBox.valueProperty().addListener((o, a, b) -> renderAllocation());
         periodGroup.selectedToggleProperty().addListener((o, a, b) -> loadPerformance());
+        benchmarkBox.getItems().setAll("BTC", "ETH", "S&P 500");
+        benchmarkBox.getSelectionModel().select("BTC");
+        benchmarkBox.valueProperty().addListener((o, a, b) -> {
+            bmBtcLabel.setText(benchmarkKey() + " return");
+            loadPerformance();
+        });
+        bmBtcLabel.setText("BTC return");
         bindWrapLengths();
         loadAll();
     }
@@ -253,7 +263,7 @@ public class AnalyticsController implements Navigable {
             @Override protected ChartData call() {
                 return new ChartData(
                         analyticsService.portfolioSeries(f, to),
-                        analyticsService.btcSeries(f, to));
+                        analyticsService.benchmarkSeries(benchmarkKey(), f, to));
             }
         };
         task.setOnSucceeded(e -> {
@@ -292,14 +302,23 @@ public class AnalyticsController implements Navigable {
                     : "N/A");
             bmWindow.setText(from.format(DateTimeFormatter.ofPattern("MMM d", Locale.US)) + " → "
                     + to.format(DateTimeFormatter.ofPattern("MMM d, yyyy", Locale.US)));
-            bmNote.setText("Portfolio vs BTC over the selected window "
-                    + "(" + periodLabel() + ") — same start/end for both series.");
+            bmNote.setText("Portfolio vs " + ("SP500".equals(benchmarkKey())
+                            ? "S&P 500 (simulated)" : benchmarkKey())
+                    + " over the selected window (" + periodLabel()
+                    + ") — same start/end for both series.");
         } else {
             bmPf.setText("N/A"); bmBtc.setText("N/A"); bmDiff.setText("N/A");
             bmWindow.setText(periodLabel() + " window");
             bmNote.setText("Not enough snapshot/BTC history in this window — "
                     + "try a longer period or ALL.");
         }
+    }
+
+    /** Benchmark selector → series key ("S&P 500" maps to the simulated SP500). */
+    private String benchmarkKey() {
+        String v = benchmarkBox != null ? benchmarkBox.getValue() : null;
+        if (v == null) return "BTC";
+        return v.startsWith("S&P") ? "SP500" : v;
     }
 
     private String periodLabel() {
@@ -509,7 +528,7 @@ public class AnalyticsController implements Navigable {
 
         if (btc.size() >= 2) {
             XYChart.Series<Number, Number> btcSeries = new XYChart.Series<>();
-            btcSeries.setName("BTC");
+            btcSeries.setName("S&P500".equals(benchmarkKey()) ? "S&P 500 (sim.)" : benchmarkKey());
             BigDecimal bbase = btc.get(0).portfolioValueUsd();
             for (PricePoint p : btc) {
                 double norm = bbase.signum() > 0
@@ -542,6 +561,31 @@ public class AnalyticsController implements Navigable {
         long target = Math.max(1, spanMillis / 8);
         for (long u : units) if (u >= target) return u;
         return spanMillis / 6.0;
+    }
+
+    /** Export snapshot history to CSV. */
+    @FXML
+    private void onExportSnapshots() {
+        javafx.stage.FileChooser fc = new javafx.stage.FileChooser();
+        fc.setTitle("Export snapshot history");
+        fc.setInitialFileName("cryptovault-snapshots-" + java.time.LocalDate.now() + ".csv");
+        fc.getExtensionFilters().add(new javafx.stage.FileChooser.ExtensionFilter(
+                "CSV files", "*.csv"));
+        java.io.File file = fc.showSaveDialog(scrollPane.getScene().getWindow());
+        if (file == null) return;
+        try (java.io.PrintWriter w = new java.io.PrintWriter(
+                new java.io.OutputStreamWriter(new java.io.FileOutputStream(file),
+                        java.nio.charset.StandardCharsets.UTF_8))) {
+            w.println("recorded_at,total_value_usd,invested_usd,asset_count");
+            DateTimeFormatter fmt = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss", Locale.US);
+            for (PortfolioSnapshot s : snapTable.getItems()) {
+                w.println((s.getRecordedAt() != null ? s.getRecordedAt().format(fmt) : "") + ","
+                        + s.getTotalValueUsd() + "," + s.getInvestedUsd() + ","
+                        + s.getAssetCount());
+            }
+        } catch (java.io.IOException ex) {
+            showAlert("Export failed", "Could not write CSV: " + ex.getMessage());
+        }
     }
 
     private void loadSnapshots() {
@@ -601,7 +645,7 @@ public class AnalyticsController implements Navigable {
         Button del = new Button("Delete");
         del.getStyleClass().add("btn-secondary");
         del.setOnAction(e -> {
-            Alert confirm = new Alert(Alert.AlertType.CONFIRMATION);
+            Alert confirm = com.cryptovault.utils.DarkDialogs.alert(Alert.AlertType.CONFIRMATION);
             confirm.setTitle("Delete goal");
             confirm.setHeaderText(null);
             confirm.setContentText("Delete goal '" + g.getName() + "'?");
@@ -728,7 +772,7 @@ public class AnalyticsController implements Navigable {
     }
 
     private void showAlert(String title, String msg) {
-        Alert a = new Alert(Alert.AlertType.WARNING);
+        Alert a = com.cryptovault.utils.DarkDialogs.alert(Alert.AlertType.WARNING);
         a.setTitle(title);
         a.setHeaderText(null);
         a.setContentText(msg);
