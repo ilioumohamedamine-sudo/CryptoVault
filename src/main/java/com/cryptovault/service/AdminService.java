@@ -39,4 +39,18 @@ public interface AdminService {
      * Admin accounts and the actor's own account cannot be modified here.
      */
     void setUserStatus(long userId, UserStatus status);
+
+    /**
+     * Reset a user's password to a generated temporary password.
+     * Returns the temporary password — shown to the admin once, never stored.
+     * Same guards as {@link #setUserStatus}: admin accounts and the actor's
+     * own account cannot be modified here.
+     */
+    String resetUserPassword(long userId);
+
+    /**
+     * Update a user's display name (admin). Same modification guards as
+     * {@link #setUserStatus}.
+     */
+    void updateUserFullName(long userId, String fullName);
 }

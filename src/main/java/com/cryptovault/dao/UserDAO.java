@@ -28,6 +28,12 @@ public interface UserDAO {
 
     void updatePasswordHash(long userId, String passwordHash);
 
+    /** Password update inside an existing transaction (no commit). */
+    void updatePasswordHash(Connection conn, long userId, String passwordHash);
+
+    /** Update the user's display name. */
+    void updateFullName(long userId, String fullName);
+
     void updateStatus(long userId, UserStatus status);
 
     /** Status update inside an existing transaction (no commit). */

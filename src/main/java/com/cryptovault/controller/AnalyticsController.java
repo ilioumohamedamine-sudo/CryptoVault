@@ -9,6 +9,7 @@ import com.cryptovault.model.StressScenario;
 import com.cryptovault.navigation.Navigable;
 import com.cryptovault.navigation.NavigationService;
 import com.cryptovault.service.InvestmentGoalService;
+import com.cryptovault.service.PortfolioAnalyticsCalculator;
 import com.cryptovault.service.PortfolioAnalyticsService;
 import com.cryptovault.service.impl.InvestmentGoalServiceImpl;
 import com.cryptovault.service.impl.PortfolioAnalyticsServiceImpl;
@@ -258,10 +259,47 @@ public class AnalyticsController implements Navigable {
         task.setOnSucceeded(e -> {
             ChartData d = task.getValue();
             renderPerformanceChart(d.portfolio, d.btc);
+            renderBenchmarkWindow(d, f, to);
         });
         task.setOnFailed(e -> perfNote.setText(
                 "Could not load performance data — try again later."));
         new Thread(task, "perf-series").start();
+    }
+
+    /**
+     * Benchmark card follows the SAME window as the performance chart —
+     * returns are first→last point of each series over [from, to], so the
+     * comparison is always meaningful for the selected period.
+     */
+    private void renderBenchmarkWindow(ChartData d, LocalDateTime from,
+                                       LocalDateTime to) {
+        List<PricePoint> pf = d.portfolio;
+        List<PricePoint> btc = d.btc;
+        boolean ok = pf.size() >= 2 && btc.size() >= 2;
+        if (ok) {
+            BigDecimal pfRet = PortfolioAnalyticsCalculator.periodReturnPct(
+                    pf.get(0).portfolioValueUsd(),
+                    pf.get(pf.size() - 1).portfolioValueUsd());
+            BigDecimal btcRet = PortfolioAnalyticsCalculator.periodReturnPct(
+                    btc.get(0).portfolioValueUsd(),
+                    btc.get(btc.size() - 1).portfolioValueUsd());
+            bmPf.setText(pct(pfRet));
+            bmBtc.setText(pct(btcRet));
+            bmDiff.setText(pfRet != null && btcRet != null
+                    ? (pfRet.subtract(btcRet).signum() >= 0 ? "+" : "")
+                            + pfRet.subtract(btcRet).setScale(2,
+                                    java.math.RoundingMode.HALF_UP).toPlainString() + " pts"
+                    : "N/A");
+            bmWindow.setText(from.format(DateTimeFormatter.ofPattern("MMM d", Locale.US)) + " → "
+                    + to.format(DateTimeFormatter.ofPattern("MMM d, yyyy", Locale.US)));
+            bmNote.setText("Portfolio vs BTC over the selected window "
+                    + "(" + periodLabel() + ") — same start/end for both series.");
+        } else {
+            bmPf.setText("N/A"); bmBtc.setText("N/A"); bmDiff.setText("N/A");
+            bmWindow.setText(periodLabel() + " window");
+            bmNote.setText("Not enough snapshot/BTC history in this window — "
+                    + "try a longer period or ALL.");
+        }
     }
 
     private String periodLabel() {

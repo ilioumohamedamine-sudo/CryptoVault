@@ -25,6 +25,7 @@ import com.cryptovault.model.Wallet;
 import com.cryptovault.security.AccessDeniedException;
 import com.cryptovault.security.Authorization;
 import com.cryptovault.security.SessionManager;
+import com.cryptovault.utils.AuditMeta;
 import com.cryptovault.service.InsufficientFundsException;
 import com.cryptovault.service.MarketService;
 import com.cryptovault.service.PortfolioAnalyticsService;
@@ -499,7 +500,7 @@ public class TradingServiceImpl implements TradingService {
                         "{\"group\":\"" + tradeGroup + "\",\"quote\":\"" + q.getQuoteId()
                                 + "\",\"from\":\"" + q.getFromSymbol() + "\",\"to\":\""
                                 + q.getToSymbol() + "\",\"fee\":\"" + q.getFeeUsd() + "\"}",
-                        null);
+                        AuditMeta.LOCAL_IP);
 
                 conn.commit();
                 recordSnapshotQuietly();

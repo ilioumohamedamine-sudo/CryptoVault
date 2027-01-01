@@ -19,6 +19,7 @@ import com.cryptovault.model.Wallet;
 import com.cryptovault.security.AccessDeniedException;
 import com.cryptovault.security.Authorization;
 import com.cryptovault.security.SessionManager;
+import com.cryptovault.utils.AuditMeta;
 import com.cryptovault.service.InsufficientFundsException;
 import com.cryptovault.service.WalletTransferService;
 import com.cryptovault.validation.ValidationException;
@@ -182,7 +183,8 @@ public class WalletTransferServiceImpl implements WalletTransferService {
                         "WALLET_TRANSFER", "wallet", fromWalletId,
                         "{\"from\":" + fromWalletId + ",\"to\":" + toWalletId
                                 + ",\"crypto\":\"" + coin.getSymbol() + "\",\"qty\":\""
-                                + quantity.stripTrailingZeros().toPlainString() + "\"}", null);
+                                + quantity.stripTrailingZeros().toPlainString() + "\"}",
+                        AuditMeta.LOCAL_IP);
 
                 conn.commit();
                 notifyTransferQuietly(userId, coin.getSymbol(), quantity,

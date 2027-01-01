@@ -31,6 +31,11 @@ public class ProfileController {
     @FXML private Label pwSuccess;
     @FXML private javafx.scene.control.Button changePwBtn;
 
+    @FXML private javafx.scene.control.TextField nameField;
+    @FXML private Label nameError;
+    @FXML private Label nameSuccess;
+    @FXML private javafx.scene.control.Button saveNameBtn;
+
     private static final DateTimeFormatter FMT =
             DateTimeFormatter.ofPattern("MMM d, yyyy", java.util.Locale.US);
 
@@ -47,6 +52,45 @@ public class ProfileController {
         status.setText("ACTIVE");
         memberSince.setText(u.getCreatedAt() != null ? u.getCreatedAt().format(FMT) : "—");
         lastLogin.setText(u.getLastLoginAt() != null ? u.getLastLoginAt().format(FMT) : "—");
+        nameField.setText(u.getFullName());
+    }
+
+    @FXML
+    private void onSaveProfile() {
+        nameError.setVisible(false); nameError.setManaged(false);
+        nameSuccess.setVisible(false); nameSuccess.setManaged(false);
+        saveNameBtn.setDisable(true);
+        saveNameBtn.setText("Saving…");
+        Task<Void> task = new Task<>() {
+            @Override
+            protected Void call() {
+                authService.updateProfile(nameField.getText());
+                return null;
+            }
+        };
+        task.setOnSucceeded(e -> {
+            saveNameBtn.setDisable(false);
+            saveNameBtn.setText("Save changes");
+            User u = SessionManager.currentUser();
+            fullName.setText(u.getFullName());
+            avatar.setText(initials(u.getFullName()));
+            nameSuccess.setText("Profile updated.");
+            nameSuccess.setVisible(true);
+            nameSuccess.setManaged(true);
+        });
+        task.setOnFailed(e -> {
+            saveNameBtn.setDisable(false);
+            saveNameBtn.setText("Save changes");
+            Throwable c = task.getException();
+            while (c != null && !(c instanceof com.cryptovault.service.AuthException)
+                    && !(c instanceof ValidationException)) {
+                c = c.getCause();
+            }
+            nameError.setText(c != null ? c.getMessage() : "Could not update profile.");
+            nameError.setVisible(true);
+            nameError.setManaged(true);
+        });
+        new Thread(task, "profile-update").start();
     }
 
     @FXML

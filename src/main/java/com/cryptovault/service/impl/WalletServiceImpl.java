@@ -20,6 +20,7 @@ import com.cryptovault.model.WalletSummary;
 import com.cryptovault.security.AccessDeniedException;
 import com.cryptovault.security.Authorization;
 import com.cryptovault.security.SessionManager;
+import com.cryptovault.utils.AuditMeta;
 import com.cryptovault.service.MarketService;
 import com.cryptovault.service.PortfolioCalculator;
 import com.cryptovault.service.WalletService;
@@ -175,7 +176,8 @@ public class WalletServiceImpl implements WalletService {
                 }
                 auditDAO.log(conn, userId, SessionManager.currentUser().getUsername(),
                         "WALLET_CREATE", "wallet", id,
-                        "{\"name\":\"" + clean + "\",\"type\":\"" + t + "\"}", null);
+                        "{\"name\":\"" + clean + "\",\"type\":\"" + t + "\"}",
+                        AuditMeta.LOCAL_IP);
                 conn.commit();
 
                 Wallet w = walletDAO.findById(id).orElseThrow();
@@ -206,7 +208,7 @@ public class WalletServiceImpl implements WalletService {
         }
         auditDAO.log(currentUserId(), SessionManager.currentUser().getUsername(),
                 "WALLET_RENAME", "wallet", walletId,
-                "{\"name\":\"" + clean + "\"}", null);
+                "{\"name\":\"" + clean + "\"}", AuditMeta.LOCAL_IP);
     }
 
     @Override
@@ -247,7 +249,7 @@ public class WalletServiceImpl implements WalletService {
                 walletDAO.deleteInTx(conn, walletId);
                 auditDAO.log(conn, userId, SessionManager.currentUser().getUsername(),
                         "WALLET_DELETE", "wallet", walletId,
-                        "{\"name\":\"" + wallet.getName() + "\"}", null);
+                        "{\"name\":\"" + wallet.getName() + "\"}", AuditMeta.LOCAL_IP);
                 conn.commit();
                 notifyWalletQuietly(userId, "Wallet deleted",
                         "Wallet '" + wallet.getName() + "' was deleted.", null);
@@ -295,6 +297,7 @@ public class WalletServiceImpl implements WalletService {
             throw new IllegalStateException("Failed to set default wallet", e);
         }
         auditDAO.log(userId, SessionManager.currentUser().getUsername(),
-                "WALLET_SET_DEFAULT", "wallet", walletId, null, null);
+                "WALLET_SET_DEFAULT", "wallet", walletId,
+                "{\"setDefault\":true}", AuditMeta.LOCAL_IP);
     }
 }

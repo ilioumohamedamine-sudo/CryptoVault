@@ -48,7 +48,7 @@ public class AuditLogsController {
                 (d.getValue().getEntityType() != null ? d.getValue().getEntityType() : "")
                         + (d.getValue().getEntityId() != null ? " #" + d.getValue().getEntityId() : "")));
         colDetails.setCellValueFactory(d -> new SimpleStringProperty(
-                d.getValue().getDetailsJson() != null ? d.getValue().getDetailsJson() : "—"));
+                formatDetails(d.getValue().getDetailsJson())));
         colIp.setCellValueFactory(d -> new SimpleStringProperty(
                 d.getValue().getIpAddress() != null ? d.getValue().getIpAddress() : "—"));
         auditTable.setColumnResizePolicy(TableView.UNCONSTRAINED_RESIZE_POLICY);
@@ -65,6 +65,23 @@ public class AuditLogsController {
         applyFilter();
     }
 
+    /** Render details_json as readable "key: value" pairs instead of raw JSON. */
+    private static String formatDetails(String json) {
+        if (json == null || json.isBlank()) return "—";
+        try {
+            com.google.gson.JsonObject o =
+                    com.google.gson.JsonParser.parseString(json).getAsJsonObject();
+            StringBuilder sb = new StringBuilder();
+            for (var e : o.entrySet()) {
+                if (sb.length() > 0) sb.append("  ·  ");
+                sb.append(e.getKey()).append(": ").append(e.getValue().getAsString());
+            }
+            return sb.length() > 0 ? sb.toString() : "—";
+        } catch (RuntimeException ex) {
+            return json;
+        }
+    }
+
     private void applyFilter() {
         String q = searchField.getText() == null ? "" : searchField.getText().trim().toLowerCase();
         filtered.setPredicate(l -> q.isEmpty()
@@ -76,5 +93,45 @@ public class AuditLogsController {
     @FXML
     private void onRefresh() {
         reload();
+    }
+
+    /** Export the currently filtered audit rows to a CSV file. */
+    @FXML
+    private void onExport() {
+        javafx.stage.FileChooser fc = new javafx.stage.FileChooser();
+        fc.setTitle("Export audit logs");
+        fc.setInitialFileName("cryptovault-audit-" + java.time.LocalDate.now() + ".csv");
+        fc.getExtensionFilters().add(
+                new javafx.stage.FileChooser.ExtensionFilter("CSV files", "*.csv"));
+        java.io.File file = fc.showSaveDialog(auditTable.getScene().getWindow());
+        if (file == null) return;
+        try (java.io.PrintWriter w = new java.io.PrintWriter(
+                new java.io.OutputStreamWriter(new java.io.FileOutputStream(file),
+                        java.nio.charset.StandardCharsets.UTF_8))) {
+            w.println("timestamp,actor,action,entity,details,ip");
+            DateTimeFormatter fmt = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss",
+                    java.util.Locale.US);
+            for (AuditLog l : filtered) {
+                w.println(csv(l.getCreatedAt() != null ? l.getCreatedAt().format(fmt) : "") + ","
+                        + csv(l.getActorUsername()) + ","
+                        + csv(l.getAction()) + ","
+                        + csv(l.getEntityType()
+                                + (l.getEntityId() != null ? "#" + l.getEntityId() : "")) + ","
+                        + csv(l.getDetailsJson()) + ","
+                        + csv(l.getIpAddress()));
+            }
+        } catch (java.io.IOException ex) {
+            javafx.scene.control.Alert a = new javafx.scene.control.Alert(
+                    javafx.scene.control.Alert.AlertType.ERROR);
+            a.setTitle("Export failed");
+            a.setHeaderText(null);
+            a.setContentText(ex.getMessage());
+            a.showAndWait();
+        }
+    }
+
+    private static String csv(String v) {
+        if (v == null) return "";
+        return "\"" + v.replace("\"", "\"\"") + "\"";
     }
 }

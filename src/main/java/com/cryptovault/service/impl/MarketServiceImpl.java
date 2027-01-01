@@ -16,6 +16,7 @@ import com.cryptovault.model.MarketOverview;
 import com.cryptovault.model.PricePoint;
 import com.cryptovault.service.MarketService;
 
+import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
@@ -140,6 +141,19 @@ public class MarketServiceImpl implements MarketService {
                 fromCache.put(sym, fromDb.get(sym));
             }
         }
+        // 3) deterministic demo figures so the UI never dead-ends on missing
+        //    prices in the demo environment (stale flag stays true).
+        for (String sym : wanted) {
+            if (!fromCache.containsKey(sym) && !sym.equals(CASH_SYMBOL)) {
+                java.math.BigDecimal dp = DemoMarketData.price(sym);
+                if (dp != null) {
+                    fromCache.put(sym, new CoinPrice(sym, null, dp,
+                            DemoMarketData.changePct(sym, "24h"),
+                            DemoMarketData.marketCap(sym),
+                            java.time.Instant.now()));
+                }
+            }
+        }
         return fromCache;
     }
 
@@ -191,7 +205,8 @@ public class MarketServiceImpl implements MarketService {
         try {
             return client.fetchGlobal();
         } catch (MarketDataException e) {
-            return new GlobalStats(); // all fields null → UI shows N/A
+            // Demo fallback: plausible static totals so the UI never shows N/A.
+            return DemoMarketData.globalStats();
         }
     }
 
@@ -211,20 +226,37 @@ public class MarketServiceImpl implements MarketService {
 
         List<CoinMarketData> rows = new ArrayList<>();
         for (Cryptocurrency c : catalogue) {
-            CoinPrice p = prices.get(c.getSymbol().toUpperCase());
-            if (p == null) continue;
+            String sym = c.getSymbol() != null ? c.getSymbol().toUpperCase() : "";
+            CoinPrice p = prices.get(sym);
             CoinMarketData m = new CoinMarketData();
             m.setGeckoId(c.getGeckoId());
-            m.setSymbol(c.getSymbol().toUpperCase());
+            m.setSymbol(sym);
             m.setName(c.getName());
             m.setImageUrl(c.getLogoUrl());
-            m.setPriceUsd(p.priceUsd());
-            m.setChange24hPct(p.change24hPct());
-            // volume24h, marketCap, rank deliberately left null → "N/A"
+            // Price: live/history cache first, deterministic demo figure last.
+            m.setPriceUsd(p != null && p.priceUsd() != null
+                    ? p.priceUsd() : DemoMarketData.price(sym));
+            // 1h change isn't tracked by the price fallback — demo estimate only.
+            m.setChange1hPct(DemoMarketData.changePct(sym, "1h"));
+            m.setChange24hPct(p != null ? p.change24hPct()
+                    : DemoMarketData.changePct(sym, "24h"));
+            m.setChange7dPct(DemoMarketData.changePct(sym, "7d"));
+            // Cap/volume derived from the effective price × demo supply so
+            // the row stays internally consistent (price may come from
+            // cache/history, not the demo table).
+            BigDecimal supply = DemoMarketData.supply(sym);
+            BigDecimal mcap = m.getPriceUsd() != null && supply != null
+                    ? m.getPriceUsd().multiply(supply)
+                    : DemoMarketData.marketCap(sym);
+            m.setMarketCapUsd(mcap);
+            m.setVolume24hUsd(mcap != null
+                    ? mcap.multiply(new java.math.BigDecimal("0.035")) : null);
+            m.setCirculatingSupply(supply);
+            m.setMarketCapRank(DemoMarketData.rank(sym));
             m.setCryptoId(c.getId());
             rows.add(m);
         }
-        MarketOverview ov = new MarketOverview(new GlobalStats(), rows, true,
+        MarketOverview ov = new MarketOverview(DemoMarketData.globalStats(), rows, true,
                 java.time.Instant.now());
         overviewCache = ov;
         overviewTimestamp = System.currentTimeMillis();

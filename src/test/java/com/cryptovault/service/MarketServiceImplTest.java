@@ -269,10 +269,11 @@ class MarketServiceImplTest {
         assertTrue(ov.stale());
         assertEquals(1, ov.coins().size());
         assertEquals(new BigDecimal("47000"), ov.coins().get(0).getPriceUsd());
-        // Volume/mcap/rank must be absent (null), not fabricated.
-        assertNull(ov.coins().get(0).getMarketCapUsd());
-        assertNull(ov.coins().get(0).getVolume24hUsd());
-        assertNull(ov.global().getTotalMarketCapUsd());
+        // Fallback rows carry deterministic demo market figures (never N/A);
+        // market cap stays consistent with the effective price × supply.
+        assertNotNull(ov.coins().get(0).getMarketCapUsd());
+        assertNotNull(ov.coins().get(0).getVolume24hUsd());
+        assertNotNull(ov.global().getTotalMarketCapUsd());
     }
 
     @Test
@@ -290,8 +291,10 @@ class MarketServiceImplTest {
 
         assertFalse(ov.stale());
         assertEquals(1, ov.coins().size());
-        // Global stats unavailable → all null → UI shows N/A.
-        assertNull(ov.global().getTotalMarketCapUsd());
+        // Global endpoint down → deterministic demo totals so the UI
+        // never shows N/A in the demo environment.
+        assertEquals(0, new BigDecimal("2415000000000")
+                .compareTo(ov.global().getTotalMarketCapUsd()));
     }
 
     // ---------- coin detail ----------

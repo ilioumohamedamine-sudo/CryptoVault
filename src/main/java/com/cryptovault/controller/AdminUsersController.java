@@ -68,8 +68,6 @@ public class AdminUsersController {
         usersTable.setColumnResizePolicy(TableView.UNCONSTRAINED_RESIZE_POLICY);
 
         colActions.setCellFactory(c -> new TableCell<>() {
-            private final Button btn = new Button();
-
             @Override
             protected void updateItem(User user, boolean empty) {
                 super.updateItem(user, empty);
@@ -81,12 +79,25 @@ public class AdminUsersController {
                 if (self) {
                     setGraphic(new Label("—"));
                 } else {
-                    boolean suspended = user.getStatus() == UserStatus.SUSPENDED;
-                    btn.setText(suspended ? "Activate" : "Suspend");
-                    btn.getStyleClass().setAll(suspended ? "btn-secondary" : "btn-danger");
-                    btn.setDisable(user.getRole() == Role.ADMIN); // can't suspend admins here
-                    btn.setOnAction(e -> toggleStatus(user));
-                    setGraphic(btn);
+                    javafx.scene.control.MenuButton menu = new javafx.scene.control.MenuButton("Actions");
+                    menu.getStyleClass().add("btn-secondary");
+                    menu.setStyle("-fx-padding: 4 10; -fx-font-size: 11px;");
+
+                    javafx.scene.control.MenuItem statusItem = new javafx.scene.control.MenuItem(
+                            user.getStatus() == UserStatus.SUSPENDED ? "Activate" : "Suspend");
+                    statusItem.setDisable(user.getRole() == Role.ADMIN);
+                    statusItem.setOnAction(e -> toggleStatus(user));
+
+                    javafx.scene.control.MenuItem renameItem = new javafx.scene.control.MenuItem("Edit name");
+                    renameItem.setDisable(user.getRole() == Role.ADMIN);
+                    renameItem.setOnAction(e -> editName(user));
+
+                    javafx.scene.control.MenuItem resetItem = new javafx.scene.control.MenuItem("Reset password");
+                    resetItem.setDisable(user.getRole() == Role.ADMIN);
+                    resetItem.setOnAction(e -> resetPassword(user));
+
+                    menu.getItems().addAll(statusItem, renameItem, resetItem);
+                    setGraphic(menu);
                 }
             }
         });
@@ -139,6 +150,55 @@ public class AdminUsersController {
                     || (u.getUsername() + " " + u.getFullName() + " " + u.getEmail())
                             .toLowerCase().contains(q));
         }
+    }
+
+    private void editName(User user) {
+        javafx.scene.control.TextInputDialog dlg = new javafx.scene.control.TextInputDialog(
+                user.getFullName());
+        dlg.setTitle("Edit user");
+        dlg.setHeaderText("Display name for " + user.getUsername());
+        dlg.setContentText("Full name:");
+        dlg.showAndWait().ifPresent(name -> {
+            try {
+                adminService.updateUserFullName(user.getId(), name);
+            } catch (RuntimeException ex) {
+                showAlert("Error", ex.getMessage());
+            }
+            reload();
+        });
+    }
+
+    private void resetPassword(User user) {
+        javafx.scene.control.Alert confirm = new javafx.scene.control.Alert(
+                javafx.scene.control.Alert.AlertType.CONFIRMATION);
+        confirm.setTitle("Reset password");
+        confirm.setHeaderText("Reset password for " + user.getUsername() + "?");
+        confirm.setContentText("A temporary password will be generated and shown once. "
+                + "The user will be notified.");
+        confirm.showAndWait().filter(r -> r == javafx.scene.control.ButtonType.OK)
+                .ifPresent(r -> {
+                    try {
+                        String temp = adminService.resetUserPassword(user.getId());
+                        javafx.scene.control.Alert info = new javafx.scene.control.Alert(
+                                javafx.scene.control.Alert.AlertType.INFORMATION);
+                        info.setTitle("Temporary password");
+                        info.setHeaderText("Share this with " + user.getUsername());
+                        info.setContentText(temp);
+                        info.showAndWait();
+                    } catch (RuntimeException ex) {
+                        showAlert("Error", ex.getMessage());
+                    }
+                    reload();
+                });
+    }
+
+    private static void showAlert(String title, String msg) {
+        javafx.scene.control.Alert a = new javafx.scene.control.Alert(
+                javafx.scene.control.Alert.AlertType.ERROR);
+        a.setTitle(title);
+        a.setHeaderText(null);
+        a.setContentText(msg);
+        a.showAndWait();
     }
 
     private void toggleStatus(User user) {

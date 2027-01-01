@@ -23,6 +23,12 @@ public interface AuthService {
     /** Change the current user's password after verifying the current one. */
     void changePassword(String currentPassword, String newPassword);
 
+    /**
+     * Update the authenticated user's display name. Refreshes the session
+     * so the new name shows immediately in the header.
+     */
+    void updateProfile(String fullName);
+
     /** Returns the authenticated user if the session is still valid. */
     Optional<User> validateSession();
 }

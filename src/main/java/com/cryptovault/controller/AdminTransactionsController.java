@@ -104,6 +104,24 @@ public class AdminTransactionsController {
                 d.getValue().getUsername() != null ? d.getValue().getUsername() : "#" + d.getValue().getUserId()));
         colType.setCellValueFactory(d -> new SimpleStringProperty(
                 TransactionLabels.typeLabel(d.getValue())));
+        // Type badges: "Initial Grant" for the virtual starting deposit,
+        // color-coded inflow/outflow/trade categories for readability.
+        colType.setCellFactory(c -> new javafx.scene.control.TableCell<>() {
+            private final Label badge = new Label();
+            {
+                badge.getStyleClass().add("badge");
+            }
+            @Override
+            protected void updateItem(String item, boolean empty) {
+                super.updateItem(item, empty);
+                Transaction t = empty || getTableRow() == null ? null : getTableRow().getItem();
+                if (t == null) { setGraphic(null); return; }
+                badge.setText(TransactionLabels.isStartingFunds(t)
+                        ? "Initial Grant" : item);
+                badge.getStyleClass().setAll("badge", typeBadge(t));
+                setGraphic(badge);
+            }
+        });
         colAsset.setCellValueFactory(d -> new SimpleStringProperty(
                 (d.getValue().getCryptoSymbol() != null ? d.getValue().getCryptoSymbol() : "?")
                         + (d.getValue().getCryptoName() != null
@@ -119,7 +137,9 @@ public class AdminTransactionsController {
         colRef.setCellValueFactory(d -> new SimpleStringProperty(shortRef(d.getValue())));
 
         txTable.setPlaceholder(new Label("No transactions found."));
-        txTable.setColumnResizePolicy(TableView.UNCONSTRAINED_RESIZE_POLICY);
+        // Constrained resize: columns share the viewport width — no
+        // horizontal scrollbar inside the table.
+        txTable.setColumnResizePolicy(TableView.CONSTRAINED_RESIZE_POLICY);
     }
 
     private void reload() {
@@ -155,6 +175,18 @@ public class AdminTransactionsController {
         totalLabel.setText(total + " transaction" + (total == 1 ? "" : "s"));
         prevBtn.setDisable(page == 0);
         nextBtn.setDisable((page + 1) * PAGE_SIZE >= total);
+    }
+
+    /** Badge class per transaction type — SEND/RECEIVE pairs stay readable. */
+    private static String typeBadge(Transaction t) {
+        if (TransactionLabels.isStartingFunds(t)) return "badge-info";
+        if (t.getType() == null) return "badge-neutral";
+        return switch (t.getType()) {
+            case "DEPOSIT", "RECEIVE", "SWAP_BUY" -> "badge-success";
+            case "SEND", "SWAP_SELL" -> "badge-neutral";
+            case "BUY", "SELL" -> "badge-purple";
+            default -> "badge-neutral";
+        };
     }
 
     private static String statusLabel(String s) {

@@ -27,6 +27,7 @@ import com.cryptovault.service.AuthException;
 import com.cryptovault.service.AuthService;
 import com.cryptovault.service.DuplicateEmailException;
 import com.cryptovault.service.InvalidCredentialsException;
+import com.cryptovault.utils.AuditMeta;
 import com.cryptovault.validation.EmailValidator;
 import com.cryptovault.validation.PasswordValidator;
 import com.cryptovault.validation.ValidationException;
@@ -119,7 +120,9 @@ public class AuthServiceImpl implements AuthService {
                         Wallet.WalletType.SPOT, true);
                 creditStartingFunds(conn, userId, walletId);
                 auditDAO.log(conn, userId, user.getUsername(),
-                        "USER_REGISTER", "USER", userId, null, null);
+                        "USER_REGISTER", "USER", userId,
+                        "{\"role\":\"USER\",\"via\":\"public_registration\"}",
+                        AuditMeta.LOCAL_IP);
                 conn.commit();
             } catch (RuntimeException e) {
                 conn.rollback();
@@ -158,7 +161,8 @@ public class AuthServiceImpl implements AuthService {
                         LocalDateTime.now().plusMinutes(LOCK_MINUTES));
             }
             auditDAO.log(user.getId(), user.getUsername(),
-                    "LOGIN_FAILED", "USER", user.getId(), null, null);
+                    "LOGIN_FAILED", "USER", user.getId(),
+                    "{\"reason\":\"invalid_credentials\"}", AuditMeta.LOCAL_IP);
             throw new InvalidCredentialsException();
         }
 
@@ -166,7 +170,8 @@ public class AuthServiceImpl implements AuthService {
         if (user.getStatus() == UserStatus.SUSPENDED) {
             userDAO.resetFailedAttempts(user.getId());
             auditDAO.log(user.getId(), user.getUsername(),
-                    "LOGIN_SUSPENDED", "USER", user.getId(), null, null);
+                    "LOGIN_SUSPENDED", "USER", user.getId(),
+                    "{\"reason\":\"account_suspended\"}", AuditMeta.LOCAL_IP);
             throw new AccountSuspendedException();
         }
         if (user.getStatus() != UserStatus.ACTIVE) {
@@ -176,7 +181,8 @@ public class AuthServiceImpl implements AuthService {
         userDAO.resetFailedAttempts(user.getId());
         userDAO.updateLastLogin(user.getId(), LocalDateTime.now());
         auditDAO.log(user.getId(), user.getUsername(),
-                "LOGIN_SUCCESS", "USER", user.getId(), null, null);
+                "LOGIN_SUCCESS", "USER", user.getId(),
+                "{\"method\":\"password\"}", AuditMeta.LOCAL_IP);
 
         SessionManager.login(user);
         return user.withoutCredentials();
@@ -186,7 +192,8 @@ public class AuthServiceImpl implements AuthService {
     public void logout() {
         User u = SessionManager.currentUser();
         if (u != null) {
-            auditDAO.log(u.getId(), u.getUsername(), "LOGOUT", "USER", u.getId(), null, null);
+            auditDAO.log(u.getId(), u.getUsername(), "LOGOUT", "USER", u.getId(),
+                    AuditMeta.desktop(), AuditMeta.LOCAL_IP);
         }
         SessionManager.logout();
     }
@@ -204,8 +211,25 @@ public class AuthServiceImpl implements AuthService {
         PasswordValidator.requireValid(newPassword);
         userDAO.updatePasswordHash(userId, PasswordHasher.hash(newPassword));
         auditDAO.log(userId, user.getUsername(),
-                "PASSWORD_CHANGE", "USER", userId, null, null);
+                "PASSWORD_CHANGE", "USER", userId,
+                "{\"via\":\"profile\"}", AuditMeta.LOCAL_IP);
         notifyPasswordChangedQuietly(userId);
+    }
+
+    @Override
+    public void updateProfile(String fullName) {
+        Authorization.requireAuthenticated();
+        if (fullName == null || fullName.isBlank() || fullName.trim().length() > 150) {
+            throw new ValidationException("Full name is required (max 150 characters)");
+        }
+        long userId = SessionManager.currentUser().getId();
+        userDAO.updateFullName(userId, fullName.trim());
+        userDAO.findById(userId).ifPresent(u -> {
+            SessionManager.refresh(u);
+            auditDAO.log(userId, u.getUsername(),
+                    "PROFILE_UPDATE", "USER", userId,
+                    "{\"field\":\"full_name\"}", AuditMeta.LOCAL_IP);
+        });
     }
 
     @Override

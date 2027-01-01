@@ -33,11 +33,14 @@
     -fx-font-size: 44px;
     -fx-font-weight: bold;
     -fx-text-fill: #D4AF6A;
+    -fx-border-color: transparent transparent rgba(212,175,106,0.45) transparent;
+    -fx-border-width: 0 0 1 0;
+    -fx-padding: 0 0 20 0;
 }
 
 .brand-tagline {
     -fx-font-size: 15px;
-    -fx-text-fill: #9C968B;
+    -fx-text-fill: #A79C85;
     -fx-wrap-text: true;
 }
 
@@ -60,6 +63,7 @@
     -fx-padding: 32;
     -fx-max-width: 420;
     -fx-spacing: 14;
+    -fx-effect: dropshadow(gaussian, rgba(0,0,0,0.45), 28, 0, 0, 12);
 }
 
 .auth-title {
@@ -151,6 +155,10 @@
     -fx-background-color: #E3C286;
 }
 
+.btn-primary:pressed {
+    -fx-background-color: #C2A265;
+}
+
 .btn-primary:disabled {
     -fx-opacity: 0.55;
     -fx-cursor: default;
@@ -194,7 +202,7 @@
 }
 
 .divider-line {
-    -fx-border-color: #2C2A26;
+    -fx-border-color: #3A352B;
     -fx-border-width: 0 0 1 0;
 }
 

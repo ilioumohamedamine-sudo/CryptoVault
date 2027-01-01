@@ -73,6 +73,13 @@ public class MainApp extends Application {
             }
         }
 
+        // Dev-only: seed the demo dataset (holdings, snapshots, history,
+        // notifications, audit variety, extra users). Idempotent, inert
+        // unless -Dcryptovault.dev=true.
+        if (dev) {
+            com.cryptovault.utils.DemoDataSeeder.seedQuietly();
+        }
+
         String fxml = switch (screen) {
             case "register" -> "/fxml/register.fxml";
             case "main" -> "/fxml/main.fxml";

@@ -112,6 +112,24 @@ public class UserDAOImpl implements UserDAO {
     }
 
     @Override
+    public void updatePasswordHash(Connection conn, long userId, String passwordHash) {
+        try (PreparedStatement ps = conn.prepareStatement(
+                "UPDATE users SET password_hash = ?, failed_login_attempts = 0, " +
+                        "locked_until = NULL WHERE id = ?")) {
+            ps.setString(1, passwordHash);
+            ps.setLong(2, userId);
+            ps.executeUpdate();
+        } catch (SQLException e) {
+            throw new IllegalStateException("Failed to update password", e);
+        }
+    }
+
+    @Override
+    public void updateFullName(long userId, String fullName) {
+        execute("UPDATE users SET full_name = ? WHERE id = ?", fullName, userId);
+    }
+
+    @Override
     public void updateStatus(long userId, UserStatus status) {
         execute("UPDATE users SET status = ? WHERE id = ?", status.name(), userId);
     }
