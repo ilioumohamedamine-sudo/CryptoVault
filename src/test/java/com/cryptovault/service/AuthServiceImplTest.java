@@ -28,6 +28,7 @@ import org.junit.jupiter.api.Test;
 import java.math.BigDecimal;
 import java.sql.Connection;
 import java.sql.PreparedStatement;
+import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.List;
@@ -351,6 +352,42 @@ class AuthServiceImplTest {
                 () -> { SessionManager.logout(); authService.login(u.getEmail(), "Passw0rd!"); });
         SessionManager.logout();
         User relogin = authService.login(u.getEmail(), "NewPassw0rd2");
+        assertEquals(u.getId(), relogin.getId());
+    }
+
+    // ---------- login lockout ----------
+
+    @Test
+    void loginLocksAfterFiveFailedAttempts() {
+        User u = authService.register("Lock User", uniqueEmail(), "Passw0rd!", "Passw0rd!");
+        createdUserIds.add(u.getId());
+        SessionManager.logout();
+
+        for (int i = 0; i < 5; i++) {
+            assertThrows(InvalidCredentialsException.class,
+                    () -> authService.login(u.getEmail(), "WrongPass1!"));
+        }
+        // Sixth attempt — even with the CORRECT password — is rejected while locked.
+        assertThrows(AuthException.class,
+                () -> authService.login(u.getEmail(), "Passw0rd!"));
+    }
+
+    @Test
+    void loginWorksAgainAfterLockExpiry() {
+        User u = authService.register("LockExp User", uniqueEmail(), "Passw0rd!", "Passw0rd!");
+        createdUserIds.add(u.getId());
+        SessionManager.logout();
+
+        for (int i = 0; i < 5; i++) {
+            assertThrows(InvalidCredentialsException.class,
+                    () -> authService.login(u.getEmail(), "WrongPass1!"));
+        }
+        assertThrows(AuthException.class,
+                () -> authService.login(u.getEmail(), "Passw0rd!"));
+
+        // Simulate lock expiry by backdating locked_until into the past.
+        userDAO.lockAccount(u.getId(), LocalDateTime.now().minusMinutes(1));
+        User relogin = authService.login(u.getEmail(), "Passw0rd!");
         assertEquals(u.getId(), relogin.getId());
     }
 }

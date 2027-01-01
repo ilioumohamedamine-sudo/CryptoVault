@@ -594,4 +594,57 @@ class PortfolioAnalyticsServiceImplTest {
         assertEquals(snapshotsBefore, analytics.snapshotHistory().size());
         assertEquals(txBefore, txDAO.countByUser(SessionManager.currentUser().getId()));
     }
+
+    @Test
+    void stressTestMultiCryptoPortfolio() throws Exception {
+        freshMarket();
+        registerAndLogin("stressmulti");
+        long w = mainWalletId();
+        seedAsset(w, "BTC", "0.5", "20000");  // 0.5 × 50000 = 25000
+        seedAsset(w, "ETH", "2", "5000");     // 2 × 3000 = 6000
+        // cash = 10000 (starting funds), crypto = 31000, current = 41000
+
+        var r = analytics.stressTest();
+        assertEquals(0, new BigDecimal("41000").compareTo(r.currentValueUsd()));
+        assertEquals(0, new BigDecimal("10000").compareTo(r.cashValueUsd()));
+        assertEquals(0, new BigDecimal("31000").compareTo(r.cryptoValueUsd()));
+
+        // -30%: crypto 31000 → 21700, value 31700, loss 9300
+        var s30 = r.scenarios().get(1);
+        assertEquals(0, new BigDecimal("31700").compareTo(s30.scenarioValueUsd()));
+        assertEquals(0, new BigDecimal("9300").compareTo(s30.estimatedLossUsd()));
+    }
+
+    @Test
+    void stressTestUnpricedCryptoFallsBackToCostBasis() throws Exception {
+        freshMarket(); // stub has no SOL price
+        registerAndLogin("stressunpriced");
+        long w = mainWalletId();
+        seedAsset(w, "SOL", "10", "1500"); // unpriced → valued at cost basis 1500
+
+        var r = analytics.stressTest();
+        assertEquals(0, new BigDecimal("1500").compareTo(r.cryptoValueUsd()));
+        // -10% of 1500 = 150 loss; value = 10000 + 1350 = 11350
+        var s10 = r.scenarios().get(0);
+        assertEquals(0, new BigDecimal("11350").compareTo(s10.scenarioValueUsd()));
+        assertEquals(0, new BigDecimal("150").compareTo(s10.estimatedLossUsd()));
+    }
+
+    @Test
+    void stressTestStablecoinIsShockedAsCrypto() throws Exception {
+        freshMarket();
+        market.prices.put("USDT", BigDecimal.ONE);
+        registerAndLogin("stressstable");
+        long w = mainWalletId();
+        seedAsset(w, "USDT", "500", "500"); // $500 stablecoin → crypto bucket
+
+        var r = analytics.stressTest();
+        // USD cash (10000) untouched; USDT counted as crypto and shocked.
+        assertEquals(0, new BigDecimal("10000").compareTo(r.cashValueUsd()));
+        assertEquals(0, new BigDecimal("500").compareTo(r.cryptoValueUsd()));
+        // -50%: USDT halves → loss 250, value 10250
+        var s50 = r.scenarios().get(2);
+        assertEquals(0, new BigDecimal("10250").compareTo(s50.scenarioValueUsd()));
+        assertEquals(0, new BigDecimal("250").compareTo(s50.estimatedLossUsd()));
+    }
 }
