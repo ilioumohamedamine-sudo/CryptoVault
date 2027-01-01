@@ -100,7 +100,7 @@ public class MainController {
         // Land on the role-appropriate home page (or dev-specified page).
         NavigationService.Page home = currentUser.getRole() == com.cryptovault.model.Role.ADMIN
                 ? NavigationService.Page.ADMIN_DASHBOARD
-                : NavigationService.Page.DASHBOARD;
+                : NavigationService.Page.HOME;
         String devPage = com.cryptovault.utils.DevMode.isEnabled()
                 ? System.getProperty("cryptovault.page", "") : "";
         if (!devPage.isBlank()) {

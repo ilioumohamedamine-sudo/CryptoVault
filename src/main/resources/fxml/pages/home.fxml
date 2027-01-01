@@ -1,0 +1,102 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.*?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+
+<BorderPane xmlns="http://javafx.com/javafx/21"
+            xmlns:fx="http://javafx.com/fxml/1"
+            fx:controller="com.cryptovault.controller.HomeController"
+            style="-fx-background-color: transparent;">
+
+    <center>
+        <ScrollPane fitToWidth="true" style="-fx-background: transparent; -fx-background-color: transparent;">
+            <VBox spacing="16" style="-fx-padding: 4 8 16 8;">
+
+                <!-- Header -->
+                <HBox alignment="CENTER_LEFT" spacing="12">
+                    <VBox spacing="2">
+                        <Label text="Market overview" styleClass="page-title"/>
+                        <Label fx:id="updatedLabel" styleClass="page-subtitle" text="Loading market data…"/>
+                    </VBox>
+                    <Region HBox.hgrow="ALWAYS"/>
+                    <Label fx:id="staleBadge" text="STALE DATA" styleClass="badge badge-neutral"
+                           visible="false" managed="false"/>
+                    <Label text="DEMO" styleClass="badge badge-purple"/>
+                </HBox>
+
+                <ProgressIndicator fx:id="pageLoading" prefWidth="40" prefHeight="40"
+                                   visible="false" managed="false" styleClass="thin-progress"/>
+
+                <!-- Global market stats -->
+                <HBox fx:id="globalStatsRow" spacing="16"/>
+
+                <!-- Gainers / Losers -->
+                <HBox spacing="16">
+                    <VBox spacing="8" styleClass="card card-pad" HBox.hgrow="ALWAYS">
+                        <HBox alignment="CENTER_LEFT">
+                            <Label text="Top gainers (24h)" styleClass="section-title" HBox.hgrow="ALWAYS"/>
+                            <Button text="View market" styleClass="btn-link" onAction="#goMarket"/>
+                        </HBox>
+                        <VBox fx:id="gainersBox" spacing="4"/>
+                        <Label fx:id="gainersEmpty" text="No gainers in the current data."
+                               styleClass="page-subtitle" visible="false" managed="false"/>
+                    </VBox>
+                    <VBox spacing="8" styleClass="card card-pad" HBox.hgrow="ALWAYS">
+                        <HBox alignment="CENTER_LEFT">
+                            <Label text="Top losers (24h)" styleClass="section-title" HBox.hgrow="ALWAYS"/>
+                            <Button text="View market" styleClass="btn-link" onAction="#goMarket"/>
+                        </HBox>
+                        <VBox fx:id="losersBox" spacing="4"/>
+                        <Label fx:id="losersEmpty" text="No losers in the current data."
+                               styleClass="page-subtitle" visible="false" managed="false"/>
+                    </VBox>
+                </HBox>
+
+                <!-- Rankings preview + portfolio summary -->
+                <HBox spacing="16" VBox.vgrow="ALWAYS">
+                    <VBox spacing="8" styleClass="card card-pad" HBox.hgrow="ALWAYS">
+                        <HBox alignment="CENTER_LEFT">
+                            <Label text="Top cryptocurrencies" styleClass="section-title" HBox.hgrow="ALWAYS"/>
+                            <Button text="View all" styleClass="btn-link" onAction="#goMarket"/>
+                        </HBox>
+                        <TableView fx:id="topTable" styleClass="data-table market-table" prefHeight="320"
+                                   VBox.vgrow="ALWAYS" tableMenuButtonVisible="false">
+                            <columns>
+                                <TableColumn fx:id="colRank" text="#" prefWidth="50"/>
+                                <TableColumn fx:id="colAsset" text="Asset" prefWidth="220"/>
+                                <TableColumn fx:id="colPrice" text="Price" prefWidth="120"/>
+                                <TableColumn fx:id="colChange" text="24h %" prefWidth="90"/>
+                                <TableColumn fx:id="colMcap" text="Market cap" prefWidth="140"/>
+                            </columns>
+                        </TableView>
+                    </VBox>
+
+                    <VBox spacing="8" styleClass="card card-pad" prefWidth="330">
+                        <Label text="Your portfolio" styleClass="section-title"/>
+                        <GridPane hgap="16" vgap="10">
+                            <columnConstraints>
+                                <ColumnConstraints hgrow="ALWAYS" halignment="LEFT"/>
+                                <ColumnConstraints halignment="RIGHT"/>
+                            </columnConstraints>
+                            <Label text="Total value" styleClass="page-subtitle" GridPane.rowIndex="0" GridPane.columnIndex="0"/>
+                            <Label fx:id="pfValue" styleClass="stat-card-value" style="-fx-font-size:17px; -fx-font-weight:bold;" GridPane.rowIndex="0" GridPane.columnIndex="1"/>
+                            <Label text="Invested" styleClass="page-subtitle" GridPane.rowIndex="1" GridPane.columnIndex="0"/>
+                            <Label fx:id="pfInvested" styleClass="stat-card-value" style="-fx-font-size:17px; -fx-font-weight:bold;" GridPane.rowIndex="1" GridPane.columnIndex="1"/>
+                            <Label text="Unrealized P/L" styleClass="page-subtitle" GridPane.rowIndex="2" GridPane.columnIndex="0"/>
+                            <Label fx:id="pfPl" styleClass="stat-card-value" style="-fx-font-size:17px; -fx-font-weight:bold;" GridPane.rowIndex="2" GridPane.columnIndex="1"/>
+                            <Label text="Holdings" styleClass="page-subtitle" GridPane.rowIndex="3" GridPane.columnIndex="0"/>
+                            <Label fx:id="pfCounts" styleClass="page-subtitle" GridPane.rowIndex="3" GridPane.columnIndex="1"/>
+                        </GridPane>
+                        <Separator/>
+                        <Button text="Open portfolio" styleClass="btn-secondary" maxWidth="Infinity" onAction="#goPortfolio"/>
+                        <Button text="⇄  Trade crypto" styleClass="btn-secondary" maxWidth="Infinity" onAction="#goTrading"/>
+                    </VBox>
+                </HBox>
+
+                <Label fx:id="errorLabel" styleClass="error-label" visible="false" managed="false"
+                       text="Market data is unavailable — showing the last cached snapshot."/>
+            </VBox>
+        </ScrollPane>
+    </center>
+</BorderPane>

@@ -110,7 +110,7 @@ public class CoinGeckoClientImpl implements CoinGeckoClient {
         String ids = priced.stream().map(Cryptocurrency::getGeckoId)
                 .reduce((a, b) -> a + "," + b).orElse("");
         String url = baseUrl + "/coins/markets?vs_currency=usd&ids=" + ids
-                + "&price_change_percentage=24h&per_page=250";
+                + "&price_change_percentage=1h,24h,7d&per_page=250";
 
         JsonArray arr = getJson(url).getAsJsonArray();
         if (arr == null) throw new MarketDataException("coins/markets returned no array");
@@ -133,9 +133,12 @@ public class CoinGeckoClientImpl implements CoinGeckoClient {
             m.setImageUrl(o.has("image") && !o.get("image").isJsonNull()
                     ? o.get("image").getAsString() : null);
             m.setPriceUsd(decimal(o, "current_price"));
+            m.setChange1hPct(decimal(o, "price_change_percentage_1h_in_currency"));
             m.setChange24hPct(decimal(o, "price_change_percentage_24h"));
+            m.setChange7dPct(decimal(o, "price_change_percentage_7d_in_currency"));
             m.setVolume24hUsd(decimal(o, "total_volume"));
             m.setMarketCapUsd(decimal(o, "market_cap"));
+            m.setCirculatingSupply(decimal(o, "circulating_supply"));
             JsonElement rank = o.get("market_cap_rank");
             m.setMarketCapRank(rank != null && !rank.isJsonNull() ? rank.getAsInt() : null);
             out.add(m);
@@ -189,10 +192,18 @@ public class CoinGeckoClientImpl implements CoinGeckoClient {
         if (md != null) {
             JsonObject cur = md.has("current_price") ? md.getAsJsonObject("current_price") : null;
             if (cur != null) d.setPriceUsd(decimal(cur, "usd"));
-            // price_change_percentage_24h is a plain number, not an object
+            // price_change_percentage_* are plain numbers, not objects
+            if (md.has("price_change_percentage_1h_in_currency")
+                    && md.get("price_change_percentage_1h_in_currency").isJsonPrimitive()) {
+                d.setChange1hPct(new BigDecimal(md.get("price_change_percentage_1h_in_currency").getAsString()));
+            }
             if (md.has("price_change_percentage_24h")
                     && md.get("price_change_percentage_24h").isJsonPrimitive()) {
                 d.setChange24hPct(new BigDecimal(md.get("price_change_percentage_24h").getAsString()));
+            }
+            if (md.has("price_change_percentage_7d_in_currency")
+                    && md.get("price_change_percentage_7d_in_currency").isJsonPrimitive()) {
+                d.setChange7dPct(new BigDecimal(md.get("price_change_percentage_7d_in_currency").getAsString()));
             }
             JsonObject mc = md.has("market_cap") ? md.getAsJsonObject("market_cap") : null;
             if (mc != null) d.setMarketCapUsd(decimal(mc, "usd"));

@@ -64,9 +64,12 @@
                                 <TableColumn fx:id="colRank" text="#" prefWidth="46"/>
                                 <TableColumn fx:id="colAsset" text="Asset" prefWidth="240"/>
                                 <TableColumn fx:id="colPrice" text="Price (USD)" prefWidth="130"/>
-                                <TableColumn fx:id="colChange" text="24h %" prefWidth="100"/>
-                                <TableColumn fx:id="colVolume" text="Volume 24h" prefWidth="140"/>
-                                <TableColumn fx:id="colMcap" text="Market cap" prefWidth="140"/>
+                                <TableColumn fx:id="colChange1h" text="1h %" prefWidth="80"/>
+                                <TableColumn fx:id="colChange" text="24h %" prefWidth="90"/>
+                                <TableColumn fx:id="colChange7d" text="7d %" prefWidth="80"/>
+                                <TableColumn fx:id="colVolume" text="Volume 24h" prefWidth="130"/>
+                                <TableColumn fx:id="colMcap" text="Market cap" prefWidth="130"/>
+                                <TableColumn fx:id="colSupply" text="Circulating supply" prefWidth="150"/>
                                 <TableColumn fx:id="colWatch" text="" prefWidth="60"/>
                             </columns>
                         </TableView>
@@ -113,6 +116,8 @@
                             <Label fx:id="detailPrice" styleClass="page-title" text="—"/>
                             <Label fx:id="detailChange" styleClass="page-subtitle" text=""/>
                         </VBox>
+                        <Button fx:id="tradeBtn" text="⇄  Trade" styleClass="btn-primary"
+                                onAction="#onTradeCoin"/>
                         <Button fx:id="watchToggleBtn" text="☆  Watch" styleClass="btn-secondary"
                                 onAction="#onWatchToggle"/>
                     </HBox>

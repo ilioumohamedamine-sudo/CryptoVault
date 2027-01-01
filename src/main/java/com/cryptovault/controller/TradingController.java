@@ -261,6 +261,25 @@ public class TradingController implements Navigable {
                         swapFromBox.getSelectionModel().selectFirst();
                         swapToBox.getSelectionModel().select(coins.get(coins.size() > 1 ? 1 : 0));
                     }
+                    // Deep link from market/watchlist: preselect the coin.
+                    String pendingTrade = navigation != null
+                            ? navigation.consumePendingTrade() : null;
+                    if (pendingTrade != null && !pendingTrade.isBlank() && !coins.isEmpty()) {
+                        Cryptocurrency match = coins.stream()
+                                .filter(c -> pendingTrade.equalsIgnoreCase(c.getSymbol())
+                                        || pendingTrade.equalsIgnoreCase(
+                                                c.getGeckoId() != null ? c.getGeckoId() : ""))
+                                .findFirst().orElse(null);
+                        if (match != null) {
+                            buyCoinBox.getSelectionModel().select(match);
+                            sellCoinBox.getSelectionModel().select(match);
+                            swapFromBox.getSelectionModel().select(match);
+                            Cryptocurrency other = coins.stream()
+                                    .filter(c -> c.getId() != match.getId()).findFirst()
+                                    .orElse(match);
+                            swapToBox.getSelectionModel().select(other);
+                        }
+                    }
                     // Dev hooks (require -Dcryptovault.dev=true):
                     //   -Dcryptovault.tab=buy|sell|swap, -Dcryptovault.quote=1
                     if (com.cryptovault.utils.DevMode.isEnabled()) {

@@ -81,9 +81,12 @@ public class MarketController implements Navigable {
     @FXML private TableColumn<CoinMarketData, String> colRank;
     @FXML private TableColumn<CoinMarketData, String> colAsset;
     @FXML private TableColumn<CoinMarketData, String> colPrice;
+    @FXML private TableColumn<CoinMarketData, String> colChange1h;
     @FXML private TableColumn<CoinMarketData, String> colChange;
+    @FXML private TableColumn<CoinMarketData, String> colChange7d;
     @FXML private TableColumn<CoinMarketData, String> colVolume;
     @FXML private TableColumn<CoinMarketData, String> colMcap;
+    @FXML private TableColumn<CoinMarketData, String> colSupply;
     @FXML private TableColumn<CoinMarketData, String> colWatch;
     @FXML private Label marketEmpty;
     @FXML private Button prevPageBtn;
@@ -156,16 +159,29 @@ public class MarketController implements Navigable {
                 d.getValue().getName() != null ? d.getValue().getName() : ""));
         colPrice.setCellValueFactory(d -> new javafx.beans.property.SimpleStringProperty(
                 fmtUsd(d.getValue().getPriceUsd())));
+        colChange1h.setCellValueFactory(d -> new javafx.beans.property.SimpleStringProperty(
+                d.getValue().getChange1hPct() != null ? pct(d.getValue().getChange1hPct()) : "—"));
         colChange.setCellValueFactory(d -> new javafx.beans.property.SimpleStringProperty(
                 d.getValue().getChange24hPct() != null ? pct(d.getValue().getChange24hPct()) : "—"));
+        colChange7d.setCellValueFactory(d -> new javafx.beans.property.SimpleStringProperty(
+                d.getValue().getChange7dPct() != null ? pct(d.getValue().getChange7dPct()) : "—"));
         colVolume.setCellValueFactory(d -> new javafx.beans.property.SimpleStringProperty(
                 fmtCompact(d.getValue().getVolume24hUsd())));
         colMcap.setCellValueFactory(d -> new javafx.beans.property.SimpleStringProperty(
                 fmtCompact(d.getValue().getMarketCapUsd())));
+        colSupply.setCellValueFactory(d -> new javafx.beans.property.SimpleStringProperty(
+                d.getValue().getCirculatingSupply() != null
+                        ? fmtCompact(d.getValue().getCirculatingSupply())
+                                + " " + (d.getValue().getSymbol() != null ? d.getValue().getSymbol() : "")
+                        : "—"));
         colWatch.setCellValueFactory(d -> new javafx.beans.property.SimpleStringProperty(""));
 
+        colChange1h.setCellFactory(c -> deltaCell(d ->
+                d.getChange1hPct() != null && d.getChange1hPct().signum() >= 0 ? "delta-up" : "delta-down"));
         colChange.setCellFactory(c -> deltaCell(d ->
                 d.getChange24hPct() != null && d.getChange24hPct().signum() >= 0 ? "delta-up" : "delta-down"));
+        colChange7d.setCellFactory(c -> deltaCell(d ->
+                d.getChange7dPct() != null && d.getChange7dPct().signum() >= 0 ? "delta-up" : "delta-down"));
         colAsset.setCellFactory(c -> assetCell());
         marketTable.setColumnResizePolicy(TableView.UNCONSTRAINED_RESIZE_POLICY);
         colWatch.setCellFactory(c -> watchCell());
@@ -312,7 +328,8 @@ public class MarketController implements Navigable {
     }
 
     private void wireControls() {
-        sortBox.getItems().setAll("Sort: Market cap", "Sort: Price", "Sort: 24h change",
+        sortBox.getItems().setAll("Sort: Market cap", "Sort: Price", "Sort: 1h change",
+                "Sort: 24h change", "Sort: 7d change",
                 "Sort: Volume 24h", "Sort: Name", "Sort: Rank");
         sortBox.getSelectionModel().select("Sort: Market cap");
         searchField.textProperty().addListener((o, a, b) -> { currentPage = 0; applyQuery(); });
@@ -362,6 +379,16 @@ public class MarketController implements Navigable {
                 m.setWatchlisted(m.getCryptoId() != null && watchIds.contains(m.getCryptoId()));
             }
             applyQuery();
+
+            // Deep link: another page asked to open a specific coin.
+            String pending = navigation != null ? navigation.consumePendingCoin() : null;
+            if (pending != null && !pending.isBlank()) {
+                allCoins.stream()
+                        .filter(c -> pending.equalsIgnoreCase(c.getSymbol())
+                                || pending.equalsIgnoreCase(c.getGeckoId()))
+                        .findFirst()
+                        .ifPresent(c -> Platform.runLater(() -> openDetail(c)));
+            }
 
             // Dev hook: -Dcryptovault.coin=BTC opens the detail view directly.
             String devCoin = com.cryptovault.utils.DevMode.isEnabled()
@@ -433,7 +460,9 @@ public class MarketController implements Navigable {
         if (v == null) return MarketQuery.SortKey.MARKET_CAP;
         return switch (v) {
             case "Sort: Price" -> MarketQuery.SortKey.PRICE;
+            case "Sort: 1h change" -> MarketQuery.SortKey.CHANGE_1H;
             case "Sort: 24h change" -> MarketQuery.SortKey.CHANGE_24H;
+            case "Sort: 7d change" -> MarketQuery.SortKey.CHANGE_7D;
             case "Sort: Volume 24h" -> MarketQuery.SortKey.VOLUME_24H;
             case "Sort: Name" -> MarketQuery.SortKey.NAME;
             case "Sort: Rank" -> MarketQuery.SortKey.RANK;
@@ -562,6 +591,10 @@ public class MarketController implements Navigable {
         CoinMarketData m = d != null ? d : detailCoin;
         addDetailStat("Market cap", m.getMarketCapUsd() != null ? fmtCompact(m.getMarketCapUsd()) : "N/A", "#D4AF6A");
         addDetailStat("Volume 24h", m.getVolume24hUsd() != null ? fmtCompact(m.getVolume24hUsd()) : "N/A", "#E8C88F");
+        addDetailStat("1h change", m.getChange1hPct() != null ? pct(m.getChange1hPct()) : "N/A",
+                m.getChange1hPct() != null && m.getChange1hPct().signum() >= 0 ? "#5FBF8F" : "#E5786D");
+        addDetailStat("7d change", m.getChange7dPct() != null ? pct(m.getChange7dPct()) : "N/A",
+                m.getChange7dPct() != null && m.getChange7dPct().signum() >= 0 ? "#5FBF8F" : "#E5786D");
         addDetailStat("Circulating supply",
                 d != null && d.getCirculatingSupply() != null
                         ? fmtCompact(d.getCirculatingSupply()) + " " + (m.getSymbol() != null ? m.getSymbol() : "")
@@ -686,6 +719,13 @@ public class MarketController implements Navigable {
 
     @FXML private void onWatchToggle() {
         if (detailCoin != null) toggleWatchlist(detailCoin, null);
+    }
+
+    @FXML private void onTradeCoin() {
+        if (detailCoin != null && navigation != null) {
+            navigation.navigateToTrade(
+                    detailCoin.getSymbol() != null ? detailCoin.getSymbol() : detailCoin.getGeckoId());
+        }
     }
 
     // ============================ FORMAT ===================================

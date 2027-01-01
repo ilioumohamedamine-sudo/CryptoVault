@@ -13,9 +13,12 @@ public class CoinMarketData {
     private String name;
     private String imageUrl;
     private BigDecimal priceUsd;
+    private BigDecimal change1hPct;
     private BigDecimal change24hPct;
+    private BigDecimal change7dPct;
     private BigDecimal volume24hUsd;
     private BigDecimal marketCapUsd;
+    private BigDecimal circulatingSupply;
     private Integer marketCapRank;
     private Long cryptoId; // local DB id, resolved by MarketService
     private boolean watchlisted;
@@ -35,14 +38,23 @@ public class CoinMarketData {
     public BigDecimal getPriceUsd() { return priceUsd; }
     public void setPriceUsd(BigDecimal v) { this.priceUsd = v; }
 
+    public BigDecimal getChange1hPct() { return change1hPct; }
+    public void setChange1hPct(BigDecimal v) { this.change1hPct = v; }
+
     public BigDecimal getChange24hPct() { return change24hPct; }
     public void setChange24hPct(BigDecimal v) { this.change24hPct = v; }
+
+    public BigDecimal getChange7dPct() { return change7dPct; }
+    public void setChange7dPct(BigDecimal v) { this.change7dPct = v; }
 
     public BigDecimal getVolume24hUsd() { return volume24hUsd; }
     public void setVolume24hUsd(BigDecimal v) { this.volume24hUsd = v; }
 
     public BigDecimal getMarketCapUsd() { return marketCapUsd; }
     public void setMarketCapUsd(BigDecimal v) { this.marketCapUsd = v; }
+
+    public BigDecimal getCirculatingSupply() { return circulatingSupply; }
+    public void setCirculatingSupply(BigDecimal v) { this.circulatingSupply = v; }
 
     public Integer getMarketCapRank() { return marketCapRank; }
     public void setMarketCapRank(Integer v) { this.marketCapRank = v; }

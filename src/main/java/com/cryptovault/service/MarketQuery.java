@@ -19,7 +19,8 @@ public final class MarketQuery {
 
     public enum Filter { ALL, GAINERS, LOSERS, STABLECOINS }
 
-    public enum SortKey { MARKET_CAP, PRICE, CHANGE_24H, VOLUME_24H, NAME, RANK }
+    public enum SortKey { MARKET_CAP, PRICE, CHANGE_1H, CHANGE_24H, CHANGE_7D,
+            VOLUME_24H, NAME, RANK }
 
     /** Well-known fiat-pegged symbols (schema has no category column — heuristic). */
     private static final Set<String> STABLECOINS = Set.of(
@@ -70,7 +71,11 @@ public final class MarketQuery {
                     Comparator.nullsLast(strOrder));
             case PRICE -> Comparator.comparing(CoinMarketData::getPriceUsd,
                     Comparator.nullsLast((Comparator<BigDecimal>) order));
+            case CHANGE_1H -> Comparator.comparing(CoinMarketData::getChange1hPct,
+                    Comparator.nullsLast((Comparator<BigDecimal>) order));
             case CHANGE_24H -> Comparator.comparing(CoinMarketData::getChange24hPct,
+                    Comparator.nullsLast((Comparator<BigDecimal>) order));
+            case CHANGE_7D -> Comparator.comparing(CoinMarketData::getChange7dPct,
                     Comparator.nullsLast((Comparator<BigDecimal>) order));
             case VOLUME_24H -> Comparator.comparing(CoinMarketData::getVolume24hUsd,
                     Comparator.nullsLast((Comparator<BigDecimal>) order));

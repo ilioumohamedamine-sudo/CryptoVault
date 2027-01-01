@@ -14,7 +14,10 @@ import javafx.scene.control.Label;
 import javafx.scene.control.ProgressIndicator;
 import javafx.scene.control.TableCell;
 import javafx.scene.control.TableColumn;
+import javafx.scene.control.TableRow;
 import javafx.scene.control.TableView;
+import javafx.scene.input.MouseEvent;
+import javafx.scene.Node;
 import javafx.scene.layout.HBox;
 import javafx.scene.text.Font;
 import javafx.scene.text.FontWeight;
@@ -72,6 +75,22 @@ public class WatchlistController implements Navigable {
         colActions.setCellValueFactory(d -> new javafx.beans.property.SimpleStringProperty(""));
         watchTable.setColumnResizePolicy(TableView.UNCONSTRAINED_RESIZE_POLICY);
 
+        watchTable.setRowFactory(tv -> new TableRow<>() {
+            @Override
+            protected void updateItem(CoinMarketData item, boolean empty) {
+                super.updateItem(item, empty);
+                if (item == null || empty) {
+                    setOnMouseClicked(null);
+                    return;
+                }
+                setOnMouseClicked(e -> {
+                    if (navigation != null && !clickedInteractive(e)) {
+                        navigation.navigateToCoin(item.getSymbol());
+                    }
+                });
+            }
+        });
+
         colChange.setCellFactory(c -> new TableCell<>() {
             private final Label label = new Label();
             {
@@ -112,6 +131,16 @@ public class WatchlistController implements Navigable {
                 setGraphic(removeBtn);
             }
         });
+    }
+
+    /** True when the click landed on a button inside the row. */
+    private boolean clickedInteractive(MouseEvent e) {
+        Node n = (Node) e.getTarget();
+        while (n != null && !(n instanceof TableRow)) {
+            if (n instanceof Button) return true;
+            n = n.getParent();
+        }
+        return false;
     }
 
     private void load() {

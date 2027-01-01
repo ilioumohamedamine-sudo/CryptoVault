@@ -21,20 +21,22 @@ import java.util.function.Consumer;
 public class NavigationService {
 
     public enum Page {
-        // ---- USER pages ----
-        DASHBOARD("dashboard", "Dashboard", "Overview", "⌂", Role.USER,
+        // ---- USER pages (order = sidebar order) ----
+        HOME("home", "Home", "Overview", "⌂", Role.USER,
                 false, null, null, null),
-        ANALYTICS("analytics", "Portfolio Analytics", "Intelligence", "◔", Role.USER,
+        MARKET("market", "Cryptocurrencies", "Markets", "◈", Role.USER,
                 false, null, null, null),
-        MARKET("market", "Crypto Market", "Markets", "◈", Role.USER,
+        DASHBOARD("dashboard", "Portfolio", "Portfolio", "▦", Role.USER,
+                false, null, null, null),
+        WATCHLIST("watchlist", "Watchlist", "Markets", "☆", Role.USER,
                 false, null, null, null),
         WALLETS("wallets", "My Wallets", "Portfolio", "▣", Role.USER,
                 false, null, null, null),
         TRADING("trading", "Trading Simulator", "Trade", "⇄", Role.USER,
                 false, null, null, null),
-        TRANSACTIONS("transactions", "Transactions", "History", "≡", Role.USER,
+        ANALYTICS("analytics", "Portfolio Analytics", "Intelligence", "◔", Role.USER,
                 false, null, null, null),
-        WATCHLIST("watchlist", "Watchlist", "Markets", "☆", Role.USER,
+        TRANSACTIONS("transactions", "Transactions", "History", "≡", Role.USER,
                 false, null, null, null),
         NOTIFICATIONS("notifications", "Notifications", "Inbox", "◉", Role.USER,
                 false, null, null, null),
@@ -96,8 +98,38 @@ public class NavigationService {
     private Page current;
     private Consumer<Page> navigationListener;
 
+    /** One-shot deep-link payloads consumed by the target page on load. */
+    private String pendingCoinSymbol;
+    private String pendingTradeSymbol;
+
     public NavigationService(StackPane contentHost) {
         this.contentHost = contentHost;
+    }
+
+    /** Open the market explorer straight into a coin's detail view. */
+    public void navigateToCoin(String symbolOrGeckoId) {
+        pendingCoinSymbol = symbolOrGeckoId;
+        navigate(Page.MARKET);
+    }
+
+    /** Open the trading simulator with a coin preselected. */
+    public void navigateToTrade(String symbolOrGeckoId) {
+        pendingTradeSymbol = symbolOrGeckoId;
+        navigate(Page.TRADING);
+    }
+
+    /** Returns and clears the pending coin symbol (null when none). */
+    public String consumePendingCoin() {
+        String s = pendingCoinSymbol;
+        pendingCoinSymbol = null;
+        return s;
+    }
+
+    /** Returns and clears the pending trade symbol (null when none). */
+    public String consumePendingTrade() {
+        String s = pendingTradeSymbol;
+        pendingTradeSymbol = null;
+        return s;
     }
 
     public void setNavigationListener(Consumer<Page> listener) {

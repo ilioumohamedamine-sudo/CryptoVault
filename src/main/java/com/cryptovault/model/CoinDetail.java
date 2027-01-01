@@ -7,7 +7,6 @@ public class CoinDetail extends CoinMarketData {
 
     private String description;
     private String websiteUrl;
-    private BigDecimal circulatingSupply;
     private BigDecimal totalSupply;
     private BigDecimal athUsd;
     private BigDecimal athChangePct;
@@ -18,9 +17,6 @@ public class CoinDetail extends CoinMarketData {
 
     public String getWebsiteUrl() { return websiteUrl; }
     public void setWebsiteUrl(String v) { this.websiteUrl = v; }
-
-    public BigDecimal getCirculatingSupply() { return circulatingSupply; }
-    public void setCirculatingSupply(BigDecimal v) { this.circulatingSupply = v; }
 
     public BigDecimal getTotalSupply() { return totalSupply; }
     public void setTotalSupply(BigDecimal v) { this.totalSupply = v; }
