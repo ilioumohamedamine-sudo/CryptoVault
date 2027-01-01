@@ -133,6 +133,19 @@ public class MainApp extends Application {
 
     private void saveSceneSnapshot(Scene scene, String path) {
         try {
+            // Dev-only: -Dcryptovault.snapshot.fullscreen=1 captures the whole
+            // screen via AWT Robot so modal dialogs (e.g. trade confirmation)
+            // are included. Otherwise captures just the Scene.
+            if ("1".equals(System.getProperty("cryptovault.snapshot.fullscreen"))) {
+                java.awt.Rectangle screen = new java.awt.Rectangle(
+                        java.awt.Toolkit.getDefaultToolkit().getScreenSize());
+                java.awt.image.BufferedImage bi =
+                        new java.awt.Robot().createScreenCapture(screen);
+                javax.imageio.ImageIO.write(bi, "png", new java.io.File(path));
+                System.out.println("[snapshot] wrote " + path + " (fullscreen)");
+                System.exit(0);
+                return;
+            }
             javafx.scene.image.WritableImage wi = scene.snapshot(null);
             int w = (int) wi.getWidth(), h = (int) wi.getHeight();
             java.awt.image.BufferedImage bi =

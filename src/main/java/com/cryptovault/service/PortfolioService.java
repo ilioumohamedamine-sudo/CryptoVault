@@ -6,6 +6,11 @@ import com.cryptovault.model.Transaction;
 
 import java.util.List;
 
+/**
+ * Read-side portfolio views for the authenticated user: summary (total value,
+ * invested, P/L), holdings, recent transactions and price history. Values are
+ * computed from wallet balances, holdings and current market prices.
+ */
 public interface PortfolioService {
 
     /** Portfolio snapshot for the currently authenticated user. */

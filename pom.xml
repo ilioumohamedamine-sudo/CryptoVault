@@ -116,6 +116,12 @@
                         <option>-Dcryptovault.coin=${cryptovault.coin}</option>
                         <option>-Dcryptovault.snapshot=${cryptovault.snapshot}</option>
                         <option>-Dcryptovault.snapshot.delay=${cryptovault.snapshot.delay}</option>
+                        <option>-Dcryptovault.snapshot.fullscreen=${cryptovault.snapshot.fullscreen}</option>
+                        <option>-Dcryptovault.tab=${cryptovault.tab}</option>
+                        <option>-Dcryptovault.quote=${cryptovault.quote}</option>
+                        <option>-Dcryptovault.confirm=${cryptovault.confirm}</option>
+                        <option>-Dcryptovault.transfer=${cryptovault.transfer}</option>
+                        <option>-Dcryptovault.walletdetail=${cryptovault.walletdetail}</option>
                     </options>
                 </configuration>
             </plugin>
