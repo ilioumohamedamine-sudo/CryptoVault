@@ -2,7 +2,7 @@ package com.cryptovault.components;
 
 import javafx.scene.control.Button;
 
-/** Primary gradient action button. */
+/** Primary action button (Obsidian & Gold theme). */
 public class PrimaryButton extends Button {
     public PrimaryButton(String text) {
         super(text);

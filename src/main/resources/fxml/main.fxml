@@ -8,19 +8,19 @@
 <BorderPane xmlns="http://javafx.com/javafx/21"
             xmlns:fx="http://javafx.com/fxml/1"
             fx:controller="com.cryptovault.controller.MainController"
-            styleClass="shell-root" style="-fx-background-color: #090B14;">
+            styleClass="shell-root" style="-fx-background-color: #0B0B0C;">
 
     <!-- ============================ SIDEBAR ============================ -->
     <left>
         <VBox fx:id="sidebar" styleClass="sidebar" spacing="0" minWidth="230" prefWidth="230">
             <VBox styleClass="sidebar-header" spacing="4">
                 <HBox spacing="8" alignment="CENTER_LEFT">
-                    <Label text="◆" style="-fx-text-fill: #8B5CF6; -fx-font-size: 22px; -fx-font-weight: bold;"/>
+                    <Label text="◆" style="-fx-text-fill: #D4AF6A; -fx-font-size: 22px; -fx-font-weight: bold;"/>
                     <Label fx:id="sidebarLogoText" text="CryptoVault" styleClass="sidebar-logo"/>
                     <Region HBox.hgrow="ALWAYS"/>
                     <Button fx:id="collapseBtn" text="«" styleClass="sidebar-collapse"/>
                 </HBox>
-                <Label fx:id="sidebarTagline" text="PREMIUM PORTFOLIO" style="-fx-font-size: 9px; -fx-font-weight: bold; -fx-text-fill: #475569; -fx-padding: 0 0 0 4;"/>
+                <Label fx:id="sidebarTagline" text="PREMIUM PORTFOLIO" style="-fx-font-size: 9px; -fx-font-weight: bold; -fx-text-fill: #5C574E; -fx-padding: 0 0 0 4;"/>
             </VBox>
 
             <ScrollPane fitToWidth="true" style="-fx-background: transparent; -fx-background-color: transparent;" VBox.vgrow="ALWAYS">
@@ -28,8 +28,8 @@
             </ScrollPane>
 
             <VBox styleClass="sidebar-footer">
-                <Label text="DEMO ENVIRONMENT" style="-fx-font-size: 9px; -fx-font-weight: bold; -fx-text-fill: #334155;"/>
-                <Label text="No real funds are held or transacted." style="-fx-font-size: 10px; -fx-text-fill: #475569; -fx-wrap-text: true;"/>
+                <Label text="DEMO ENVIRONMENT" style="-fx-font-size: 9px; -fx-font-weight: bold; -fx-text-fill: #7A7367;"/>
+                <Label text="No real funds are held or transacted." style="-fx-font-size: 10px; -fx-text-fill: #5C574E; -fx-wrap-text: true;"/>
             </VBox>
         </VBox>
     </left>
@@ -49,7 +49,7 @@
             <!-- Notification bell + badge -->
             <StackPane>
                 <Button fx:id="notifButton" text="◉" styleClass="icon-button"/>
-                <Label fx:id="notifBadge" style="-fx-background-color: #EF4444; -fx-text-fill: white; -fx-font-size: 9px; -fx-font-weight: bold; -fx-background-radius: 100; -fx-padding: 1 5; -fx-alignment: center;"
+                <Label fx:id="notifBadge" style="-fx-background-color: #E5786D; -fx-text-fill: white; -fx-font-size: 9px; -fx-font-weight: bold; -fx-background-radius: 100; -fx-padding: 1 5; -fx-alignment: center;"
                        visible="false" managed="false" StackPane.alignment="TOP_RIGHT"/>
             </StackPane>
 

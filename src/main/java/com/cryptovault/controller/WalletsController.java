@@ -141,7 +141,7 @@ public class WalletsController implements Navigable {
         colPl.setCellFactory(c -> new TableCell<>() {
             private final Label label = new Label();
             {
-                label.setFont(Font.font("Inter", FontWeight.BOLD, 12));
+                label.setFont(Font.font("Manrope", FontWeight.BOLD, 12));
             }
             @Override
             protected void updateItem(String item, boolean empty) {
@@ -240,7 +240,7 @@ public class WalletsController implements Navigable {
 
         StatCard count = new StatCard("Wallets");
         count.setValue(String.valueOf(wallets.size()));
-        count.setAccent("#8B5CF6");
+        count.setAccent("#D4AF6A");
         overviewStatsRow.getChildren().add(count);
 
         StatCard value = new StatCard("Total portfolio value");
@@ -252,7 +252,7 @@ public class WalletsController implements Navigable {
 
         StatCard assets = new StatCard("Assets held");
         assets.setValue(String.valueOf(totalAssets));
-        assets.setAccent("#22D3EE");
+        assets.setAccent("#E8C88F");
         overviewStatsRow.getChildren().add(assets);
 
         StatCard defCard = new StatCard("Default wallet");
@@ -292,8 +292,8 @@ public class WalletsController implements Navigable {
         HBox titleRow = new HBox(8);
         titleRow.setAlignment(Pos.CENTER_LEFT);
         Label name = new Label(w.getName());
-        name.setFont(Font.font("Inter", FontWeight.BOLD, 15));
-        name.setStyle("-fx-text-fill: #F8FAFC;");
+        name.setFont(Font.font("Manrope", FontWeight.BOLD, 15));
+        name.setStyle("-fx-text-fill: #F4EFE6;");
         name.setTooltip(new javafx.scene.control.Tooltip(w.getName()));
         titleRow.getChildren().add(name);
         if (w.isDefault()) {
@@ -311,8 +311,8 @@ public class WalletsController implements Navigable {
         meta.getStyleClass().add("page-subtitle");
 
         Label value = new Label(s.getAssetCount() > 0 ? usd(s.getTotalValueUsd()) : "—");
-        value.setFont(Font.font("Inter", FontWeight.BOLD, 20));
-        value.setStyle("-fx-text-fill: #F8FAFC;");
+        value.setFont(Font.font("Manrope", FontWeight.BOLD, 20));
+        value.setStyle("-fx-text-fill: #F4EFE6;");
 
         Label assets = new Label(s.getAssetCount() + (s.getAssetCount() == 1 ? " asset" : " assets")
                 + (s.getUnpricedCount() > 0 ? " · " + s.getUnpricedCount() + " at cost" : ""));
@@ -682,7 +682,7 @@ public class WalletsController implements Navigable {
         Dialog<ButtonType> dlg = new Dialog<>();
         dlg.setTitle(title);
         dlg.getDialogPane().getButtonTypes().addAll(ButtonType.OK, ButtonType.CANCEL);
-        dlg.getDialogPane().setStyle("-fx-background-color: #171B2B;");
+        dlg.getDialogPane().setStyle("-fx-background-color: #141416;");
         return dlg;
     }
 

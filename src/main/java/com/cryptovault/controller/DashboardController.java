@@ -153,7 +153,7 @@ public class DashboardController implements Navigable {
         return new TableCell<>() {
             private final Label label = new Label();
             {
-                label.setFont(javafx.scene.text.Font.font("Inter", 12));
+                label.setFont(javafx.scene.text.Font.font("Manrope", 12));
                 label.getStyleClass().add("tx-amount");
             }
             @Override
@@ -190,9 +190,9 @@ public class DashboardController implements Navigable {
 
     private void styleChart() {
         perfChart.lookupAll(".axis-label").forEach(n ->
-                n.setStyle("-fx-text-fill: #94A3B8; -fx-font-size: 11px;"));
+                n.setStyle("-fx-text-fill: #9C968B; -fx-font-size: 11px;"));
         perfChart.lookupAll(".tick-label").forEach(n ->
-                n.setStyle("-fx-text-fill: #94A3B8; -fx-font-size: 10px;"));
+                n.setStyle("-fx-text-fill: #9C968B; -fx-font-size: 10px;"));
         perfChart.setVerticalZeroLineVisible(false);
         perfChart.setHorizontalGridLinesVisible(true);
         perfChart.setVerticalGridLinesVisible(false);
@@ -282,7 +282,7 @@ public class DashboardController implements Navigable {
         if (unpriced > 0) {
             value.setNote(unpriced + (unpriced == 1 ? " asset" : " assets") + " unpriced — valued at cost");
         }
-        value.setAccent("#F8FAFC");
+        value.setAccent("#F4EFE6");
         statsRow.getChildren().add(value);
 
         StatCard invested = new StatCard("Total invested");
@@ -294,7 +294,7 @@ public class DashboardController implements Navigable {
         StatCard pl = new StatCard("Unrealized P/L");
         boolean positive = s.getUnrealizedPlUsd().signum() >= 0;
         pl.setValue((positive ? "+" : "") + usd(s.getUnrealizedPlUsd()));
-        pl.setAccent(positive ? "#10B981" : "#EF4444");
+        pl.setAccent(positive ? "#5FBF8F" : "#E5786D");
         // pct() already carries the sign — prefixing "+" here produced "++0.00%".
         pl.setSubText(pct(s.getUnrealizedPlPct()), positive);
         statsRow.getChildren().add(pl);
@@ -302,7 +302,7 @@ public class DashboardController implements Navigable {
         StatCard count = new StatCard("Holdings");
         count.setValue(String.valueOf(s.getCryptoCount()));
         count.setSubText(plural(s.getWalletCount(), "active wallet", "active wallets"), true);
-        count.setAccent("#22D3EE");
+        count.setAccent("#E8C88F");
         statsRow.getChildren().add(count);
 
         statsRow.getChildren().forEach(c -> HBox.setHgrow(c, Priority.ALWAYS));

@@ -19,7 +19,7 @@
 
             <!-- ======= DEMO disclaimer banner ======= -->
             <HBox styleClass="card card-pad" spacing="10" alignment="CENTER_LEFT">
-                <Label text="⚠" style="-fx-font-size:16px; -fx-text-fill:#F59E0B;"/>
+                <Label text="⚠" style="-fx-font-size:16px; -fx-text-fill:#E5B04E;"/>
                 <Label text="Trading Simulator — all trades use DEMO funds. No real assets move and simulation fees are not real exchange fees."
                        styleClass="page-subtitle" wrapText="true"/>
             </HBox>
@@ -100,7 +100,7 @@
                             <Label text="Trading fee (simulated)" styleClass="page-subtitle" GridPane.rowIndex="4" GridPane.columnIndex="0"/>
                             <Label fx:id="qFee" styleClass="page-subtitle" GridPane.rowIndex="4" GridPane.columnIndex="1"/>
                             <Label text="Net amount" styleClass="page-subtitle" GridPane.rowIndex="5" GridPane.columnIndex="0"/>
-                            <Label fx:id="qNet" style="-fx-font-weight:700; -fx-text-fill:#F8FAFC;" GridPane.rowIndex="5" GridPane.columnIndex="1"/>
+                            <Label fx:id="qNet" style="-fx-font-weight:700; -fx-text-fill:#F4EFE6;" GridPane.rowIndex="5" GridPane.columnIndex="1"/>
                             <Label fx:id="qPlRow" text="Realized P/L" styleClass="page-subtitle" GridPane.rowIndex="6" GridPane.columnIndex="0" visible="false" managed="false"/>
                             <Label fx:id="qPl" styleClass="page-subtitle" GridPane.rowIndex="6" GridPane.columnIndex="1" visible="false" managed="false"/>
                         </GridPane>

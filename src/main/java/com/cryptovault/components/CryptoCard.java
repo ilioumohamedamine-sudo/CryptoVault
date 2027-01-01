@@ -27,7 +27,7 @@ public class CryptoCard extends VBox {
 
         Label symbolBadge = new Label(symbol);
         symbolBadge.getStyleClass().add("crypto-symbol");
-        symbolBadge.setFont(Font.font("Inter", FontWeight.BOLD, 14));
+        symbolBadge.setFont(Font.font("Manrope", FontWeight.BOLD, 14));
 
         Label nameLabel = new Label(name);
         nameLabel.getStyleClass().add("crypto-name");
@@ -37,13 +37,13 @@ public class CryptoCard extends VBox {
 
         Label changeLabel = new Label(change24h);
         changeLabel.getStyleClass().add(positive ? "delta-up" : "delta-down");
-        changeLabel.setFont(Font.font("Inter", FontWeight.BOLD, 12));
+        changeLabel.setFont(Font.font("Manrope", FontWeight.BOLD, 12));
 
         header.getChildren().addAll(symbolBadge, nameLabel, spacer, changeLabel);
 
         Label priceLabel = new Label(price);
         priceLabel.getStyleClass().add("crypto-price");
-        priceLabel.setFont(Font.font("Inter", FontWeight.BOLD, 22));
+        priceLabel.setFont(Font.font("Manrope", FontWeight.BOLD, 22));
 
         getChildren().addAll(header, priceLabel);
     }

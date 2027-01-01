@@ -8,7 +8,7 @@
 <BorderPane xmlns="http://javafx.com/javafx/21"
             xmlns:fx="http://javafx.com/fxml/1"
             fx:controller="com.cryptovault.controller.RegisterController"
-            styleClass="auth-root" style="-fx-background-color: #090B14;">
+            styleClass="auth-root" style="-fx-background-color: #0B0B0C;">
 
     <center>
         <VBox styleClass="auth-form-panel" alignment="CENTER">
@@ -34,7 +34,7 @@
                 <PasswordField fx:id="confirmField" promptText="Repeat your password"/>
 
                 <Label fx:id="errorLabel" styleClass="error-label" visible="false" managed="false" wrapText="true"/>
-                <Label fx:id="infoLabel" style="-fx-text-fill: #10B981; -fx-font-size: 12px; -fx-font-weight: bold; -fx-wrap-text: true;"
+                <Label fx:id="infoLabel" style="-fx-text-fill: #5FBF8F; -fx-font-size: 12px; -fx-font-weight: bold; -fx-wrap-text: true;"
                        visible="false" managed="false"/>
 
                 <Button fx:id="registerButton" text="Create Account" styleClass="btn-primary" maxWidth="Infinity"

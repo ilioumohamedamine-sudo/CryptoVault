@@ -111,8 +111,8 @@ public class AnalyticsController implements Navigable {
     /** Span of the currently rendered chart window — drives axis label format. */
     private long chartSpanMillis = java.time.Duration.ofDays(7).toMillis();
     private static final String[] PALETTE = {
-            "#8B5CF6", "#22D3EE", "#10B981", "#F59E0B", "#EF4444",
-            "#6366F1", "#EC4899", "#14B8A6", "#F97316", "#84CC16"};
+            "#D4AF6A", "#E8C88F", "#5FBF8F", "#E5B04E", "#E5786D",
+            "#B08D57", "#7E9471", "#9C968B", "#C9B98A", "#8A7B5C"};
 
     @Override
     public void setNavigation(NavigationService navigation) {
@@ -295,9 +295,9 @@ public class AnalyticsController implements Navigable {
         if (pl == null) { value.setText("N/A"); value.setStyle(""); }
         else {
             value.setText(usd(pl));
-            value.setStyle("-fx-text-fill:" + (pl.signum() >= 0 ? "#10B981" : "#EF4444") + ";");
+            value.setStyle("-fx-text-fill:" + (pl.signum() >= 0 ? "#5FBF8F" : "#E5786D") + ";");
         }
-        value.setFont(javafx.scene.text.Font.font("Inter",
+        value.setFont(javafx.scene.text.Font.font("Manrope",
                 javafx.scene.text.FontWeight.BOLD, 20));
     }
 
@@ -329,7 +329,7 @@ public class AnalyticsController implements Navigable {
         plFees.setText(usd(a.getTotalFeesUsd()));
         plTotal.setText(usd(a.getTotalPlUsd()));
         plTotal.setStyle("-fx-text-fill:" + (a.getTotalPlUsd() != null && a.getTotalPlUsd().signum() >= 0
-                ? "#10B981" : "#EF4444") + ";");
+                ? "#5FBF8F" : "#E5786D") + ";");
     }
 
     private void renderRisk() {
@@ -433,7 +433,7 @@ public class AnalyticsController implements Navigable {
                     p.timestamp().toEpochMilli(), norm));
         }
         pfSeries.nodeProperty().addListener((o, a, n) -> {
-            if (n != null) n.setStyle("-fx-stroke: #8B5CF6;");
+            if (n != null) n.setStyle("-fx-stroke: #D4AF6A;");
         });
         perfChart.getData().add(pfSeries);
 
@@ -448,7 +448,7 @@ public class AnalyticsController implements Navigable {
                         p.timestamp().toEpochMilli(), norm));
             }
             btcSeries.nodeProperty().addListener((o, a, n) -> {
-                if (n != null) n.setStyle("-fx-stroke: #22D3EE;");
+                if (n != null) n.setStyle("-fx-stroke: #E8C88F;");
             });
             perfChart.getData().add(btcSeries);
         }
@@ -513,9 +513,9 @@ public class AnalyticsController implements Navigable {
         HBox head = new HBox(10);
         head.setAlignment(javafx.geometry.Pos.CENTER_LEFT);
         Label name = new Label(g.getName());
-        name.setFont(javafx.scene.text.Font.font("Inter",
+        name.setFont(javafx.scene.text.Font.font("Manrope",
                 javafx.scene.text.FontWeight.BOLD, 14));
-        name.setStyle("-fx-text-fill:#F8FAFC;");
+        name.setStyle("-fx-text-fill:#F4EFE6;");
         head.getChildren().add(name);
         if (g.isAchieved()) {
             Label badge = new Label("REACHED");

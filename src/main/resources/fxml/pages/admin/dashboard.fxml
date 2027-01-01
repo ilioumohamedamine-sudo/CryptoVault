@@ -23,7 +23,7 @@
                 <HBox spacing="16" VBox.vgrow="ALWAYS">
                     <VBox spacing="10" styleClass="card card-padding" HBox.hgrow="ALWAYS">
                         <Label text="Recent audit activity" styleClass="section-title"/>
-                        <Label fx:id="recentAudit" style="-fx-text-fill: #94A3B8; -fx-font-size: 12px; -fx-wrap-text: true;"/>
+                        <Label fx:id="recentAudit" style="-fx-text-fill: #9C968B; -fx-font-size: 12px; -fx-wrap-text: true;"/>
                     </VBox>
                     <VBox spacing="10" styleClass="card card-padding" prefWidth="300">
                         <Label text="Quick actions" styleClass="section-title"/>

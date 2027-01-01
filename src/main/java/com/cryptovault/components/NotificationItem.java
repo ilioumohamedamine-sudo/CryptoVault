@@ -30,7 +30,7 @@ public class NotificationItem extends VBox {
 
         Label typeGlyph = new Label(glyphFor(n.getType()));
         typeGlyph.getStyleClass().add("notification-glyph");
-        typeGlyph.setFont(Font.font("Inter", FontWeight.BOLD, 12));
+        typeGlyph.setFont(Font.font("Manrope", FontWeight.BOLD, 12));
 
         Label title = new Label(n.getTitle());
         title.getStyleClass().add("notification-title");

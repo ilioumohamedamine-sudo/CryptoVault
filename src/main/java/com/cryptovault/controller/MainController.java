@@ -202,7 +202,7 @@ public class MainController {
         panel.setPrefWidth(360);
         panel.setMaxHeight(420);
         panel.getStyleClass().add("card");
-        panel.setStyle("-fx-background-color: #171B2B; -fx-background-radius: 14; -fx-border-color: #232A45; -fx-border-radius: 14; -fx-border-width: 1; -fx-effect: dropshadow(gaussian, rgba(0,0,0,0.6), 24, 0, 0, 10);");
+        panel.setStyle("-fx-background-color: #141416; -fx-background-radius: 14; -fx-border-color: #2C2A26; -fx-border-radius: 14; -fx-border-width: 1; -fx-effect: dropshadow(gaussian, rgba(0,0,0,0.6), 24, 0, 0, 10);");
 
         HBox header = new HBox(8);
         header.setAlignment(Pos.CENTER_LEFT);
@@ -226,7 +226,7 @@ public class MainController {
             empty.setAlignment(Pos.CENTER);
             empty.setPadding(new Insets(30, 16, 30, 16));
             Label glyph = new Label("◌");
-            glyph.setStyle("-fx-text-fill: #2E3654; -fx-font-size: 26px;");
+            glyph.setStyle("-fx-text-fill: #33302B; -fx-font-size: 26px;");
             Label t = new Label("All caught up");
             t.getStyleClass().add("empty-state-title");
             Label m = new Label("Transaction and price alerts will appear here.");
@@ -299,9 +299,9 @@ public class MainController {
         menu.setPrefWidth(220);
 
         Label header = new Label(currentUser.getFullName());
-        header.setStyle("-fx-font-weight: bold; -fx-text-fill: #F8FAFC; -fx-font-size: 13px; -fx-padding: 8 14 2 14;");
+        header.setStyle("-fx-font-weight: bold; -fx-text-fill: #F4EFE6; -fx-font-size: 13px; -fx-padding: 8 14 2 14;");
         Label sub = new Label(currentUser.getEmail());
-        sub.setStyle("-fx-text-fill: #64748B; -fx-font-size: 11px; -fx-padding: 0 14 8 14;");
+        sub.setStyle("-fx-text-fill: #7A7367; -fx-font-size: 11px; -fx-padding: 0 14 8 14;");
         menu.getChildren().addAll(header, sub, new Separator());
 
         menu.getChildren().add(menuItem("◉  Profile", () -> {

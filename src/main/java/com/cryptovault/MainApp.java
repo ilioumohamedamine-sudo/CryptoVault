@@ -36,8 +36,27 @@ public class MainApp extends Application {
         launch(args);
     }
 
+    /** Bundled Obsidian & Gold fonts (SIL OFL — licences in /fonts). */
+    private static final String[] FONT_RESOURCES = {
+            "/fonts/Manrope-Regular.ttf",
+            "/fonts/Manrope-SemiBold.ttf",
+            "/fonts/Manrope-Bold.ttf",
+            "/fonts/CormorantGaramond-Medium.ttf",
+            "/fonts/CormorantGaramond-SemiBold.ttf",
+            "/fonts/CormorantGaramond-Bold.ttf",
+    };
+
     @Override
     public void start(Stage stage) throws IOException {
+        // JavaFX's CSS @font-face cannot express font-weight — register the
+        // bundled faces programmatically so "Manrope"/"Cormorant Garamond"
+        // resolve per-weight, then reference them by family name in CSS.
+        for (String res : FONT_RESOURCES) {
+            try (var in = MainApp.class.getResourceAsStream(res)) {
+                if (in != null) javafx.scene.text.Font.loadFont(in, 12);
+            }
+        }
+
         // Dev/testing hooks require -Dcryptovault.dev=true (see utils.DevMode).
         boolean dev = com.cryptovault.utils.DevMode.isEnabled();
         String screen = dev ? System.getProperty("cryptovault.screen", "login") : "login";

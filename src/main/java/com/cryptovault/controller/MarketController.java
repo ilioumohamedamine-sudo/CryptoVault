@@ -207,10 +207,10 @@ public class MarketController implements Navigable {
                 logo.setFitWidth(26); logo.setFitHeight(26);
                 logo.setPreserveRatio(true);
                 logo.getStyleClass().add("asset-cell-logo");
-                name.setFont(Font.font("Inter", FontWeight.SEMI_BOLD, 13));
-                name.setStyle("-fx-text-fill: #F8FAFC;");
-                symbol.setFont(Font.font("Inter", 11));
-                symbol.setStyle("-fx-text-fill: #94A3B8;");
+                name.setFont(Font.font("Manrope", FontWeight.SEMI_BOLD, 13));
+                name.setStyle("-fx-text-fill: #F4EFE6;");
+                symbol.setFont(Font.font("Manrope", 11));
+                symbol.setStyle("-fx-text-fill: #9C968B;");
                 texts.getChildren().addAll(name, symbol);
                 box.setAlignment(Pos.CENTER_LEFT);
                 box.getChildren().addAll(logo, texts);
@@ -263,7 +263,7 @@ public class MarketController implements Navigable {
         return new TableCell<>() {
             private final Label label = new Label();
             {
-                label.setFont(Font.font("Inter", FontWeight.BOLD, 12));
+                label.setFont(Font.font("Manrope", FontWeight.BOLD, 12));
                 label.getStyleClass().add("delta-pill");
             }
             @Override
@@ -401,14 +401,14 @@ public class MarketController implements Navigable {
         StatCard btc = new StatCard("BTC dominance");
         btc.setValue(g.getBtcDominancePct() != null
                 ? String.format(Locale.US, "%.1f%%", g.getBtcDominancePct()) : "N/A");
-        btc.setAccent("#F7931A");
+        btc.setAccent("#D4AF6A");
         globalStatsRow.getChildren().add(btc);
 
         StatCard chg = new StatCard("Market change (24h)");
         if (g.getMarketChange24hPct() != null) {
             boolean up = g.getMarketChange24hPct().signum() >= 0;
             chg.setValue(String.format(Locale.US, "%+.2f%%", g.getMarketChange24hPct()));
-            chg.setAccent(up ? "#10B981" : "#EF4444");
+            chg.setAccent(up ? "#5FBF8F" : "#E5786D");
             chg.setSubText(up ? "Bullish" : "Bearish", up);
         } else {
             chg.setValue("N/A");
@@ -560,14 +560,14 @@ public class MarketController implements Navigable {
         detailStatsRow.getChildren().clear();
 
         CoinMarketData m = d != null ? d : detailCoin;
-        addDetailStat("Market cap", m.getMarketCapUsd() != null ? fmtCompact(m.getMarketCapUsd()) : "N/A", "#8B5CF6");
-        addDetailStat("Volume 24h", m.getVolume24hUsd() != null ? fmtCompact(m.getVolume24hUsd()) : "N/A", "#22D3EE");
+        addDetailStat("Market cap", m.getMarketCapUsd() != null ? fmtCompact(m.getMarketCapUsd()) : "N/A", "#D4AF6A");
+        addDetailStat("Volume 24h", m.getVolume24hUsd() != null ? fmtCompact(m.getVolume24hUsd()) : "N/A", "#E8C88F");
         addDetailStat("Circulating supply",
                 d != null && d.getCirculatingSupply() != null
                         ? fmtCompact(d.getCirculatingSupply()) + " " + (m.getSymbol() != null ? m.getSymbol() : "")
-                        : "N/A", "#F8FAFC");
+                        : "N/A", "#F4EFE6");
         addDetailStat("All-time high",
-                d != null && d.getAthUsd() != null ? fmtUsd(d.getAthUsd()) : "N/A", "#10B981");
+                d != null && d.getAthUsd() != null ? fmtUsd(d.getAthUsd()) : "N/A", "#5FBF8F");
 
         detailStatsRow.getChildren().forEach(c -> HBox.setHgrow(c, Priority.ALWAYS));
     }

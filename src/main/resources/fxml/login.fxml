@@ -8,7 +8,7 @@
 <BorderPane xmlns="http://javafx.com/javafx/21"
             xmlns:fx="http://javafx.com/fxml/1"
             fx:controller="com.cryptovault.controller.LoginController"
-            styleClass="auth-root" style="-fx-background-color: #090B14;">
+            styleClass="auth-root" style="-fx-background-color: #0B0B0C;">
 
     <!-- Left branding panel -->
     <left>

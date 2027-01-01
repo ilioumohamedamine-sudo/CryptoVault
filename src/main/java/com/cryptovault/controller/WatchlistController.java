@@ -75,7 +75,7 @@ public class WatchlistController implements Navigable {
         colChange.setCellFactory(c -> new TableCell<>() {
             private final Label label = new Label();
             {
-                label.setFont(Font.font("Inter", FontWeight.BOLD, 12));
+                label.setFont(Font.font("Manrope", FontWeight.BOLD, 12));
             }
             @Override
             protected void updateItem(String item, boolean empty) {

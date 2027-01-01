@@ -31,11 +31,11 @@ public class TransactionRow extends GridPane {
 
         Label typeBadge = new Label(type);
         typeBadge.getStyleClass().add("tx-type");
-        typeBadge.setFont(Font.font("Inter", FontWeight.BOLD, 11));
+        typeBadge.setFont(Font.font("Manrope", FontWeight.BOLD, 11));
 
         Label assetLabel = new Label(asset);
         assetLabel.getStyleClass().add("tx-asset");
-        assetLabel.setFont(Font.font("Inter", FontWeight.BOLD, 13));
+        assetLabel.setFont(Font.font("Manrope", FontWeight.BOLD, 13));
 
         javafx.scene.layout.VBox assetCell = new javafx.scene.layout.VBox(2, assetLabel);
 

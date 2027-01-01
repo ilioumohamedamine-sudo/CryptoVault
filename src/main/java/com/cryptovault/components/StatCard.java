@@ -27,7 +27,7 @@ public class StatCard extends VBox {
         titleLabel.getStyleClass().add("stat-card-title");
 
         valueLabel.getStyleClass().add("stat-card-value");
-        valueLabel.setFont(Font.font("Inter", FontWeight.BOLD, 26));
+        valueLabel.setFont(Font.font("Manrope", FontWeight.BOLD, 26));
 
         subLabel.getStyleClass().add("stat-card-sub");
         subLabel.setVisible(false);

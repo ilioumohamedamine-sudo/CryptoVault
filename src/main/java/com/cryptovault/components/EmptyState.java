@@ -18,7 +18,7 @@ public class EmptyState extends VBox {
 
         Label icon = new Label(glyph);
         icon.getStyleClass().add("empty-state-icon");
-        icon.setFont(Font.font("Inter", FontWeight.BOLD, 40));
+        icon.setFont(Font.font("Manrope", FontWeight.BOLD, 40));
 
         Label titleLabel = new Label(title);
         titleLabel.getStyleClass().add("empty-state-title");

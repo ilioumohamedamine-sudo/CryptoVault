@@ -1,115 +1,117 @@
 /* ==========================================================================
-   CryptoVault — Authentication theme (Phase 2)
-   Palette: bg #090B14 | card #171B2B | purple #8B5CF6 | cyan #22D3EE
+   CryptoVault — Authentication theme · Obsidian & Gold
+   Palette: bg #0B0B0C | surface #141416 | border #2C2A26 | gold #D4AF6A
+            text #F4EFE6 | muted #9C968B | danger #E5786D
    ========================================================================== */
 
+/* Fonts are registered programmatically in MainApp (JavaFX @font-face cannot
+   express per-weight faces). Fallbacks keep the UI readable if missing. */
+
 .root, .auth-root {
-    -fx-background-color: #090B14;
-    -fx-font-family: "Inter", "Segoe UI", sans-serif;
+    -fx-background-color: #0B0B0C;
+    -fx-font-family: "Manrope", "Segoe UI", sans-serif;
 }
 
 /* ---------- Layout ---------- */
 .auth-split {
-    -fx-background-color: #090B14;
+    -fx-background-color: #0B0B0C;
 }
 
 .auth-brand-panel {
-    -fx-background-color: linear-gradient(to bottom right, #0d1030, #090B14 70%);
-    -fx-background-radius: 0;
+    -fx-background-color: #0B0B0C;
     -fx-padding: 48;
 }
 
 .auth-form-panel {
-    -fx-background-color: #090B14;
+    -fx-background-color: #0B0B0C;
     -fx-padding: 40;
 }
 
 /* ---------- Branding ---------- */
 .brand-logo {
-    -fx-font-size: 34px;
+    -fx-font-family: "Cormorant Garamond", serif;
+    -fx-font-size: 44px;
     -fx-font-weight: bold;
-    -fx-text-fill: #8B5CF6;
-    -fx-effect: dropshadow(gaussian, rgba(139,92,246,0.55), 18, 0, 0, 0);
+    -fx-text-fill: #D4AF6A;
 }
 
 .brand-tagline {
     -fx-font-size: 15px;
-    -fx-text-fill: #94A3B8;
+    -fx-text-fill: #9C968B;
     -fx-wrap-text: true;
 }
 
 .brand-bullet {
     -fx-font-size: 13px;
-    -fx-text-fill: #64748B;
+    -fx-text-fill: #7A7367;
 }
 
 .brand-bullet .bullet-dot {
-    -fx-text-fill: #22D3EE;
+    -fx-text-fill: #D4AF6A;
 }
 
 /* ---------- Card ---------- */
 .auth-card {
-    -fx-background-color: #171B2B;
+    -fx-background-color: #141416;
     -fx-background-radius: 16;
-    -fx-border-color: rgba(139,92,246,0.25);
+    -fx-border-color: #2C2A26;
     -fx-border-radius: 16;
     -fx-border-width: 1;
-    -fx-effect: dropshadow(gaussian, rgba(0,0,0,0.55), 28, 0, 0, 8);
     -fx-padding: 32;
     -fx-max-width: 420;
     -fx-spacing: 14;
 }
 
 .auth-title {
-    -fx-font-size: 24px;
+    -fx-font-family: "Cormorant Garamond", serif;
+    -fx-font-size: 32px;
     -fx-font-weight: bold;
-    -fx-text-fill: #F8FAFC;
+    -fx-text-fill: #F4EFE6;
 }
 
 .auth-subtitle {
     -fx-font-size: 13px;
-    -fx-text-fill: #94A3B8;
+    -fx-text-fill: #9C968B;
 }
 
 /* ---------- Form controls ---------- */
 .field-label {
     -fx-font-size: 12px;
     -fx-font-weight: bold;
-    -fx-text-fill: #94A3B8;
+    -fx-text-fill: #9C968B;
     -fx-padding: 0 0 4 2;
 }
 
 .text-field, .password-field {
-    -fx-background-color: #101321;
+    -fx-background-color: #0B0B0C;
     -fx-background-radius: 10;
-    -fx-border-color: #232A45;
+    -fx-border-color: #2C2A26;
     -fx-border-radius: 10;
     -fx-border-width: 1;
-    -fx-text-fill: #F8FAFC;
-    -fx-prompt-text-fill: #475569;
+    -fx-text-fill: #F4EFE6;
+    -fx-prompt-text-fill: #7A7367;
     -fx-font-size: 14px;
     -fx-padding: 10 14;
 }
 
 .text-field:focused, .password-field:focused {
-    -fx-border-color: #8B5CF6;
-    -fx-effect: dropshadow(gaussian, rgba(139,92,246,0.35), 10, 0, 0, 0);
+    -fx-border-color: #D4AF6A;
 }
 
 .text-field:error, .password-field:error {
-    -fx-border-color: #EF4444;
+    -fx-border-color: #E5786D;
 }
 
 .password-wrap {
-    -fx-background-color: #101321;
+    -fx-background-color: #0B0B0C;
     -fx-background-radius: 10;
-    -fx-border-color: #232A45;
+    -fx-border-color: #2C2A26;
     -fx-border-radius: 10;
     -fx-border-width: 1;
 }
 
 .password-wrap:focused-within {
-    -fx-border-color: #8B5CF6;
+    -fx-border-color: #D4AF6A;
 }
 
 .password-wrap .password-field, .password-wrap .text-field {
@@ -123,30 +125,30 @@
 
 .eye-toggle {
     -fx-background-color: transparent;
-    -fx-text-fill: #64748B;
+    -fx-text-fill: #7A7367;
     -fx-font-size: 13px;
     -fx-cursor: hand;
     -fx-padding: 0 8;
 }
 
 .eye-toggle:hover {
-    -fx-text-fill: #22D3EE;
+    -fx-text-fill: #D4AF6A;
 }
 
 /* ---------- Buttons ---------- */
 .btn-primary {
-    -fx-background-color: linear-gradient(to right, #8B5CF6, #6D28D9);
-    -fx-text-fill: white;
+    -fx-background-color: #D4AF6A;
+    -fx-text-fill: #141416;
     -fx-font-size: 14px;
     -fx-font-weight: bold;
     -fx-background-radius: 10;
     -fx-padding: 12 0;
     -fx-cursor: hand;
+    -fx-border-width: 0;
 }
 
 .btn-primary:hover {
-    -fx-background-color: linear-gradient(to right, #9D6FFF, #7C3AED);
-    -fx-effect: dropshadow(gaussian, rgba(139,92,246,0.5), 14, 0, 0, 0);
+    -fx-background-color: #E3C286;
 }
 
 .btn-primary:disabled {
@@ -156,7 +158,7 @@
 
 .btn-link {
     -fx-background-color: transparent;
-    -fx-text-fill: #22D3EE;
+    -fx-text-fill: #D4AF6A;
     -fx-font-size: 13px;
     -fx-cursor: hand;
     -fx-padding: 4 0;
@@ -164,39 +166,39 @@
 }
 
 .btn-link:hover {
-    -fx-text-fill: #67E8F9;
+    -fx-text-fill: #E8C88F;
 }
 
 /* ---------- Misc ---------- */
 .error-label {
-    -fx-text-fill: #EF4444;
+    -fx-text-fill: #E5786D;
     -fx-font-size: 12px;
     -fx-font-weight: bold;
     -fx-wrap-text: true;
 }
 
 .remember-check .box {
-    -fx-background-color: #101321;
+    -fx-background-color: #0B0B0C;
     -fx-background-radius: 4;
-    -fx-border-color: #232A45;
+    -fx-border-color: #2C2A26;
     -fx-border-radius: 4;
 }
 
 .remember-check .mark {
-    -fx-background-color: #8B5CF6;
+    -fx-background-color: #D4AF6A;
 }
 
 .remember-check .text {
-    -fx-text-fill: #94A3B8;
+    -fx-text-fill: #9C968B;
     -fx-font-size: 12px;
 }
 
 .divider-line {
-    -fx-border-color: #232A45;
+    -fx-border-color: #2C2A26;
     -fx-border-width: 0 0 1 0;
 }
 
 .footer-note {
     -fx-font-size: 11px;
-    -fx-text-fill: #475569;
+    -fx-text-fill: #5C574E;
 }

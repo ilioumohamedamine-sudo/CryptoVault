@@ -492,7 +492,7 @@ public class TradingController implements Navigable {
         qPl.setVisible(hasPl); qPl.setManaged(hasPl);
         if (hasPl) {
             qPl.setText(usd(q.getRealizedPlUsd()) + " (est.)");
-            qPl.setStyle("-fx-text-fill:" + (q.getRealizedPlUsd().signum() >= 0 ? "#10B981" : "#EF4444") + ";");
+            qPl.setStyle("-fx-text-fill:" + (q.getRealizedPlUsd().signum() >= 0 ? "#5FBF8F" : "#E5786D") + ";");
         }
 
         confirmBtn.setDisable(false);
@@ -514,7 +514,7 @@ public class TradingController implements Navigable {
             updateExpiryLabel(q);
             if (java.time.Instant.now().isAfter(q.getExpiresAt())) {
                 quoteExpiry.setText("EXPIRED — get a new quote");
-                quoteExpiry.setStyle("-fx-text-fill:#EF4444;");
+                quoteExpiry.setStyle("-fx-text-fill:#E5786D;");
                 confirmBtn.setDisable(true);
                 expiryTimeline.stop();
             }
@@ -527,7 +527,7 @@ public class TradingController implements Navigable {
         long secs = java.time.Duration.between(java.time.Instant.now(), q.getExpiresAt()).getSeconds();
         if (secs < 0) secs = 0;
         quoteExpiry.setText("Expires in " + secs + "s");
-        quoteExpiry.setStyle("-fx-text-fill:" + (secs <= 10 ? "#EF4444" : "#94A3B8") + ";");
+        quoteExpiry.setStyle("-fx-text-fill:" + (secs <= 10 ? "#E5786D" : "#9C968B") + ";");
     }
 
     private void clearQuote() {

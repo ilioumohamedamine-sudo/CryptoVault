@@ -30,10 +30,10 @@ public class AdminDashboardController implements Navigable {
     @FXML
     public void initialize() {
         AdminStats stats = adminService.dashboardStats();
-        addStat("Registered users", stats.users(), "#22D3EE");
-        addStat("Active wallets", stats.wallets(), "#8B5CF6");
-        addStat("Transactions", stats.transactions(), "#10B981");
-        addStat("Listed cryptos", stats.cryptocurrencies(), "#F59E0B");
+        addStat("Registered users", stats.users(), "#E8C88F");
+        addStat("Active wallets", stats.wallets(), "#D4AF6A");
+        addStat("Transactions", stats.transactions(), "#5FBF8F");
+        addStat("Listed cryptos", stats.cryptocurrencies(), "#E5B04E");
 
         List<AuditLog> recent = adminService.recentAuditLogs(5);
         if (recent.isEmpty()) {

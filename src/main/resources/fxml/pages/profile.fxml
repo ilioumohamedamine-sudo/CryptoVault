@@ -19,29 +19,29 @@
                     <HBox spacing="14" alignment="CENTER_LEFT">
                         <Label fx:id="avatar" styleClass="avatar-circle" text="?"/>
                         <VBox spacing="2">
-                            <Label fx:id="fullName" style="-fx-font-size: 16px; -fx-font-weight: bold; -fx-text-fill: #F8FAFC;"/>
-                            <Label fx:id="email" style="-fx-font-size: 12px; -fx-text-fill: #94A3B8;"/>
+                            <Label fx:id="fullName" style="-fx-font-size: 16px; -fx-font-weight: bold; -fx-text-fill: #F4EFE6;"/>
+                            <Label fx:id="email" style="-fx-font-size: 12px; -fx-text-fill: #9C968B;"/>
                         </VBox>
                     </HBox>
                     <Separator/>
                     <GridPane hgap="16" vgap="10" style="-fx-padding: 0 4;">
                         <Label text="Username" styleClass="field-label" GridPane.columnIndex="0" GridPane.rowIndex="0"/>
-                        <Label fx:id="username" style="-fx-text-fill: #F8FAFC; -fx-font-size: 13px;" GridPane.columnIndex="1" GridPane.rowIndex="0"/>
+                        <Label fx:id="username" style="-fx-text-fill: #F4EFE6; -fx-font-size: 13px;" GridPane.columnIndex="1" GridPane.rowIndex="0"/>
                         <Label text="Role" styleClass="field-label" GridPane.columnIndex="0" GridPane.rowIndex="1"/>
-                        <Label fx:id="role" style="-fx-text-fill: #22D3EE; -fx-font-size: 13px; -fx-font-weight: bold;" GridPane.columnIndex="1" GridPane.rowIndex="1"/>
+                        <Label fx:id="role" style="-fx-text-fill: #E8C88F; -fx-font-size: 13px; -fx-font-weight: bold;" GridPane.columnIndex="1" GridPane.rowIndex="1"/>
                         <Label text="Status" styleClass="field-label" GridPane.columnIndex="0" GridPane.rowIndex="2"/>
-                        <Label fx:id="status" style="-fx-text-fill: #10B981; -fx-font-size: 13px; -fx-font-weight: bold;" GridPane.columnIndex="1" GridPane.rowIndex="2"/>
+                        <Label fx:id="status" style="-fx-text-fill: #5FBF8F; -fx-font-size: 13px; -fx-font-weight: bold;" GridPane.columnIndex="1" GridPane.rowIndex="2"/>
                         <Label text="Member since" styleClass="field-label" GridPane.columnIndex="0" GridPane.rowIndex="3"/>
-                        <Label fx:id="memberSince" style="-fx-text-fill: #F8FAFC; -fx-font-size: 13px;" GridPane.columnIndex="1" GridPane.rowIndex="3"/>
+                        <Label fx:id="memberSince" style="-fx-text-fill: #F4EFE6; -fx-font-size: 13px;" GridPane.columnIndex="1" GridPane.rowIndex="3"/>
                         <Label text="Last login" styleClass="field-label" GridPane.columnIndex="0" GridPane.rowIndex="4"/>
-                        <Label fx:id="lastLogin" style="-fx-text-fill: #F8FAFC; -fx-font-size: 13px;" GridPane.columnIndex="1" GridPane.rowIndex="4"/>
+                        <Label fx:id="lastLogin" style="-fx-text-fill: #F4EFE6; -fx-font-size: 13px;" GridPane.columnIndex="1" GridPane.rowIndex="4"/>
                     </GridPane>
                 </VBox>
 
                 <!-- Security card -->
                 <VBox spacing="14" styleClass="card card-padding" prefWidth="380">
                     <Label text="Change password" styleClass="section-title"/>
-                    <Label text="Use at least 8 characters with letters and digits." style="-fx-font-size: 12px; -fx-text-fill: #64748B;"/>
+                    <Label text="Use at least 8 characters with letters and digits." style="-fx-font-size: 12px; -fx-text-fill: #7A7367;"/>
 
                     <Label text="CURRENT PASSWORD" styleClass="field-label"/>
                     <PasswordField fx:id="currentPw" promptText="••••••••"/>

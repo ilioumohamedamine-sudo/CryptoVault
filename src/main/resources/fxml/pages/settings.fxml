@@ -23,14 +23,14 @@
                     <Label text="Session" styleClass="section-title"/>
                     <GridPane hgap="20" vgap="8">
                         <Label text="Signed in as" styleClass="field-label" GridPane.columnIndex="0" GridPane.rowIndex="0"/>
-                        <Label fx:id="sessionUser" style="-fx-text-fill: #F8FAFC; -fx-font-size: 13px;" GridPane.columnIndex="1" GridPane.rowIndex="0"/>
+                        <Label fx:id="sessionUser" style="-fx-text-fill: #F4EFE6; -fx-font-size: 13px;" GridPane.columnIndex="1" GridPane.rowIndex="0"/>
                         <Label text="Authentication" styleClass="field-label" GridPane.columnIndex="0" GridPane.rowIndex="1"/>
-                        <Label text="BCrypt (cost 12) · Session-scoped" style="-fx-text-fill: #94A3B8; -fx-font-size: 13px;" GridPane.columnIndex="1" GridPane.rowIndex="1"/>
+                        <Label text="BCrypt (cost 12) · Session-scoped" style="-fx-text-fill: #9C968B; -fx-font-size: 13px;" GridPane.columnIndex="1" GridPane.rowIndex="1"/>
                     </GridPane>
                     <Separator/>
                     <HBox spacing="10">
                         <Button text="Sign out" styleClass="btn-danger" onAction="#onLogout"/>
-                        <Label text="Ends this session immediately." style="-fx-text-fill: #64748B; -fx-font-size: 12px; -fx-alignment: center-left;"/>
+                        <Label text="Ends this session immediately." style="-fx-text-fill: #7A7367; -fx-font-size: 12px; -fx-alignment: center-left;"/>
                     </HBox>
                 </VBox>
 
@@ -38,16 +38,16 @@
                 <VBox spacing="12" styleClass="card card-padding" prefWidth="520">
                     <Label text="Preferences" styleClass="section-title"/>
                     <Label text="Display currency, theme and notification preferences will be configurable here."
-                           style="-fx-text-fill: #94A3B8; -fx-font-size: 13px; -fx-wrap-text: true;"/>
+                           style="-fx-text-fill: #9C968B; -fx-font-size: 13px; -fx-wrap-text: true;"/>
                     <Label text="Theme: CryptoVault Dark (locked for this release)"
-                           style="-fx-text-fill: #64748B; -fx-font-size: 12px;"/>
+                           style="-fx-text-fill: #7A7367; -fx-font-size: 12px;"/>
                 </VBox>
 
                 <!-- Security card -->
                 <VBox spacing="12" styleClass="card card-padding" prefWidth="520">
                     <Label text="Security" styleClass="section-title"/>
                     <Label text="Password changes are handled on the Profile page. Account lockout activates after 5 failed sign-in attempts (15 min)."
-                           style="-fx-text-fill: #94A3B8; -fx-font-size: 13px; -fx-wrap-text: true;"/>
+                           style="-fx-text-fill: #9C968B; -fx-font-size: 13px; -fx-wrap-text: true;"/>
                 </VBox>
             </VBox>
         </ScrollPane>
